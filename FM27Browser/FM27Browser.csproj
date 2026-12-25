@@ -1,0 +1,33 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net6.0</TargetFramework>
+    <AssemblyName>FM27Browser</AssemblyName>
+    <RootNamespace>FM27Browser</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks><LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <NoStdLib>true</NoStdLib>
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <CheckEolTargetFramework>false</CheckEolTargetFramework>
+    <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
+    <DebugType>none</DebugType>
+    <NoWarn>CS1701;CS1702;MSB3277</NoWarn>
+    <GamePath Condition="'$(GamePath)'==''">C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27</GamePath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(GamePath)\dotnet\System*.dll;$(GamePath)\dotnet\netstandard.dll;$(GamePath)\dotnet\mscorlib.dll" Exclude="$(GamePath)\dotnet\System.*.Native.dll;$(GamePath)\dotnet\System.IO.Compression.Native.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GamePath)\BepInEx\core\BepInEx.Core.dll;$(GamePath)\BepInEx\core\BepInEx.Unity.IL2CPP.dll;$(GamePath)\BepInEx\core\0Harmony.dll;$(GamePath)\BepInEx\core\Il2CppInterop.Runtime.dll;$(GamePath)\BepInEx\core\Il2CppInterop.Common.dll"><Private>false</Private></Reference>
+    <Reference Include="$(GamePath)\BepInEx\interop\*.dll"><Private>false</Private></Reference>
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="art\img\*.*" LogicalName="img.%(Filename)%(Extension)" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="art\skin.css" LogicalName="img.skin.css" />
+    <EmbeddedResource Include="art\light.css" LogicalName="img.light.css" />
+    <None Include="art\font\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+  <ItemGroup><Compile Remove="installer\**" /></ItemGroup>
+</Project>
+

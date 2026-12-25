@@ -1,0 +1,340 @@
+/* FM Windows: detail design. A small subset of USS, read by src/Css.cs.
+   Every selector is applied below the game's main document, so it wins over the game's own class rules. */
+
+/* ---- Cards and panels: navy glass with a lit edge ---- */
+.layout-tile-interaction-button-background { background-image: img(s_panel.png); border-radius: 12px; }
+.layout-tile-interaction-button-background:hover { background-color: #2A6FE0; }
+.layout-tile-base-container { border-radius: 12px; }
+.surfaces-card-tile-border { border-width: 1px; border-color: #5FA4FF4D; border-top-color: #9CCBFFB3; border-radius: 12px; }
+.layout-block-base-container, .messages-tile-background, .frame-panel-squad, .adaptive-content-block-block-recruitment, .border-color-layout-modules-block-border-colour {
+  background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-width: 1px; border-radius: 12px; }
+.tool-container { background-color: #06123000; }
+.modal-sheet-background { background-image: img(wallpaper.jpg); }
+.modal-sheet-background > .menu-tile-background { display: none; }
+.panel-load-game-style-bar { background-image: img(s_panel.png); border-radius: 16px; border-color: #7DB6FF80; border-width: 1px; }
+
+/* ---- Title strips ---- */
+.tile-title-frame { background-image: img(s_head.png); border-bottom-width: 1px; border-bottom-color: #5FA4FF33; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+.tile-title-color { color: #DDEBFF; }
+
+/* ---- Buttons ---- */
+.buttons-button-base-default { background-color: #2F7BE833; border-color: #7DB6FF66; border-radius: 7px; }
+.buttons-button-base-default:hover { background-color: #3D94FF66; border-color: #B7D8FF; }
+.buttons-button-primary-default { border-radius: 7px; border-color: #9CCBFF80; }
+.sibutton.buttons-button-primary-default:hover { background-image: img(s_btn2.png); }
+.buttongroup__button { border-color: #7DB6FF59; }
+.buttongroup__button:hover { background-color: #3D94FF40; }
+.buttongroup__button--active { background-image: img(s_btn.png); border-color: #9CCBFFCC; }
+.buttons-dropdown-base-regular .si-dropdown__selection-field { background-color: #2F7BE82E; border-color: #7DB6FF59; border-radius: 7px; }
+.buttons-dropdown-base-regular .si-dropdown__selection-field:hover { background-color: #3D94FF59; }
+.embedded-button { background-color: #3D94FF2E; border-radius: 7px; }
+.embedded-button:hover { background-color: #3D94FF59; }
+.embedded-button-misc { background-color: #3D94FF1F; border-radius: 5px; }
+.embedded-button-misc:hover { background-color: #3D94FF52; }
+.bookmarks-button { border-radius: 7px; border-color: #7DB6FF59; }
+
+/* ---- Tables and lists ---- */
+.streamed-table__row.virtualised-list__item--odd, .streamed-object-list-item.virtualised-list__item--odd { background-color: #4C97FF17; }
+.streamed-table__row { border-bottom-width: 1px; border-bottom-color: #5FA4FF14; }
+.streamed-list-view__row--interactable:hover { background-image: img(s_row.png); }
+.streamed-table__checkbox { border-color: #8CC1FFCC; border-radius: 4px; }
+.layout-layout-divider-solid-horizontal, .layout-layout-divider-solid-vertical, .layout-divider-solid-horizontal { background-color: #6FAEFF38; }
+.siscrollview--dragger { background-color: #5FA4FF99; border-radius: 4px; }
+.siscrollview--dragger:hover { background-color: #9CCBFF; }
+
+/* ---- Pop-ups ---- */
+.floating-element, .sitooltip { background-image: img(s_panel.png); border-color: #7DB6FF73; border-radius: 10px; }
+.sub-dropdown-content-container:hover { background-image: img(s_row.png); }
+
+/* ---- Bars and small parts ---- */
+.main-navigation-overview-container { background-image: img(s_nav.png); }
+.navigation-secondary-tab-portal-default-active-true { background-color: #3DA0FF; border-radius: 2px; }
+.progress-bar-value { background-image: img(s_btn2.png); border-radius: 4px; }
+.control_bar_button { background-image: img(s_panel.png); border-radius: 10px; }
+.control_bar_button > #Club { opacity: 0.22; }
+.control_bar_wrapper_border { border-color: #7DB6FF66; border-radius: 10px; }
+.calendar-day-current { background-color: #1E8BFF33; }
+.frame-tactics-nav-menu { border-color: #7DB6FF66; border-radius: 12px; }
+.thumbnails-alt-person-picture-property-1-variant2, .thumbnails-alt-person-picture-property-1-24px { background-color: #3D94FF40; }
+.tactic-position-overview-widget-item { border-radius: 6px; }
+
+/* ---- Pretendard ---- */
+.sitext { -unity-font-definition: font(Pretendard-Medium.ttf); }
+.sitext.tile-title-color, .sitext.thematic-lg, .sitext.thematic-xl, .sitext.thematic-xxl, .sitext.thematic-sm, .sitext.thematic-xs, .sitext.heading-md, .sitext.heading-lg, .sitext.body-sm-strong, .sitext.body-md-strong, .sitext.table-header-xs { -unity-font-definition: font(Pretendard-Bold.ttf); }
+
+#Card-frame { --unity-image-tint-color: #FFFFFF00; }
+/* Reports open on top of the screen before them, so they bring the wallpaper along. 85px is the height of the title bar. */
+#ReportBody .tool-container { background-image: img(wallpaper); background-size: auto 1050px; background-position-x: center; background-position-y: top -85px; }
+
+/* ---- Text tabs: no fill, a bright line below ---- */
+.navigation-tab-small-default--active-true, .navigation-tab-default-default--active-true { background-image: none; border-bottom-width: 3px; border-bottom-color: #7CCBFF; border-radius: 0px; }
+/* Some windows (the preferences) mark the chosen text tab as a button of a group only; it looks the same as the tabs of the tactics. */
+.navigation-tab-small-default--active-false.buttongroup__button--active, .navigation-tab-default-default--active-false.buttongroup__button--active { background-image: none; background-color: #FFFFFF00; border-width: 0px; border-bottom-width: 3px; border-bottom-color: #7CCBFF; border-radius: 0px; }
+.navigation-tab-small-default--active-false.buttongroup__button--active .sitext, .navigation-tab-default-default--active-false.buttongroup__button--active .sitext { color: #FFFFFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+.navigation-tab-small-default--active-true .sitext, .navigation-tab-default-default--active-true .sitext { color: #FFFFFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+
+/* ---- Tactics: green board, blue surroundings ---- */
+.buttons-hero-toggle-small--dropdown--border-radius-right { background-image: img(s_btn.png); }
+.tactics-collapsable-pitch-container, .tactics-subs-block { background-image: img(s_grass.png); border-color: #6BE8B060; border-top-color: #A6F7D099; border-radius: 14px; }
+.tactics-collapsable-pitch-container .buttongroup__button--active { background-image: img(s_green.png); border-color: #B8FFE0B3; }
+.tactics-collapsable-pitch-container .buttongroup__button { border-color: #A6F7D059; }
+.tactics-collapsable-pitch-header-collapse-button { background-color: #FFFFFF00; }
+.tactics-subs-block-cell { background-color: #03281C66; border-color: #A6F7D040; border-radius: 8px; }
+.components-frames-team-selection-table { background-image: img(s_block.png); }
+.match-rules-property-1-expanded { background-color: #11295A00; border-color: #5FA4FF33; }
+
+/* ---- Roles: one lively colour per line of the team, name plate in navy ---- */
+.tactics-visualiser-player-position-type-gk, .tactics-visualiser-player-position-type-gk-colour, .tactics-visualiser-player-simple-position-position-gk { background-color: #5A6A9A!; }
+.tactics-visualiser-player-position-type-defenders, .tactics-visualiser-player-position-type-defenders-colour, .tactics-visualiser-player-simple-position-position-cb { background-color: #0A93AE!; }
+.tactics-visualiser-player-position-type-defensive-midfield, .tactics-visualiser-player-position-type-defensive-midfield-colour, .tactics-visualiser-player-simple-position-position-dm { background-color: #17A05E!; }
+.tactics-visualiser-player-position-type-midfield, .tactics-visualiser-player-position-type-midfield-colour, .tactics-visualiser-player-simple-position-position-mc { background-color: #1F6FEB!; }
+.tactics-visualiser-player-position-type-attacking-midfield, .tactics-visualiser-player-position-type-attacking-midfield-colour, .tactics-visualiser-player-simple-position-position-am { background-color: #7B45E6!; }
+.tactics-visualiser-player-position-type-striker, .tactics-visualiser-player-position-type-striker-colour, .tactics-visualiser-player-simple-position-position-st { background-color: #E23F7D!; }
+.tactics-visualiser-player-role-ability { background-color: #0D3478; }
+.tactics-visualiser-player-bottom { background-color: #081D4A; }
+.tactics-unavailable-player.tactics-visualiser-player-bottom-unavailable { background-color: #7D1832; }
+.layout-tile-interaction_border_tactics { border-color: #CFE6FF99; border-radius: 8px; }
+.midnight-background-colour { background-color: #07163AE6; }
+.tactics-visualiser-player-simple-position-position-gk, .tactics-visualiser-player-simple-position-position-cb, .tactics-visualiser-player-simple-position-position-dm, .tactics-visualiser-player-simple-position-position-mc, .tactics-visualiser-player-simple-position-position-am, .tactics-visualiser-player-simple-position-position-st { border-color: #FFFFFFB3!; }
+.buttons-button-tactics-picked-position { border-radius: 14px; border-color: #FFFFFF59!; }
+.player-cell-button, .buttons-hybrid-split-button-left { background-color: #3D94FF26; border-color: #7DB6FF4D; border-radius: 7px; }
+.buttons-hybrid-split-button-right { background-color: #3D94FF38; border-color: #7DB6FF4D; }
+.te-gauge-24 { background-color: #06163A99; border-color: #7DB6FF40; border-radius: 12px; }
+
+/* ---- Team instructions: a screen for the picture, the choice in a blue pill ---- */
+.sink_containment { background-image: img(s_head.png); border-radius: 10px; }
+#tile-pending-state .layout-tile-interaction-button-background { background-image: img(s_inst.png); }
+#tile-pending-state .tile-title-frame { background-image: none; border-bottom-width: 0px; }
+#tile-pending-state .surfaces-card-tile-border { background-color: #FFFFFF00; }
+#tile-pending-state #IconArea { background-color: #04122FB3; border-radius: 9px; }
+#tile-pending-state #name { background-image: img(s_btn.png); color: #FFFFFF; border-radius: 8px; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#tile-pending-state .stepper-step--selected { background-color: #7CCBFF; }
+
+/* ---- Player: hero band, then attributes with a value badge (bars are drawn by src/Attr.cs) ---- */
+.entity-background-header { background-image: img(s_hero.png); border-bottom-width: 1px; border-bottom-color: #7DB6FF66; }
+.thumbnails-alt-person-picture-player-report { background-image: img(s_photo.png); border-top-right-radius: 26px; overflow: hidden; }
+.data_display-player-report-header-squad-number-type-standard { background-image: img(s_btn.png); border-radius: 8px; }
+.frames-player-attributes-full-block-size-max-rows { background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 14px; }
+.frames-player-attributes-full-block-size-max-rows .condensed-xs-regular { color: #8CCBFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+.attributes-row-number-key { background-color: #FFFFFF00; background-image: img(s_key.png); border-left-width: 3px; border-left-color: #35E08A; }
+.attributes-row-number-preference { background-color: #FFFFFF00; background-image: img(s_pref.png); border-left-width: 3px; border-left-color: #3DA0FF; }
+.attributes-row-number .data_display-string-thematic-accent { background-color: #05153CE6; border-radius: 7px; }
+.attributes-key-key { background-color: #25B873; border-radius: 4px; }
+.attributes-key-preferable { background-color: #2E8BFF; border-radius: 4px; }
+.attributes-key-ip { background-color: #05153CE6; border-color: #7DB6FF59; border-radius: 10px; }
+
+/* ---- Squad: action cards on top, picked position in the colours of the board ---- */
+.control_button_panel_clip { opacity: 0; }
+.control_bar_button { background-image: img(s_head.png); }
+.input-dropdown-picked-position-default--type-defenders { background-color: #0A93AE!; border-radius: 8px; }
+.input-dropdown-picked-position-default--type-defensive-midfielders { background-color: #17A05E!; border-radius: 8px; }
+.input-dropdown-picked-position-default--type-midfielders { background-color: #1F6FEB!; border-radius: 8px; }
+.input-dropdown-picked-position-default--type-attacking-midfielders { background-color: #7B45E6!; border-radius: 8px; }
+.input-dropdown-picked-position-default--type-strikers { background-color: #E23F7D!; border-radius: 8px; }
+.input-dropdown-picked-position-default--type-goalkeeper { background-color: #5A6A9A!; border-radius: 8px; }
+
+/* ---- Loading: the skin's plain blue instead of the neon pitch ---- */
+#GameWorldBackground { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#GameWorldBackground > * { opacity: 0; }
+#MatchLoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadingScreen #LoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadingScreen .menu-tile-background { opacity: 0; }
+#LoadingScreen .modal-sheet-background { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadingScreen .unity-image.flex-grow-class { visibility: hidden; }
+#LoadingScreen .panel-load-game-style-bar { background-image: img(s_card.png); -unity-background-image-tint-color: #FFFFFF!; border-radius: 18px; }
+
+/* ---- Player hub: card on the left, attributes and chart, roles and facts on the right (places in src/Player.cs) ---- */
+.fmw-player #ReportHeader { border-radius: 16px; overflow: hidden; border-width: 1px; border-color: #7DB6FF66; border-top-color: #B7D8FF; background-image: img(s_card.png); }
+.fmw-player #ReportHeader > TemplateContainer, .fmw-player #PlayerReportHeaderBindingExpect, .fmw-player #PlayerReportHeaderRemapper, .fmw-player #PlayerReportHeaderGradient, .fmw-player #PlayerReportHeaderSetter { height: 100%; width: 100%; background-image: none; }
+.fmw-player .entity-background-header { background-image: none; border-bottom-width: 0px; }
+.fmw-player #report-player-full-header-max { flex-direction: column; height: 100%; width: 100%; }
+.fmw-player #PersonPictureFrame { width: 100%; height: 186px; flex-shrink: 0; justify-content: center; align-items: center; background-image: img(s_photo.png); }
+.fmw-player .thumbnails-alt-person-picture-player-report { width: 162px; height: 162px; background-image: none; background-color: #0B2A66FF; overflow: hidden; border-radius: 24px; border-width: 2px; border-color: #D5E8FFB3; }
+.fmw-player #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }
+.fmw-player .player-attributes-block-min-width, .fmw-player .player-attributes-block-min-width #TemplateContainer, .fmw-player .player-attributes-block-min-width BindingExpect, .fmw-player #IsGoalkeeper, .fmw-player #Outfielder { min-width: 0px; max-width: 100%; }
+.fmw-player .player-attributes-block-min-width #TemplateContainer { width: 100%; }
+.fmw-player #report-player-full-header-max-body { width: 100%; flex-grow: 1; justify-content: flex-start; }
+.fmw-player #report-player-banner-max { flex-direction: column; align-items: stretch; width: 316px; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
+.fmw-player #report-player-banner-max > #Frame { flex-direction: column; align-items: stretch; margin-right: 0px; width: 284px; }
+.fmw-player #report-player-banner-max > #Frame > #Frame { width: 284px; margin-bottom: 0px; margin-right: 0px; flex-shrink: 0; }
+.fmw-player #report-player-banner-max > *, .fmw-player #report-player-banner-max #Frame, .fmw-player #report-player-banner-max #Frame > *, .fmw-player #FrameActions { flex-shrink: 0; height: auto; }
+.fmw-player #report-player-banner-max { height: auto; justify-content: flex-start; }
+.fmw-player #report-player-banner-max > VisualElement, .fmw-player #report-player-banner-max > ComponentElement { margin-bottom: 7px; margin-right: 0px; }
+.fmw-player #layout-divider-solid-vertical-5, .fmw-player #layout-divider-solid-vertical-12 { display: none; }
+.fmw-player #data_display-cell-standard-regular-1 { width: 284px; flex-shrink: 0; }
+.fmw-player #main-frame { width: 100%; min-width: 0px; }
+
+.fmw-player #Outfielder > VisualElement, .fmw-player #Outfielder > * { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; min-width: 0px; width: auto; margin-right: 10px; }
+
+/* ---- Tactics room: cards for the squad on the left, a large lit board on the right ---- */
+ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
+#TacticalPlannerTool #PitchesWidthStyleSetter { width: 510px; margin-right: 0px; margin-left: 12px; }
+.frame-tactics-nav-menu { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
+.tactics-nav-primary-actions-property-1-base { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
+.tactics-nav-secondary-actions-property-1-team-shape { background-color: #0A2354; background-image: img(s_ribbon.png); border-top-width: 1px; border-top-color: #7DB6FF59; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
+.tactics-collapsable-pitch-container, .tactics-subs-block { background-image: img(s_board.png); border-color: #7DB6FF4D; border-top-color: #A9D2FF99; border-radius: 16px; }
+.tactics-collapsable-pitch-container .buttongroup__button { border-color: #7DB6FF4D; }
+.tactics-collapsable-pitch-container .buttongroup__button--active { background-image: img(s_btn.png); border-color: #B7D8FF; }
+.tactics-collapsable-pitch-grass-colour { background-image: img(field.jpg); background-size: 100% 100%; border-radius: 12px; }
+.tactics-subs-block-cell { background-color: #1D57B340; border-color: #7DB6FF33; border-left-width: 3px; border-left-color: #4FA3FF; border-radius: 6px; }
+.tactics-position-details-layout { border-radius: 12px; border-width: 1px; border-color: #FFFFFF66; }
+.tactics-visualiser-player-role-ability { background-color: #061533E6; }
+.tactics-visualiser-player-bottom { background-color: #061533F2; }
+.components-frames-team-selection-table { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
+.tactics-visualiser-table .streamed-table__row { background-image: img(s_row.png); border-radius: 10px; border-bottom-width: 3px; border-bottom-color: #FFFFFF00; }
+.tactics-collapsable-pitch-container, .tactics-subs-block, .tactics-collapsable-pitch-expanded { width: 100%; max-width: none; }
+
+/* ---- Match day: team selection ---- */
+#PitchesWidthStyleSetter { width: 510px; flex-grow: 0; flex-shrink: 0; margin-right: 0px; margin-left: 12px; }
+.components-frames-team-selection-table { flex-grow: 1; }
+.tactics-nav-primary-actions-property-1-base { background-image: img(s_ribbon.png); background-color: #0A2354; border-top-left-radius: 12px; border-top-right-radius: 12px; }
+
+/* ---- Match day: team news and dressing room ---- */
+#TeamNews, #StaffAdvice { background-image: img(s_board.png); border-radius: 11px; }
+.me-team-sheet-licensed-default { border-color: #7DB6FF66; border-radius: 16px; overflow: hidden; }
+.me-team-sheet-licensed-default #upper-frame { background-image: img(s_head.png); }
+.me-team-sheet-licensed-default #bottom-frame { background-color: #071A42; }
+.me-team-sheet-body-licensed { background-color: #0B2354; background-image: img(s_board.png); }
+.me-team-sheet-body-licensed SIText { color: #F2F7FF; }
+.speakto-content, .speakto-main-frame, #TeamTalkPanel .interaction-_interaction-hub-base-default { background-color: #FFFFFF00; }
+#TeamTalkPanel .interaction-_interaction-hub-base-default { background-image: img(s_board.png); border-color: #7DB6FF66; border-radius: 16px; }
+.speakto-body-header-suggestion-button--action-secondary { background-color: #1F58B859; border-radius: 8px; border-width: 1px; border-left-width: 4px; border-color: #7DB6FF33; border-left-color: #4FA3FF; }
+.speakto-body-header-suggestion-button--action-secondary:hover { background-color: #2F7BE8B3; border-left-color: #BFE0FF; }
+.speakto-body-header-suggestion-button--action-primary { background-color: #18925A80; border-left-color: #35E08A; }
+#TeamTalkPanel .card-template-inner-frame { background-color: #FFFFFF00; background-image: img(s_board.png); border-radius: 16px; }
+.frame-states-full-screen-team-talk-template-given { background-color: #FFFFFF00; border-width: 0px; }
+.tactics-visualiser-player-position-type-gk-colour-bg { background-color: #5A6A9A!; }
+.tactics-visualiser-player-position-type-defenders-colour-bg { background-color: #0A93AE!; }
+.tactics-visualiser-player-position-type-defensive-midfield-colour-bg { background-color: #17A05E!; }
+.tactics-visualiser-player-position-type-midfield-colour-bg { background-color: #1F6FEB!; }
+.tactics-visualiser-player-position-type-attacking-midfield-colour-bg { background-color: #7B45E6!; }
+.tactics-visualiser-player-position-type-striker-colour-bg { background-color: #E23F7D!; }
+
+/* ---- Match day: broadcast centre (places in src/Match.cs) ---- */
+#OverviewHeader .background-tint { background-color: #FFFFFF00; }
+#Scores { background-color: #061533; border-top-width: 2px; border-top-color: #4FA3FF; border-bottom-width: 2px; border-bottom-color: #4FA3FF; }
+#Scores SIText, .efl-licensed-scoreboard-score { color: #FFFFFF; }
+#Time.padding-horizontal-global-padding-regular { background-color: #1F6FEB; }
+#Time.efl-licensed-scoreboard { color: #FFFFFF; }
+.tile-states-match-2d-pitch-12x4 { background-image: img(field2.jpg); background-size: 100% 100%; border-radius: 14px; border-width: 1px; border-color: #FFFFFF59; }
+.tile-states-match-simulation-hero-2d-12x4 { background-image: img(s_board.png); border-color: #9CCBFF99; border-radius: 16px; }
+#OverviewPrototype #CommentaryBar { border-radius: 19px; border-color: #FFFFFF66; }
+#OverviewPrototype .squad-overview-block { background-color: #FFFFFF00; border-width: 0px; }
+#OverviewPrototype #ListContainer { background-color: #FFFFFF00; }
+#OverviewPrototype .squad-overview-item { background-image: img(s_board.png); background-color: #0A2354; border-radius: 12px; border-width: 1px; border-color: #7DB6FF4D; border-top-color: #A9D2FF99; margin-left: 2px; margin-right: 2px; }
+#OverviewPrototype .squad-overview-item:hover { background-image: img(s_btn.png); }
+
+/* ---- Formation: floodlit grass, name first, the roles as a coloured base ---- */
+.tactics-collapsable-pitch-container, .tactics-subs-block { border-color: #7DB6FF33; border-top-color: #7DB6FF80; }
+.tactics-position-details-layout { background-color: #06142FE0; border-width: 0px; border-radius: 9px; overflow: hidden; }
+.tactics-position-details-layout FMPitchPosition { flex-direction: column-reverse; }
+.tactics-position-details-layout .tactics-visualiser-player-role-ability { background-color: #FFFFFF00; }
+.tactics-position-details-layout .tactics-visualiser-player-bottom { background-color: #FFFFFF00; border-width: 0px; }
+.tactics-position__draggable .layout-tile-interaction_border_tactics { border-color: #FFFFFF26; border-width: 1px; border-radius: 9px; }
+.tactics-position-details-layout .tactics-visualiser-player-bottom { padding-top: 3px; }
+.tactics-position-details-layout .tactics-visualiser-player-bottom SIText { -unity-font-definition: font(Pretendard-Bold.ttf); color: #FFFFFF; }
+.tactics-position-details-layout .midnight-background-colour { background-color: #FFFFFF00; }
+.tactics-position__shirt-and-icons FMTacticsShirt { scale: 1.24; transform-origin: center bottom; }
+
+/* ---- Team instructions: the picture fills the card, the choice is its base ---- */
+.sink_containment { background-image: none; border-radius: 0px; border-bottom-width: 1px; border-bottom-color: #7DB6FF40; }
+#tile-pending-state .layout-tile-interaction-button-background { background-image: img(s_shirt.png); }
+#tile-pending-state .surfaces-card-tile-border { border-color: #7DB6FF40; border-top-color: #7DB6FF80; }
+#tile-pending-state #title-text { color: #CFE4FF; }
+#tile-pending-state #states-templates-tile-content { padding-left: 0px; padding-right: 0px; padding-bottom: 0px; margin-left: 0px; margin-right: 0px; margin-bottom: 0px; }
+#tile-pending-state #Body { margin-left: 0px; margin-right: 0px; margin-bottom: 0px; padding-left: 0px; padding-right: 0px; padding-bottom: 0px; }
+#tile-pending-state #IconArea { background-color: #FFFFFF00; background-image: img(s_scene.png); border-radius: 0px; }
+#tile-pending-state #ControlsArea { background-image: img(s_choice.png); height: 30px; border-bottom-left-radius: 11px; border-bottom-right-radius: 11px; }
+#tile-pending-state #name { background-image: none; background-color: #FFFFFF00; color: #FFFFFF; font-size: 13px; }
+#PhasesAndTeamInstructions #CellButton { border-bottom-width: 1px; border-bottom-color: #7DB6FF1F; }
+#PhasesAndTeamInstructions #text-second { color: #7CCBFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#PhasesAndTeamInstructions #PhaseText { color: #FFFFFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+
+/* ---- Match day: the row of players (position colours come from src/MatchDay.cs) ---- */
+#OverviewPrototype .squad-overview-item { background-image: img(s_shirt.png); border-radius: 14px; border-width: 1px; border-color: #7DB6FF40; border-top-color: #FFFFFF00; margin-left: 3px; margin-right: 3px; overflow: hidden; }
+#OverviewPrototype .squad-overview-item:hover { background-image: img(s_card.png); border-color: #BFE0FF; }
+#OverviewPrototype .player-info-property-1-overview-mode { background-color: #FFFFFF00; }
+#OverviewPrototype .player-info-property-1-overview-mode .layout-layout-divider-solid-horizontal { background-color: #FFFFFF00; }
+#OverviewPrototype .player-info-property-1-overview-mode FMTacticsShirt { scale: 1.3; }
+#OverviewPrototype .player-info-property-1-overview-mode .condensed-sm-strong { color: #FFFFFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#OverviewPrototype #SquadInfoSidebar .background-color-layout-ui-tiles-interaction-surface-dark-default { background-image: img(s_btn.png); }
+#OverviewPrototype #PlayersList .squad-overview-item { width: 104px; flex-grow: 0; flex-shrink: 0; }
+
+/* ---- Match day: the tabs of the tactics window lie over the stadium, so they get a solid ground ---- */
+#OverviewHeader #TacticsOpened #ButtonGroup { background-color: #0A2354F7; background-image: img(s_ribbon.png); border-radius: 8px; border-width: 1px; border-color: #7DB6FF66; overflow: hidden; align-self: flex-start; }
+#OverviewHeader #TacticsOpened .buttongroup__button { background-color: #0A235400; margin-left: 0px; margin-right: 0px; margin-top: 0px; margin-bottom: 0px; padding-left: 10px; padding-right: 10px; border-width: 0px; color: #FFFFFF; }
+#OverviewHeader #TacticsOpened .buttongroup__button:hover { background-color: #2F7BE866; }
+#OverviewHeader #TacticsOpened .buttongroup__button--active { background-image: img(s_btn.png); }
+#OverviewHeader #TacticsOpened .buttongroup__button SIText { color: #FFFFFF; }
+
+/* ---- Competition card: the name lined up with the title and set apart from it ---- */
+#CompetitionNameVisible { margin-top: 10px; margin-bottom: 10px; padding-left: 4px; }
+
+/* ---- Instructions of team and player: picture cards (colours by subject come from src/Cards.cs) ---- */
+#tile-pending-state .layout-tile-interaction-button-background { border-radius: 14px; overflow: hidden; background-image: img(s_card.png); }
+#tile-pending-state .tile-title-frame { background-image: none; border-bottom-width: 0px; border-top-left-radius: 13px; border-top-right-radius: 13px; }
+#tile-pending-state .surfaces-card-tile-border { border-radius: 14px; }
+#tile-pending-state #title-text { color: #FFFFFF!; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#tile-pending-state #IconArea * { -unity-background-image-tint-color: #FFFFFF!; }
+#tile-pending-state #ControlsArea { background-image: none; height: 34px; flex-grow: 0; flex-shrink: 0; }
+#tile-pending-state #name { color: #FFFFFF; font-size: 13.5px; -unity-font-definition: font(Pretendard-Bold.ttf); }
+
+/* ---- Question boxes ---- */
+.notifications--notifications-modal-dialog-default-default { background-image: img(s_card.png); -unity-background-image-tint-color: #FFFFFF!; border-radius: 12px; }
+.card-notifications-modal-dialog-quit-without-saving #dialog-title { color: #FFFFFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
+.card-notifications-modal-dialog-quit-without-saving .buttons-button-primary-default { min-width: 72px; border-radius: 6px; justify-content: center; align-items: center; }
+.card-notifications-modal-dialog-quit-without-saving .buttons-button-secondary-default { min-width: 72px; border-radius: 6px; justify-content: center; align-items: center; }
+
+/* ---- Before the match: the team sheet ---- */
+#TeamNewsPanel #TeamNews, #TeamNewsPanel #StaffAdvice { padding-left: 14px; padding-right: 14px; }
+#TeamNewsPanel #TitleText { font-size: 17px; -unity-font-style: bold; }
+#TeamNewsPanel #TeamNews > .padding-horizontal-global-padding-large { border-width: 0px; padding-left: 0px; padding-right: 0px; }
+#TeamNewsPanel #LineupChanges #Title { background-color: #4FA3FF26; border-left-width: 3px; border-left-color: #4FA3FF; border-radius: 7px; padding: 4px; }
+#TeamNewsPanel #PlayersInTitle { background-color: #35E08A26; border-radius: 7px; }
+#TeamNewsPanel #PlayersOutTitle { background-color: #FF5A6A26; border-radius: 7px; }
+#TeamNewsPanel #NameBorder { border-width: 0px; }
+#TeamNewsPanel #PersonImage { border-radius: 12px; overflow: hidden; }
+.team-news-predicted-formation-pitch { background-image: img(pitch.png); background-color: #123E86; background-size: 100% 135%; background-position-y: bottom; border-radius: 12px; overflow: hidden; }
+#DisplayMatchSquad #upper-frame { height: 56px; border-width: 0px; border-bottom-width: 1px; border-bottom-color: #7DB6FF66; border-radius: 0px; }
+#DisplayMatchSquad #bottom-frame { display: none; }
+#DisplayMatchSquad #Clubs { margin-top: 8px; margin-bottom: 12px; }
+#DisplayMatchSquad #Bg { background-color: #FFFFFF00; width: 64px; height: 60px; }
+#DisplayMatchSquad #Bg #ClubIcon { width: 58px; height: 58px; }
+#DisplayMatchSquad #HomeTeamName, #DisplayMatchSquad #AwayTeamName { font-size: 27px; -unity-font-style: bold; }
+#DisplayMatchSquad #StaticVText { font-size: 13px; background-color: #4FA3FF33; border-radius: 11px; padding-left: 9px; padding-right: 9px; padding-top: 4px; padding-bottom: 4px; }
+#DisplayMatchSquad #Dividers { display: none; }
+#DisplayMatchSquad #HomeStarters, #DisplayMatchSquad #HomeSubs { margin-right: 14px; }
+#DisplayMatchSquad #AwayStarters, #DisplayMatchSquad #AwaySubs { margin-left: 14px; }
+#DisplayMatchSquad .streamed-list-view .unity-scroll-view { width: 282px; }
+#DisplayMatchSquad .virtualised-list__item { border-radius: 7px; margin-bottom: 0px; padding-left: 5px; padding-right: 5px; }
+#DisplayMatchSquad #divider > VisualElement { background-color: #7DB6FF66; }
+#DisplayMatchSquad #MatchInfo *, #DisplayMatchSquad .game-concepts-captain_small { -unity-background-image-tint-color: #F2F7FF; }
+
+#ModalDialog .buttons-button-primary-default, #ModalDialog .buttons-button-secondary-default { justify-content: center; align-items: center; }
+#ModalDialog .buttons-button-primary-default #label, #ModalDialog .buttons-button-secondary-default #label { -unity-text-align: middle-center; }
+
+.continue-button { border-color: #7DB6FF; }
+/* a wide screen makes the game unfold the bench beside the team; the switch in the first card does that job */
+#OverviewPrototype #Squad_Expanded { justify-content: center; }
+#OverviewPrototype #Squad_Expanded #ExpandableContainer { width: 100%; max-width: 1400px; justify-content: center; align-self: center; margin-left: auto; margin-right: auto; }
+/* column lines the game adds on a wide screen; the columns they part are drawn elsewhere */
+.frames-player-attributes-full-block-size-max-rows #layout-divider-solid-vertical-1 .layout-layout-divider-solid-vertical { background-color: #FFFFFF00; }
+.frames-player-attributes-full-block-size-max-rows #layout-divider-solid-vertical-2 .layout-layout-divider-solid-vertical { background-color: #FFFFFF00; }
+
+/* ---- Formation: an analyst's board in the colour of the theme. The cards with the photos are made in src/Faces.cs ---- */
+.tactics-collapsable-pitch-grass-colour { background-image: img(pitch.png); background-size: 100% 100%; background-color: #123E86; border-radius: 14px; }
+.tactics-collapsable-pitch-grass-colour #Pitch { opacity: 0; }
+/* The lower half of the card: name, stars, roles. */
+.tactics-collapsable-pitch-container .tactics-position-details-layout { background-color: #060F24F2; border-radius: 0px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; overflow: hidden; }
+.tactics-collapsable-pitch-container .tactics-position__draggable .layout-tile-interaction_border_tactics { border-color: #FFFFFF00; }
+/* Both formations at once need room for two boards. */
+#TacticalPlannerTool #PitchesWidthStyleSetter.fmc-left-content { width: 960px; }
+.tactics-collapsable-pitch-container .tactics-visualiser-player-bottom { padding-bottom: 3px; }
+/* ---- Before the match: the switch of the team selection and the row of responsibilities ---- */
+.buttons-tactics-segmented-button-row-active-small-placement-leading, .buttons-tactics-segmented-button-row-active-small-placement-trailing { background-color: #2F7BE8; background-image: img(s_btn.png); border-color: #B7D8FF; }
+.frame-set-piece-responsibility { background-color: #0D2454; background-image: img(s_ribbon.png); border-radius: 10px; border-width: 1px; border-color: #7DB6FF4D; }
+#player-pos-selection-pitch-frame { background-image: img(pitch2.png); background-color: #123E86; background-size: 100% 100%; border-radius: 6px; }
+#player-pos-selection-pitch-frame > .unity-image { opacity: 0; }
+/* The score keeps its own dark boxes in every theme. */
+#scorebar #time, #scorebar #time-bar SIText { color: #FFFFFF!; }
+#scorebar #ClubHomeTeamText, #scorebar #ClubAwayTeamText { color: #14182A!; }

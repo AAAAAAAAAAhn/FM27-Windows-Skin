@@ -1,0 +1,250 @@
+using System;
+using System.Collections.Generic;
+using Il2CppInterop.Runtime;
+using UnityEngine;
+using UnityEngine.UIElements;
+
+namespace FM27Browser
+{
+    // Recolours the game's own style sheets in memory: only its brand colours (violet, magenta, midnight).
+    // Colours that carry meaning (positions, attributes, ratings, charts, clubs) are left alone. No game file is touched.
+    public static class Theme
+    {
+        static readonly Dictionary<int, Color[]> originals = new Dictionary<int, Color[]>();
+        static readonly List<StyleSheet> sheets = new List<StyleSheet>();
+        static bool applied, wasLight; static string was; static float next; static string used;
+        public static Color Accent = new Color(0.118f, 0.545f, 1f, 1f);
+        public static readonly Color Line = new Color(0.40f, 0.65f, 0.95f, 0.34f);
+
+        public static bool Light => Mode == "Light"; public static bool Gray => Mode == "Dark";
+        public static string Mode { get { string m = Plugin.ThemeMode.Value; return m.Equals("Light", StringComparison.OrdinalIgnoreCase) ? "Light" : m.Equals("Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : "Blue"; } }
+        public static string Title => Light ? "라이트" : Gray ? "다크" : "블루";
+        public static Color C(Color c) => Light ? Flip(c) : Gray ? Ash(c) : c;
+        public static void Swap() { Plugin.ThemeMode.Value = Mode == "Blue" ? "Light" : Light ? "Dark" : "Blue"; }
+
+        // The dark theme: blue grounds and blue-white letters lose their blue, the lively accents and thin veils keep it.
+        public static Color Ash(Color c)
+        {
+            if (c.a < 0.35f) return c; Hsl(c, out float h, out float s, out float l); if (h < 185f || h > 285f || s < 0.08f) return c; if (s > 0.55f && l > 0.40f && l < 0.80f) return c;
+            var r = l > 0.55f ? Rgb(220, Mathf.Min(s, 0.12f), l) : Rgb(220, 0.09f, 0.03f + l * 0.52f); r.a = c.a; return r;
+        }
+        // The same for the drawn grounds.
+        public static void Ash(Color32[] p) { for (int i = 0; i < p.Length; i++) { var c = p[i]; int hi = Math.Max(c.r, Math.Max(c.g, c.b)), lo = Math.Min(c.r, Math.Min(c.g, c.b)); if (c.b < hi) continue; float l = (hi + lo) / 510f, k = l > 0.55f ? 1f : 0.52f + 0.48f * Mathf.Clamp01((l - 0.25f) / 0.30f), v = (0.03f * (1f - l) + l * k) * 255f; p[i] = new Color32((byte)(v * 0.95f), (byte)(v * 0.98f), (byte)Mathf.Min(255f, v * 1.06f), c.a); } }
+
+        // Turns a colour made for a dark screen into its partner for a light one: dark surfaces become pale blue, white becomes navy,
+        // bright yellow and green become deep enough to read. Lively mid tones (buttons, positions) stay.
+        public static Color Flip(Color c)
+        {
+            if (c.a <= 0f) return c; Hsl(c, out float h, out float s, out float l); if (c.a < 0.3f && l > 0.9f) return new Color(0.16f, 0.42f, 0.76f, c.a); bool blue = h >= 195 && h <= 265, plain = s < 0.25f || (blue && (l > 0.72f || l < 0.32f)) || l > 0.97f || l < 0.03f; Color r;
+            if (l > 0.62f) { if (blue && s > 0.6f && l < 0.72f) return c; r = plain ? Rgb(215, 0.46f, 0.16f + (1f - l) * 0.72f) : Rgb(h, Mathf.Min(s, 0.85f), h > 40 && h < 185 ? 0.27f : 0.40f); }
+            else if (l < 0.30f || (s < 0.25f && l < 0.48f)) r = plain ? Rgb(211, 0.50f, 0.945f - l * 0.28f) : Rgb(h, Mathf.Min(s, 0.5f), 0.83f);
+            else if (!plain && h > 38 && h < 185 && l > 0.40f) r = Rgb(h, Mathf.Min(s, 0.85f), 0.30f);
+            else if (!plain && h >= 15 && h <= 38 && l > 0.45f) r = Rgb(h, s, 0.40f);
+            else return c;
+            r.a = c.a; return r;
+        }
+        // Lines on pale ground: a soft blue in place of the glow.
+        public static Color Edge(Color c) { if (c.a <= 0f) return c; Hsl(c, out float h, out float s, out float l); if (h >= 195 && h <= 265 || l > 0.9f) { var r = Rgb(212, 0.62f, 0.62f); r.a = Mathf.Min(1f, c.a * 0.9f); return r; } return Flip(c); }
+        static void Hsl(Color c, out float h, out float s, out float l)
+        {
+            float a = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), b = Mathf.Min(c.r, Mathf.Min(c.g, c.b)), d = a - b; l = (a + b) / 2; h = 0; s = 0; if (d < 0.0001f) return;
+            s = d / (1f - Mathf.Abs(2f * l - 1f)); h = 60f * (a == c.r ? (c.g - c.b) / d + 6f : a == c.g ? (c.b - c.r) / d + 2f : (c.r - c.g) / d + 4f); h %= 360f;
+        }
+        static Color Rgb(float h, float s, float l)
+        {
+            float k = (1f - Mathf.Abs(2f * l - 1f)) * s, x = k * (1f - Mathf.Abs(h / 60f % 2f - 1f)), m = l - k / 2; int i = (int)(h / 60f) % 6;
+            var v = i == 0 ? new Vector3(k, x, 0) : i == 1 ? new Vector3(x, k, 0) : i == 2 ? new Vector3(0, k, x) : i == 3 ? new Vector3(0, x, k) : i == 4 ? new Vector3(x, 0, k) : new Vector3(k, 0, x); return new Color(v.x + m, v.y + m, v.z + m, 1f);
+        }
+
+        // Which entries of a sheet's colour table belong to the game (Unity's own controls are light already).
+        static HashSet<int> Games(StyleSheet s)
+        {
+            var r = new HashSet<int>(); if (s.rules == null) return r;
+            foreach (var rule in s.rules)
+            {
+                bool unity = false; if (rule.complexSelectors != null) foreach (var c in rule.complexSelectors) try { var p = c.selectors[c.selectors.Length - 1].parts; unity = p.Length > 0 && (p[0].value ?? "").StartsWith("unity-"); break; } catch { }
+                foreach (var p in rule.properties)
+                {
+                    if (unity || p.name.StartsWith("--unity-") || (p.name.StartsWith("--theme-") && !p.name.StartsWith("--theme-co"))) continue;
+                    foreach (var h in p.values) if (h.valueType == StyleValueType.Color) r.Add(h.valueIndex);
+                }
+            }
+            return r;
+        }
+
+        static Color Hex(int v) => new Color(((v >> 16) & 255) / 255f, ((v >> 8) & 255) / 255f, (v & 255) / 255f, 1f);
+        static int Key(Color c) => (Mathf.RoundToInt(c.r * 255) << 16) | (Mathf.RoundToInt(c.g * 255) << 8) | Mathf.RoundToInt(c.b * 255);
+
+        static Dictionary<int, Color> Map()
+        {
+            var a = Accent; var deep = Color.Lerp(a, Color.black, 0.24f); var light = Color.Lerp(a, Color.white, 0.30f); var pale = Color.Lerp(a, Color.white, 0.68f);
+            var m = new Dictionary<int, Color>();
+            foreach (int k in new[] { 0xA300DB, 0x6E0FD7, 0x8B3FDF, 0x882DF0, 0x641EAA, 0x570DA8, 0xA40FC7 }) m[k] = deep;
+            foreach (int k in new[] { 0xC20FFF, 0xC7005A, 0xFA0070, 0xE50F51, 0x8959C5, 0x7871F7 }) m[k] = a;
+            foreach (int k in new[] { 0xDA71FE, 0xAF78FF, 0xC299FF, 0xEB85FF, 0xD493F5, 0xF23670 }) m[k] = light;
+            m[0xF2CCFF] = pale; m[0xE6E6FA] = Hex(0xE6EDF7); m[0xD2C8F5] = Hex(0xC9D6E8);
+            m[0x6F5282] = Color.Lerp(deep, Hex(0x3A4454), 0.55f);
+            m[0x321450] = Hex(0x14366F); m[0x190A28] = Hex(0x0C2350); m[0x0F1025] = Hex(0x0A1D45); m[0x15122C] = Hex(0x102A5C);
+            m[0x0A0F1E] = Hex(0x0A1A3C); m[0x232735] = Hex(0x1D3F7A); m[0x16181D] = Hex(0x0E2350); m[0x0D0E11] = Hex(0x081735); m[0x1C202F] = Hex(0x15336A);
+            m[0x0E1219] = Hex(0x0A1A3C); m[0x1E2129] = Hex(0x11295A); m[0x2E3138] = Hex(0x1B3D78); m[0x252931] = Hex(0x17356C);
+            return m;
+        }
+
+        public static void Tick(bool want)
+        {
+            float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 1f;
+            if (want && used != Plugin.AccentHex.Value) { used = Plugin.AccentHex.Value; if (ColorUtility.TryParseHtmlString(used, out var c)) Accent = c; if (applied) Restore(); }
+            if (applied && want && was != Mode) { Restore(); sheet = null; }
+            if (applied && want && (sheetRoot == null || sheetRoot.panel == null || !sheetRoot.styleSheets.Contains(sheet))) { Attach(true); Restyle(); if (lost++ < 5) Plugin.L.LogInfo("Style sheet attached again"); }
+            if (applied && want) { var a = Css.Area(); if (area == Vector2.zero) area = a; else if (Mathf.Abs(a.x - area.x) > 1f || Mathf.Abs(a.y - area.y) > 1f) { area = a; Reload(); Desk.Repaint(); Bar.Dirty(); Home.Repaint(); Plugin.L.LogInfo("Screen area now " + a.x + "x" + a.y); } }
+            if (fresh > 0 && want == applied && --fresh == 0) Refresh();
+            if (want == applied) return;
+            if (!want) { Restore(); return; }
+            Collect(); if (sheets.Count < 3) return;
+            var map = Map(); int n = 0;
+            foreach (var s in sheets)
+            {
+                var cols = s.colors; if (cols == null) continue;
+                var keep = new Color[cols.Length]; for (int i = 0; i < keep.Length; i++) keep[i] = cols[i];
+                originals[s.GetInstanceID()] = keep;
+                for (int i = 0; i < keep.Length; i++) if (map.TryGetValue(Key(keep[i]), out var t)) { if (Gray) t = Ash(t); t.a = keep[i].a; cols[i] = t; n++; }
+                if (Light) foreach (int i in Games(s)) if (i < keep.Length) { cols[i] = Flip(cols[i]); n++; }
+            }
+            foreach (var s in sheets)
+            {
+                if (s.name != "default") continue; var cols = s.colors; var rules = s.rules; if (rules == null) continue;
+                foreach (var r in rules) foreach (var p in r.properties) if (p.name == "--continue-button-default-border" || p.name == "--continue-button-default-background-secondary") foreach (var h in p.values) if (h.valueType == StyleValueType.Color) cols[h.valueIndex] = Color.Lerp(Accent, Color.white, 0.3f);
+            }
+            // A new number for each change, or panes that were closed meanwhile take their old look from memory.
+            foreach (var s in sheets) try { s.contentHash = s.contentHash + 7; } catch { }
+            sheet = null; wasLight = Light; was = Mode; Attach(true); applied = true; Signs(wasLight); if (wasLight) Repaint(true); Restyle(); Desk.Repaint(); Bar.Dirty(); Home.Repaint(); Plugin.L.LogInfo("Theme on: " + n + " colours in " + sheets.Count + " sheets");
+        }
+
+        // Names of players and clubs carry their colour inside the text, so it is changed on the way to the screen.
+        static readonly System.Text.RegularExpressions.Regex tag = new System.Text.RegularExpressions.Regex("<color=\"?#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?\"?>"); static readonly Dictionary<string, string> flipped = new Dictionary<string, string>(), back = new Dictionary<string, string>();
+        public static void Hook(HarmonyLib.Harmony h) { h.Patch(HarmonyLib.AccessTools.PropertySetter(typeof(TextElement), "text"), prefix: new HarmonyLib.HarmonyMethod(typeof(Theme), nameof(Rich))); }
+        public static void Rich(TextElement __instance, ref string __0) { try { if (applied && wasLight && __0 != null && __0.Contains("<color=") && Ours(__instance)) __0 = Recolour(__0, true); } catch { } }
+        static string Recolour(string t, bool light) => tag.Replace(t, m =>
+        {
+            string k = m.Groups[1].Value.ToUpperInvariant(), a = m.Groups[2].Value; if (!light) return back.TryGetValue(k, out var o) ? "<color=\"#" + o + a + "\">" : m.Value;
+            if (back.ContainsKey(k)) return m.Value; if (!flipped.TryGetValue(k, out var v)) { ColorUtility.TryParseHtmlString("#" + k, out var c); v = ColorUtility.ToHtmlStringRGB(Flip(c)); flipped[k] = v; if (v != k) back[v] = k; }
+            return "<color=\"#" + v + a + "\">";
+        });
+        // Windows of other plugins lie in panels of their own and keep their colours.
+        static bool Ours(VisualElement e) { if (e.TryCast<SI.Bindable.SIText>() == null) return false; var p = e.panel; for (var u = e; u != null; u = u.hierarchy.parent) if (u.name != null && u.name.StartsWith("PlayerBillboards")) return false; return p == null || sheetRoot == null || sheetRoot.panel == null || p.Pointer == sheetRoot.panel.Pointer; }
+        static void Repaint(bool light) { foreach (var d in UiFind.Docs()) if (d.gameObject.name == "MainUIDocument") try { Desk.Each(d.rootVisualElement, e => { var t = e.TryCast<TextElement>(); if (t == null) return; string s = t.text; if (s != null && s.Contains("<color=")) { string n = Recolour(s, light); if (n != s) t.text = n; } }, 0, 120); } catch (Exception e) { Plugin.L.LogWarning("names: " + e.Message); } }
+
+        // Is every visible point of this picture white? The atlas is read once through the graphics card.
+        static readonly Dictionary<int, Texture2D> pages = new Dictionary<int, Texture2D>();
+        static readonly Dictionary<string, int> odd = new Dictionary<string, int>(); static bool vague;
+        static bool White(UnityEngine.Object o)
+        {
+            try
+            {
+                vague = false; if (o == null) return false; var sp = o.TryCast<Sprite>(); var t = sp != null ? sp.texture : o.TryCast<Texture2D>(); if (t == null) { vague = true; string y = o.GetIl2CppType().Name; odd.TryGetValue(y, out int z); odd[y] = z + 1; return false; } float u0 = 0, v0 = 0, u1 = 1, v1 = 1;
+                if (sp != null) { u0 = v0 = 1; u1 = v1 = 0; foreach (var q in sp.uv) { u0 = Mathf.Min(u0, q.x); v0 = Mathf.Min(v0, q.y); u1 = Mathf.Max(u1, q.x); v1 = Mathf.Max(v1, q.y); } }
+                if (!pages.TryGetValue(t.GetInstanceID(), out var page))
+                {
+                    var rt = RenderTexture.GetTemporary(t.width, t.height, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var was = RenderTexture.active; Graphics.Blit(t, rt); RenderTexture.active = rt;
+                    page = new Texture2D(t.width, t.height, TextureFormat.RGBA32, false); page.ReadPixels(new Rect(0, 0, t.width, t.height), 0, 0); page.Apply(); RenderTexture.active = was; RenderTexture.ReleaseTemporary(rt); pages[t.GetInstanceID()] = page;
+                }
+                int seen = 0, white = 0; for (int i = 1; i < 24; i++) for (int k = 1; k < 24; k++) { var c = page.GetPixel((int)((u0 + (u1 - u0) * i / 24f) * page.width), (int)((v0 + (v1 - v0) * k / 24f) * page.height)); if (c.a < 0.6f) continue; seen++; float hi = Mathf.Max(c.r, Mathf.Max(c.g, c.b)), lo = Mathf.Min(c.r, Mathf.Min(c.g, c.b)); if (lo > 0.6f && hi - lo < 0.16f) white++; }
+                return seen > 3 && white > seen * 0.88f;
+            }
+            catch { return false; }
+        }
+
+        // The game's signs are white pictures. A sheet below the game's own gives them a dark colour and leaves every colour with a meaning alone.
+        static StyleSheet signs; static VisualElement signRoot;
+        static void Signs(bool on)
+        {
+            try
+            {
+                if (signRoot != null && signs != null) signRoot.styleSheets.Remove(signs); signRoot = null; if (!on) return;
+                if (signs == null)
+                {
+                    var names = new HashSet<string>();
+                    foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>())) { if (o.name == "inlineStyle" || o.name == "FMWindows" || o.name == "") continue; var s = o.Cast<StyleSheet>(); if (s.rules == null) continue; int before = names.Count; foreach (var r in s.rules)
+                    {
+                        bool pic = false, maybe = false; foreach (var p in r.properties) if (p.name == "background-image") foreach (var h in p.values) if (h.valueType == StyleValueType.AssetReference) { if (White(s.assets[h.valueIndex])) pic = true; else if (vague) maybe = true; } if (!(pic || maybe) || r.complexSelectors == null) continue;
+                        foreach (var c in r.complexSelectors) try { foreach (var p in c.selectors[c.selectors.Length - 1].parts) if (p.type == StyleSelectorType.Class && !p.value.Contains("body_language") && !p.value.Contains("-morale-morale") && (pic || System.Text.RegularExpressions.Regex.IsMatch(p.value, "^(game-concepts|ui-concepts|scaling-icons|gn-|nd-|icon-|cross-icon|tick-icon)"))) names.Add(p.value); } catch { }
+                    } if (names.Count > before) Plugin.L.LogInfo("Signs in " + s.name + ": " + (names.Count - before)); }
+                    foreach (var x in odd) Plugin.L.LogInfo("Pictures of another kind: " + x.Key + " " + x.Value); var b = new System.Text.StringBuilder(); foreach (var n in names) b.Append('.').Append(n).Append(" { -unity-background-image-tint-color: #FFFFFF; }\n"); signs = Css.Build(b.ToString(), ""); foreach (var p in pages.Values) if (p != null) UnityEngine.Object.Destroy(p); pages.Clear();
+                }
+                var d = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument"); if (d == null) return; signRoot = d.rootVisualElement.panel.visualTree; signRoot.styleSheets.Insert(0, signs);
+            }
+            catch (Exception e) { Plugin.L.LogWarning("signs: " + e.Message); }
+        }
+
+        static Vector2 area; static int lost; static StyleSheet sheet; public static StyleSheet Sheet => sheet; static VisualElement sheetRoot;
+        static void Attach(bool on)
+        {
+            try
+            {
+                if (sheetRoot != null && sheet != null) sheetRoot.styleSheets.Remove(sheet); sheetRoot = null; if (!on) return;
+                var d = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument"); if (d == null) return;
+                if (sheet == null) sheet = Css.Build(Desk.TextFile("skin.css") + (Light ? "\n" + Desk.TextFile("light.css") : ""));
+                sheetRoot = d.rootVisualElement; sheetRoot.styleSheets.Add(sheet);
+            }
+            catch (Exception e) { Plugin.L.LogWarning("style sheet: " + e); }
+        }
+        public static void Reload() { Attach(false); sheet = null; Attach(true); Restyle(); }
+
+        public static string Usage()
+        {
+            var b = new System.Text.StringBuilder(); Collect();
+            foreach (var s in sheets)
+            {
+                var cols = s.colors; var use = new Dictionary<string, int>(); var first = new Dictionary<string, string>();
+                b.AppendLine("SHEET " + s.name + " colours " + (cols == null ? 0 : cols.Length)); if (s.rules == null) continue; var sel = new Dictionary<int, string>();
+                for (int k = 0; k < s.rules.Length; k++) if (s.rules[k].complexSelectors != null) foreach (var c in s.rules[k].complexSelectors) try { if (!sel.ContainsKey(k)) { string t = ""; foreach (var x in c.selectors) foreach (var p in x.parts) t += (p.type == StyleSelectorType.Class ? "." : p.type == StyleSelectorType.ID ? "#" : p.type == StyleSelectorType.PseudoClass ? ":" : "") + p.value; sel[k] = t; } } catch { }
+                for (int r = 0; r < s.rules.Length; r++) foreach (var p in s.rules[r].properties) foreach (var h in p.values)
+                {
+                    string v = h.valueType == StyleValueType.Color ? "#" + ColorUtility.ToHtmlStringRGBA(cols[h.valueIndex]) : h.valueType == StyleValueType.Variable ? "var " + s.strings[h.valueIndex] : p.name.Contains("image") ? h.valueType.ToString() : null; if (v == null) continue;
+                    string k = p.name + " | " + v + " | " + h.valueIndex; use.TryGetValue(k, out int n); use[k] = n + 1; if (n < 1) first[k] = sel.TryGetValue(r, out var q) ? q : "?";
+                }
+                foreach (var k in use) b.AppendLine(k.Key + " | " + k.Value + " | " + first[k.Key]);
+            }
+            return b.ToString();
+        }
+
+        static void Collect()
+        {
+            sheets.Clear();
+            foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>())) { string n = o.name; if (n == "default" || n == "AlwaysAppliedStyleSheet") sheets.Add(o.Cast<StyleSheet>()); }
+        }
+
+        static void Restore()
+        {
+            foreach (var s in sheets) if (s != null && originals.TryGetValue(s.GetInstanceID(), out var keep)) { var cols = s.colors; for (int i = 0; i < keep.Length && i < cols.Length; i++) cols[i] = keep[i]; }
+            applied = false; Attach(false); Signs(false); if (wasLight) Repaint(false); originals.Clear(); Restyle(); fresh = 2;
+        }
+
+        // Grounds of screens that are open keep the colour they had. Setting a colour and taking it away again makes the panel look it up anew.
+        static int fresh;
+        static void Refresh()
+        {
+            foreach (var d in UiFind.Docs()) try
+            {
+                Desk.Each(d.rootVisualElement, e =>
+                {
+                    var s = e.style; var r = e.resolvedStyle; string own = Own(e);
+                    if (r.backgroundColor.a > 0f && !own.Contains("background-color") && s.backgroundColor.keyword == StyleKeyword.Null) { s.backgroundColor = Color.clear; s.backgroundColor = StyleKeyword.Null; }
+                    if (r.borderTopWidth > 0f && !own.Contains("border") && s.borderTopColor.keyword == StyleKeyword.Null) { s.borderTopColor = Color.clear; s.borderTopColor = StyleKeyword.Null; }
+                    if (r.borderBottomWidth > 0f && !own.Contains("border") && s.borderBottomColor.keyword == StyleKeyword.Null) { s.borderBottomColor = Color.clear; s.borderBottomColor = StyleKeyword.Null; }
+                }, 0, 120);
+            }
+            catch (Exception e) { Plugin.L.LogWarning("refresh: " + e.Message); }
+            Restyle();
+        }
+
+        // Names of the values written on the element itself (the score, for one); those would not come back.
+        static string Own(VisualElement e) { try { var a = e.inlineStyleAccess; var p = a == null || a.inlineRule.rule == null ? null : a.inlineRule.rule.properties; if (p == null) return ""; string t = ""; foreach (var x in p) t += x.name + " "; return t; } catch { return ""; } }
+
+        static void Restyle()
+        {
+            try { StyleCache.ClearStyleCache(); } catch (Exception e) { Plugin.L.LogWarning("style cache: " + e.Message); }
+            foreach (var d in UiFind.Docs()) try { d.rootVisualElement.panel.visualTree.IncrementVersion(VersionChangeType.StyleSheet); } catch (Exception e) { Plugin.L.LogWarning("restyle: " + e.Message); }
+        }
+    }
+}

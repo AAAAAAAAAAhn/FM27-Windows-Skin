@@ -1,0 +1,6 @@
+# Files stay byte for byte as they are on every PC
+* -text
+*.cs diff=csharp
+*.png binary
+*.jpg binary
+*.ttf binary

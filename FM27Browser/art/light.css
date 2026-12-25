@@ -1,0 +1,70 @@
+/* FM Windows, light theme: read after skin.css. The colours of both sheets are turned light by Theme.Flip;
+   here is what must stay white on blue, and what needs a touch by hand. A colour with ! is taken as written. */
+
+/* ---- White letters and signs on coloured buttons ---- */
+.buttongroup__button--active .sitext, .buttongroup__button--active, .buttons-button-primary-default, .buttons-button-primary-default .sitext, .buttons-hero-toggle-small--dropdown--border-radius-right .sitext { color: #FFFFFF!; }
+.buttongroup__button--active *, .buttons-button-primary-default * { -unity-background-image-tint-color: #FFFFFF!; }
+
+/* ---- Hover and pick ---- */
+.streamed-list-view__row--interactable:hover, .sub-dropdown-content-container:hover { background-image: none; background-color: #CFE3FA!; }
+.navigation-tab-small-default--active-true, .navigation-tab-default-default--active-true { border-bottom-color: #1E8BFF!; }
+
+/* ---- Positions keep white letters ---- */
+.input-dropdown-picked-position-default--type-defenders .sitext, .input-dropdown-picked-position-default--type-defensive-midfielders .sitext, .input-dropdown-picked-position-default--type-midfielders .sitext, .input-dropdown-picked-position-default--type-attacking-midfielders .sitext, .input-dropdown-picked-position-default--type-strikers .sitext, .input-dropdown-picked-position-default--type-goalkeeper .sitext { color: #FFFFFF!; }.tactics-visualiser-player-position-type-gk SIText, .tactics-visualiser-player-position-type-gk-colour SIText, .tactics-visualiser-player-position-type-gk-colour-bg SIText, .tactics-visualiser-player-position-type-defenders SIText, .tactics-visualiser-player-position-type-defenders-colour SIText, .tactics-visualiser-player-position-type-defenders-colour-bg SIText, .tactics-visualiser-player-position-type-defensive-midfield SIText, .tactics-visualiser-player-position-type-defensive-midfield-colour SIText, .tactics-visualiser-player-position-type-defensive-midfield-colour-bg SIText, .tactics-visualiser-player-position-type-midfield SIText, .tactics-visualiser-player-position-type-midfield-colour SIText, .tactics-visualiser-player-position-type-midfield-colour-bg SIText, .tactics-visualiser-player-position-type-attacking-midfield SIText, .tactics-visualiser-player-position-type-attacking-midfield-colour SIText, .tactics-visualiser-player-position-type-attacking-midfield-colour-bg SIText, .tactics-visualiser-player-position-type-striker SIText, .tactics-visualiser-player-position-type-striker-colour SIText, .tactics-visualiser-player-position-type-striker-colour-bg SIText { color: #FFFFFF!; }
+.tactics-visualiser-player-position-type-gk *, .tactics-visualiser-player-position-type-gk-colour *, .tactics-visualiser-player-position-type-gk-colour-bg *, .tactics-visualiser-player-position-type-defenders *, .tactics-visualiser-player-position-type-defenders-colour *, .tactics-visualiser-player-position-type-defenders-colour-bg *, .tactics-visualiser-player-position-type-defensive-midfield *, .tactics-visualiser-player-position-type-defensive-midfield-colour *, .tactics-visualiser-player-position-type-defensive-midfield-colour-bg *, .tactics-visualiser-player-position-type-midfield *, .tactics-visualiser-player-position-type-midfield-colour *, .tactics-visualiser-player-position-type-midfield-colour-bg *, .tactics-visualiser-player-position-type-attacking-midfield *, .tactics-visualiser-player-position-type-attacking-midfield-colour *, .tactics-visualiser-player-position-type-attacking-midfield-colour-bg *, .tactics-visualiser-player-position-type-striker *, .tactics-visualiser-player-position-type-striker-colour *, .tactics-visualiser-player-position-type-striker-colour-bg * { -unity-background-image-tint-color: #FFFFFF!; }
+.continue-button---default SIText, .continue-button---match-day SIText { color: #FFFFFF!; }
+
+/* ---- Text tabs are active without a blue ground ---- */
+.navigation-tab-small-default--active-false.buttongroup__button--active, .navigation-tab-default-default--active-false.buttongroup__button--active { background-image: none; background-color: #FFFFFF00!; border-bottom-color: #1E8BFF!; }
+.navigation-tab-small-default--active-false.buttongroup__button--active .sitext, .navigation-tab-default-default--active-false.buttongroup__button--active .sitext { color: #10294D!; }
+.navigation-tab-small-default--active-true .sitext, .navigation-tab-default-default--active-true .sitext, .navigation-tab-small-default--active-true .navigation-tab-small-default-text { color: #10294D!; }
+.navigation-tab-small-default--active-true *, .navigation-tab-default-default--active-true * { -unity-background-image-tint-color: #10294D!; }
+
+/* ---- The big blue button at the top right ---- */
+.continue-button SIText { color: #FFFFFF!; }
+.continue-button * { -unity-background-image-tint-color: #FFFFFF!; }
+.continue-button { border-color: #1E6FE0!; }
+
+/* ---- Stars nobody has judged yet were white ---- */
+.ability-max-potential-level-fullfilled-youth-true { -unity-background-image-tint-color: #8FA3BD!; }
+.ability-minimum-potential-level-none-youth-false { -unity-background-image-tint-color: #AFC0D4!; }
+/* ---- Team instructions: the scenes stay dark, so their drawings stay white ---- */
+
+
+.tactics-visualiser-player-simple-position-position-gk SIText, .tactics-visualiser-player-simple-position-position-cb SIText, .tactics-visualiser-player-simple-position-position-dm SIText, .tactics-visualiser-player-simple-position-position-mc SIText, .tactics-visualiser-player-simple-position-position-am SIText, .tactics-visualiser-player-simple-position-position-st SIText { color: #FFFFFF!; }
+.buttons-hero-toggle-small--dropdown--border-radius-right * { -unity-background-image-tint-color: #FFFFFF!; }
+.pitch-name-text-shadow { background-color: #E9F1F9D9!; border-radius: 5px; padding-left: 5px; padding-right: 5px; }
+
+/* The strips in club colours carry white text, so the light theme leaves them out. */
+#TeamSelectionTitleBar #Gradients { visibility: hidden; }
+#TeamSelectionTitleBar #EntityGradient { visibility: hidden; }
+
+.tactics-pitch-role-abbreviation { color: #FFFFFF!; }
+#OverviewPrototype #SquadInfoSidebar .background-color-layout-ui-tiles-interaction-surface-dark-default * { color: #FFFFFF!; }
+
+/* Moods: a deep ground of their own, white words, faces in the game's colours. */
+.body-language-positive-background-colour { background-color: #43680F!; }
+.body-language-positive-background-colour * { color: #FFFFFF!; }
+.body-language-complacent-background-colour { background-color: #5B2BB0!; }
+.body-language-complacent-background-colour * { color: #FFFFFF!; }
+.body-language-very-positive-background-colour { background-color: #14693A!; }
+.body-language-very-positive-background-colour * { color: #FFFFFF!; }
+.body-language-negative-background-colour { background-color: #9A4A0C!; }
+.body-language-negative-background-colour * { color: #FFFFFF!; }
+.body-language-sad-background-colour { background-color: #1E47A8!; }
+.body-language-sad-background-colour * { color: #FFFFFF!; }
+.body-language-slightly-positive-background-colour { background-color: #0F6675!; }
+.body-language-slightly-positive-background-colour * { color: #FFFFFF!; }
+.body-language-very-negative-background-colour { background-color: #A11B24!; }
+.body-language-very-negative-background-colour * { color: #FFFFFF!; }
+/* a question stands out from a dimmed screen */
+#ModalDialog { background-color: #17335C80!; }
+.notifications--notifications-modal-dialog-default-default { border-width: 1px; border-color: #7FAEE6!; border-radius: 2px; }
+
+/* ---- Windows over the screen (preferences): a clean pale ground, white letters on the chosen buttons ---- */
+.figma-base-card-modal-surface { background-image: none; background-color: #EEF5FD!; }
+.buttons-segmented-button-row-active-regular-placement-leading .sitext, .buttons-segmented-button-row-active-regular-placement-middle .sitext, .buttons-segmented-button-row-active-regular-placement-center .sitext, .buttons-segmented-button-row-active-regular-placement-trailing .sitext, .buttons-segmented-button-row-active-small-placement-leading .sitext, .buttons-segmented-button-row-active-small-placement-middle .sitext, .buttons-segmented-button-row-active-small-placement-center .sitext, .buttons-segmented-button-row-active-small-placement-trailing .sitext, .buttons-segmented-button-row-active-large-placement-leading .sitext, .buttons-segmented-button-row-active-large-placement-middle .sitext, .buttons-segmented-button-row-active-large-placement-center .sitext, .buttons-segmented-button-row-active-large-placement-trailing .sitext { color: #FFFFFF!; }
+.buttons-segmented-button-row-active-regular-placement-leading *, .buttons-segmented-button-row-active-regular-placement-middle *, .buttons-segmented-button-row-active-regular-placement-center *, .buttons-segmented-button-row-active-regular-placement-trailing *, .buttons-segmented-button-row-active-small-placement-leading *, .buttons-segmented-button-row-active-small-placement-middle *, .buttons-segmented-button-row-active-small-placement-center *, .buttons-segmented-button-row-active-small-placement-trailing *, .buttons-segmented-button-row-active-large-placement-leading *, .buttons-segmented-button-row-active-large-placement-middle *, .buttons-segmented-button-row-active-large-placement-center *, .buttons-segmented-button-row-active-large-placement-trailing * { -unity-background-image-tint-color: #FFFFFF!; }
+/* The board keeps a full colour, so the white lines, the stars and the badges stand out. */
+.tactics-collapsable-pitch-container .tactics-collapsable-pitch-grass-colour { background-color: #3C78BE!; }
+#player-pos-selection-pitch-frame, .team-news-predicted-formation-pitch { background-color: #3C78BE!; }

@@ -1,0 +1,23 @@
+# Build results
+bin/
+obj/
+*.exe
+*.zip
+FM27Browser/installer/setup.ico
+
+# Pictures and notes of the test tools
+FM27Browser/tools/out/
+
+# Never: game files, saves, personal settings
+*.fm
+*.dll
+*.cfg
+*.log
+.claude/settings.local.json
+
+# Editors and Windows
+.vs/
+.vscode/
+*.user
+Thumbs.db
+desktop.ini
