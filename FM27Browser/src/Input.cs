@@ -61,6 +61,7 @@ namespace FM27Browser
             if (mouse != null && !Bar.Busy)
             {
                 if (mouse.leftButton.wasPressedThisFrame) { pCtrl = Ctrl; pShift = Shift; pAlt = Alt; }
+                if (Updater.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame)) return;
                 if (Desk.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame, mouse.rightButton.wasReleasedThisFrame, mouse.middleButton.wasReleasedThisFrame, pCtrl, pShift)) return;
             }
             if (!Plugin.Enabled.Value || !Bar.Shown) { wait = null; return; }

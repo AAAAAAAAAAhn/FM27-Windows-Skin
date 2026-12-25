@@ -14,10 +14,10 @@ namespace FM27Browser
     public class Plugin : BasePlugin
     {
         public const string Guid = "local.fm27.browser";
-        public const string Version = "2.5.0";
+        public const string Version = "2.6.0";
         public static ManualLogSource L;
-        public static ConfigEntry<bool> Enabled, Background, Debug, SideBar, ShowNumbers;
-        public static ConfigEntry<string> SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper;
+        public static ConfigEntry<bool> Enabled, Background, Debug, SideBar, ShowNumbers, Updates;
+        public static ConfigEntry<string> SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion;
         public static ConfigEntry<bool> DeskEnabled, UseFont, ShowSplash;
 
         public override void Load()
@@ -39,6 +39,8 @@ namespace FM27Browser
             Wallpaper = Config.Bind("Desktop", "Wallpaper", "", "비우면 기본 배경, 그림 파일 경로를 쓰면 그 그림, Game 이면 게임 배경 그대로");
             ShowNumbers = Config.Bind("Desktop", "Numbers", true, "선수 목록의 컨디션, 경기 감각, 사기 아이콘을 숫자로 표시 (끄면 게임 아이콘)"); UseFont = Config.Bind("Desktop", "Pretendard", true, "Pretendard 글꼴 사용 (끄면 게임 글꼴)");
             ShowSplash = Config.Bind("Desktop", "Splash", true, "게임을 켤 때 FM Windows 로고 화면 보이기");
+            Updates = Config.Bind("Update", "Check", true, "새 버전이 나오면 게임 안에서 알리기 (GitHub에서 버전만 확인하며, 누르기 전에는 내려받지 않습니다)");
+            SkipVersion = Config.Bind("Update", "Skip", "", "건너뛴 버전 (자동 저장, 비우면 다시 알림)");
             Debug = Config.Bind("Debug", "CommandFile", false, "개발용: BepInEx\\FM27Browser\\cmd.txt 의 명령을 실행");
             try { new Harmony(Guid).Patch(AccessTools.Method(typeof(PanelHistoryManager), "Clear", Type.EmptyTypes), postfix: new HarmonyMethod(typeof(Plugin), nameof(AfterClear))); }
             catch (Exception e) { L.LogWarning("Clear patch: " + e.Message); }
@@ -58,7 +60,7 @@ namespace FM27Browser
         public void Update()
         {
             if (errors > 20) return;
-            try { Theme.Tick(Plugin.DeskEnabled.Value); Tabs.Tick(); Bar.Tick(); Toast.Tick(Bar.Root); Windows.Tick(); Input.Tick(); if (Plugin.Debug.Value) DebugCommands.Tick(); }
+            try { Theme.Tick(Plugin.DeskEnabled.Value); Tabs.Tick(); Bar.Tick(); Toast.Tick(Bar.Root); Updater.Tick(Bar.Root); Windows.Tick(); Input.Tick(); if (Plugin.Debug.Value) DebugCommands.Tick(); }
             catch (Exception e) { errors++; Plugin.L.LogError(e); if (errors > 20) Plugin.L.LogError("오류가 반복되어 멈춥니다"); }
         }
     }

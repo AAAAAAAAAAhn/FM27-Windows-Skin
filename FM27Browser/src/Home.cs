@@ -177,10 +177,10 @@ namespace FM27Browser
             foreach (var g in goes) { var x = g; Pick(sheet, x.Title, x.Pic, () => { Close(); x.B.SimulateButtonClick(false); }); }
             if (profile != null) Pick(sheet, "감독 프로필", "me", () => { Close(); profile.SimulateButtonClick(false); });
             var fh = Line("기능", 15, ink, true); fh.style.marginTop = 12; fh.style.marginBottom = 4; sheet.Add(fh);
-            var f1 = Features.Row(Features.Tabs, Plugin.Enabled.Value, Plugin.ToggleKey.Value); sheet.Add(f1); picks.Add((f1, () => { Features.SetTabs(!Plugin.Enabled.Value); OpenList(); })); var f2 = Features.Row(Features.Skin, true, Plugin.DeskKey.Value); sheet.Add(f2); picks.Add((f2, () => { Close(); Features.SetSkin(false); }));
+            var f1 = Features.Row(Features.Tabs, Plugin.Enabled.Value, Plugin.ToggleKey.Value); sheet.Add(f1); picks.Add((f1, () => { Features.SetTabs(!Plugin.Enabled.Value); OpenList(); })); var f2 = Features.Row(Features.Skin, true, Plugin.DeskKey.Value); sheet.Add(f2); picks.Add((f2, () => { Close(); Features.SetSkin(false); })); var f3 = Features.Row(Features.Update, Plugin.Updates.Value, "지금 " + Plugin.Version); sheet.Add(f3); picks.Add((f3, () => { Updater.Set(!Plugin.Updates.Value); OpenList(); }));
             var foot = new VisualElement(); foot.style.flexDirection = FlexDirection.Row; foot.style.justifyContent = Justify.SpaceBetween; foot.style.marginTop = 10; foot.style.paddingTop = 8; foot.style.borderTopWidth = 1; foot.style.borderTopColor = Theme.Line; sheet.Add(foot);
             Pick(foot, open ? "타일 숨기기" : "타일 보이기", null, () => { Close(); open = !open; born = Time.realtimeSinceStartup; }); Pick(foot, Desk.IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", null, () => { Plugin.DeskStyle.Value = Desk.IsDock ? "Taskbar" : "Dock"; OpenList(); });
-            float k = Mathf.Min(1f, (Css.Area().y - BarH - 24f) / 690f); s.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(50f, LengthUnit.Percent), new Length(100f, LengthUnit.Percent), 0f)); s.scale = new StyleScale(new Scale(new Vector3(k, k, 1f)));
+            float k = Mathf.Min(1f, (Css.Area().y - BarH - 24f) / 730f); s.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(50f, LengthUnit.Percent), new Length(100f, LengthUnit.Percent), 0f)); s.scale = new StyleScale(new Scale(new Vector3(k, k, 1f)));
             panel.Add(sheet); Css.Apply(sheet);
         }
         static void Pick(VisualElement into, string text, string pic, Action act)

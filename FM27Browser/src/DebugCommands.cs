@@ -52,6 +52,7 @@ namespace FM27Browser
             int sp = l.IndexOf(' '); string c = sp < 0 ? l : l.Substring(0, sp), a = sp < 0 ? "" : l.Substring(sp + 1);
             switch (c)
             {
+                case "upd": o.AppendLine(Updater.Debug(a)); break;
                 case "hist": o.Append(Tabs.Dump()); break;
                 case "switch": o.AppendLine(Tabs.Switch(int.Parse(a)).ToString()); o.Append(Tabs.Dump()); break;
                 case "close": Tabs.Close(Tabs.Active); o.Append(Tabs.Dump()); break;

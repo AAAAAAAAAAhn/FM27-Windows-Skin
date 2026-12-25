@@ -1,4 +1,4 @@
-# FM Browser Plugin 2.5.0
+# FM Browser Plugin 2.6.0
 
 Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입니다. 화면을 탭과 창으로 여는 **브라우저 기능**과, 블루·라이트·다크 세 테마로 게임 전체를 다시 디자인한 **FM Windows 스킨**이 함께 들어 있습니다.
 
@@ -13,6 +13,16 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 스킨 없이 탭과 창만 써도 됩니다. 이때 탭 줄은 화면 맨 위에 나오고, 최소화한 창은 탭 줄 오른쪽에 남습니다. 최대화한 창은 게임 위쪽 메뉴와 다른 스킨의 왼쪽·오른쪽 사이드바를 가리지 않습니다. 최대화한 창이 있을 때 메뉴를 누르면 창은 최소화되고 새 화면이 보입니다.
 
 **Ctrl+Shift+E** (스킨을 끄고 쓸 때만): 사이드바 표시를 켜고 끕니다. 켜면 최대화한 창이 다른 스킨의 사이드바를 비켜 가고, 끄면 사이드바까지 덮어 화면 폭 전체로 최대화합니다. 처음에는 켜져 있습니다.
+
+## 업데이트
+
+게임을 켜면 GitHub에 새 버전이 있는지 확인하고, 있으면 오른쪽 아래에 알림이 나옵니다. 경기 중에는 나오지 않습니다.
+
+- `업데이트`: 설치 파일을 내려받습니다. 게임을 끄면 설치 창이 열리고, 거기서 `업데이트`를 누르면 끝납니다. 테마, 고정한 아이콘, 스킨을 켜고 끈 상태는 그대로 남습니다.
+- `나중에`: 다음에 게임을 켤 때 다시 알립니다.
+- `이 버전 건너뛰기`: 그 버전은 더 알리지 않습니다. 다음 버전이 나오면 다시 알립니다.
+
+누르기 전에는 아무것도 내려받지 않습니다. 받은 파일은 GitHub에 등록된 SHA-256과 같을 때만 씁니다. 버전을 물어볼 뿐 세이브나 개인 정보는 보내지 않습니다. FM 시작 버튼의 `기능` 목록에 있는 `업데이트 알림`으로 끌 수 있고, 껐다가 켜면 바로 다시 확인합니다. 알림은 2.6.0부터 들어 있습니다.
 
 ## 스킨
 
@@ -86,6 +96,8 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 
 - `[Desktop] Pretendard`: `false`면 게임 글꼴을 씁니다
 - `[Desktop] Splash`: `false`면 실행 로고를 띄우지 않습니다
+- `[Update] Check`: `false`면 새 버전을 확인하지 않습니다
+- `[Update] Skip`: 건너뛴 버전. 비우면 다시 알립니다
 
 ## 글꼴
 
@@ -103,4 +115,4 @@ Pretendard 1.3.9 (SIL Open Font License 1.1). 라이선스 전문은 글꼴 옆�
 
 `dotnet build FM27Browser.csproj -c Release -o bin`
 
-설치 프로그램: `installer\build-installer.ps1`을 실행하면 `installer\FM-Windows-Setup-2.5.0.exe`가 만들어집니다. 창 없이 쓰려면 `/install` 또는 `/uninstall`에 `/dir=`, `/theme=`, `/style=`를 붙입니다.
+설치 프로그램: `installer\build-installer.ps1`을 실행하면 `installer\FM-Windows-Setup-<버전>.exe`가 만들어집니다. 창 없이 쓰려면 `/install` 또는 `/uninstall`에 `/dir=`, `/theme=`, `/style=`를 붙입니다. `/update`를 더하면 스킨을 켜고 끈 상태를 바꾸지 않습니다.

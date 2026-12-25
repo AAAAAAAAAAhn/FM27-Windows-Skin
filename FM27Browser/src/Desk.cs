@@ -438,6 +438,7 @@ namespace FM27Browser
         {
             var a = Features.Row(Features.Tabs, Plugin.Enabled.Value, Plugin.ToggleKey.Value); into.Add(a); hot.Add((a, () => { Features.SetTabs(!Plugin.Enabled.Value); OpenStart(); }));
             var b = Features.Row(Features.Skin, Plugin.DeskEnabled.Value, Plugin.DeskKey.Value); into.Add(b); hot.Add((b, () => Features.SetSkin(!Plugin.DeskEnabled.Value)));
+            var c = Features.Row(Features.Update, Plugin.Updates.Value, "지금 " + Plugin.Version); into.Add(c); hot.Add((c, () => { Updater.Set(!Plugin.Updates.Value); OpenStart(); }));
         }
         static string ThemeText => "테마: " + Theme.Title;
         public static void ToggleStart() { if (MenuOpen) CloseMenus(); else OpenStart(); }

@@ -12,7 +12,10 @@
     <CheckEolTargetFramework>false</CheckEolTargetFramework>
     <CopyLocalLockFileAssemblies>false</CopyLocalLockFileAssemblies>
     <DebugType>none</DebugType>
-    <NoWarn>CS1701;CS1702;MSB3277</NoWarn>
+    <!-- The version is written once, in src\Plugin.cs. -->
+    <Version>$([System.Text.RegularExpressions.Regex]::Match($([System.IO.File]::ReadAllText('$(MSBuildProjectDirectory)\src\Plugin.cs')), '(?&lt;=Version = ")[0-9.]+'))</Version>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <NoWarn>CS1701;CS1702;MSB3277;CA1416</NoWarn>
     <GamePath Condition="'$(GamePath)'==''">C:\Program Files (x86)\Steam\steamapps\common\Football Manager 27</GamePath>
   </PropertyGroup>
   <ItemGroup>

@@ -19,7 +19,7 @@ namespace FM27Browser
         static readonly List<VisualElement> tabEls = new List<VisualElement>(), closeEls = new List<VisualElement>(), chipEls = new List<VisualElement>();
         static string built; static float nextCheck; static bool shown, inGame; public static bool InNav; static VisualElement ghost;
         static Win dragWin; static bool resizing; static Vector2 grab; static float lastTitleClick; static int dragTab = -1;
-        public static bool Shown => shown;
+        public static bool Shown => shown; public static bool InGame => inGame;
 
         static Color Bg => Theme.C(new Color(0.03f, 0.08f, 0.19f, 1f)); static Color Tab_ => Theme.Light ? new Color(0.20f, 0.48f, 0.88f, 0.12f) : new Color(0.30f, 0.60f, 1f, 0.10f); static Color TabOn => Theme.Light ? new Color(0.98f, 0.99f, 1f, 1f) : Theme.C(new Color(0.12f, 0.30f, 0.62f, 1f));
 
