@@ -9,7 +9,7 @@ namespace FM27Browser
     // Tab strip. It lives inside the game's main document (so fonts match), 30px above the game's own UI, which is moved down.
     public static class Bar
     {
-        static bool numbersFailed;
+        static bool numbersFailed, contractFailed, boardsFailed;
         public const float H = 30f;
 
 
@@ -126,7 +126,7 @@ namespace FM27Browser
             }
             if (inGame || (root != null && root.Q("MainMenu", (string)null) != null)) Splash.Ready();
             Home.Tick(root, inGame);
-            Desk.Tick(root, inGame); Hovers(); if (bar != null && bar.panel != null && Host != null) Motion(); bool career = Tabs.Mgr != null && root != null && root.Q("MainMenu", (string)null) == null && Plugin.DeskEnabled.Value; Attr.Tick(root, career); try { Numbers.Tick(root, career && Plugin.ShowNumbers.Value); Faces.Tick(root, career); } catch (Exception e) { if (!numbersFailed) { numbersFailed = true; Plugin.L.LogWarning("numbers: " + e); } } Player.Tick(root, career); Cards.Tick(root, Plugin.DeskEnabled.Value); TeamNews.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value); MatchDay.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value);
+            Desk.Tick(root, inGame); Hovers(); if (bar != null && bar.panel != null && Host != null) Motion(); bool career = Tabs.Mgr != null && root != null && root.Q("MainMenu", (string)null) == null && Plugin.DeskEnabled.Value; Attr.Tick(root, career); try { Numbers.Tick(root, career && Plugin.ShowNumbers.Value); Faces.Tick(root, career); } catch (Exception e) { if (!numbersFailed) { numbersFailed = true; Plugin.L.LogWarning("numbers: " + e); } } Player.Tick(root, career); try { Contract.Tick(root, career); } catch (Exception e) { if (!contractFailed) { contractFailed = true; Plugin.L.LogWarning("contract: " + e); } } Cards.Tick(root, Plugin.DeskEnabled.Value); try { Boards.Tick(root, career); } catch (Exception e) { if (!boardsFailed) { boardsFailed = true; Plugin.L.LogWarning("boards: " + e); } } TeamNews.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value); MatchDay.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value);
             if (!shown || root == null || root.panel == null) return;
             string key = (InNav ? "N" : "") + Tabs.Active + "|" + string.Join("|", Tabs.All.ConvertAll(t => t.Title)) + "#" + string.Join("|", Windows.All.ConvertAll(w => w.Min ? "-" + w.Title : ""));
             if (key != built) { Build(); built = key; }

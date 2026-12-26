@@ -11,7 +11,7 @@ namespace FM27Browser
     // of faces work as everywhere else; without one (or for a player the game made up) a black head and shoulders is shown.
     public static class Faces
     {
-        class Card { public VisualElement Pin; public float Move, Since; public bool Small, Field; public int Way; public Rect At; public VisualElement Shirt, Holder, Box, Stand; public SIImage Photo; public Label No; public TextElement From; public float Asked; public long Exact = -1, Shown = -1; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound, Visible = true; public int Tries; public string Look; }
+        class Card { public VisualElement Pin; public float Move, Since; public bool Small, Field; public int Way; public Rect At; public VisualElement Shirt, Holder, Box, Stand; public SIImage Photo; public Label No; public TextElement From; public float Asked; public long Exact = -1, Shown = -1; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound, Had, Visible = true; public string Player; public int Tries; public string Look; }
         static readonly Dictionary<IntPtr, Card> cards = new Dictionary<IntPtr, Card>(); static float next, scan; const float High = 46f, Gap = 2f;
 
         public static void Tick(VisualElement root, bool on)
@@ -87,18 +87,22 @@ namespace FM27Browser
         static void Fill(VisualElement e) { var s = e.style; s.position = Position.Absolute; s.left = 0; s.top = 0; s.right = 0; s.bottom = 0; }
         static void Show(Card c, float now)
         {
-            if (c.Holder.panel == null) return; if (!c.Bound && c.Tries < 30) { c.Tries++; Bind(c); } else if (c.Small && c.Bound && c.Exact <= 0 && c.Tries < 30 && now - c.Since > 1.5f) { c.Tries++; try { var k = c.Key; BindingUtils.UnbindIfValid(ref k, c.Call); } catch { } c.Bound = false; c.Way++; Bind(c); }
+            if (c.Holder.panel == null) return;
+            // The game uses a card of the row again for another player (the switch to the substitutes); the address stays, so what was asked for before keeps the old player.
+            if (c.Small && !c.Field && c.Bound && Numbers.Index(c.Holder) != c.Player) { try { var k = c.Key; BindingUtils.UnbindIfValid(ref k, c.Call); } catch { } c.Bound = false; c.Tries = c.Way = 0; c.Exact = c.Shown = -1; }
+            if (!c.Bound && c.Tries < 30) { c.Tries++; Bind(c); } else if (c.Small && c.Bound && c.Exact <= 0 && c.Tries < 30 && now - c.Since > 1.5f) { c.Tries++; try { var k = c.Key; BindingUtils.UnbindIfValid(ref k, c.Call); } catch { } c.Bound = false; c.Way++; Bind(c); }
             long id = c.Exact; bool on = id > 0;
             if (on != c.Visible || c.Look == null) { c.Look = "set"; c.Visible = on; c.Box.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; if (c.Shirt != null) c.Shirt.style.opacity = on ? 0f : StyleKeyword.Null; }
             if (!on) { c.Shown = -1; return; }
-            if (id != c.Shown && c.Photo.layout.width > 1f) { c.Shown = id; c.Asked = now; try { c.Photo.ClearImage(); } catch { } c.Photo.SetImage("person_" + id, null); }
+            if (id != c.Shown && c.Photo.layout.width > 1f) { c.Shown = id; c.Asked = now; c.Had = false; try { c.Photo.ClearImage(); } catch { } c.Photo.SetImage("person_" + id, null); }
             string no = c.From == null ? "" : c.From.text ?? ""; if (c.No.text != no) c.No.text = no;
-            var bg = c.Photo.resolvedStyle.backgroundImage; bool has = (c.Photo.image != null && c.Photo.image.width > 8) || c.Photo.sprite != null || c.Photo.vectorImage != null || bg.texture != null || bg.sprite != null; c.Photo.style.opacity = has ? 1f : 0f; c.Stand.style.display = !has && now - c.Asked > 0.4f ? DisplayStyle.Flex : DisplayStyle.None;
+            var bg = c.Photo.resolvedStyle.backgroundImage; bool has = (c.Photo.image != null && c.Photo.image.width > 8) || c.Photo.sprite != null || c.Photo.vectorImage != null || bg.texture != null || bg.sprite != null; if (has) c.Had = true; else if (c.Had) { c.Had = false; c.Shown = -1; }  // taken off the screen for a moment, the picture is gone: ask again
+            c.Photo.style.opacity = has ? 1f : 0f; c.Stand.style.display = !has && now - c.Asked > 0.4f ? DisplayStyle.Flex : DisplayStyle.None;
         }
         static void Bind(Card c)
         {
             c.Call = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { c.Exact = t != null && !t.IsNull && double.TryParse(t.AsString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (long)f : -1; } catch { c.Exact = -1; } }));
-            string at = "Position.Player"; if (c.Field) at = "Position.MatchPlayer"; else if (c.Small) { var ways = Numbers.Who(c.Holder); if (ways.Count == 0) return; at = ways[c.Way % ways.Count]; } c.Since = Time.realtimeSinceStartup; var path = BindingPath.Create(at + ".UniqueId"); c.Key = BindingUtils.BindWithinScopeIfValid(c.Holder, ref path, c.Holder, c.Call); c.Bound = c.Key.IsValid();
+            string at = "Position.Player"; if (c.Field) at = "Position.MatchPlayer"; else if (c.Small) { var ways = Numbers.Who(c.Holder); if (ways.Count == 0) return; at = ways[c.Way % ways.Count]; } c.Since = Time.realtimeSinceStartup; var path = BindingPath.Create(at + ".UniqueId"); if (c.Small && !c.Field) c.Player = Numbers.Index(c.Holder); c.Key = BindingUtils.BindWithinScopeIfValid(c.Holder, ref path, c.Holder, c.Call); c.Bound = c.Key.IsValid();
         }
         static void Drop(Card c) { try { if (c.Bound) { var k = c.Key; BindingUtils.UnbindIfValid(ref k, c.Call); } } catch { } c.Bound = false; try { c.Photo.ClearImage(); } catch { } try { c.Box.RemoveFromHierarchy(); if (c.Pin != null) c.Pin.style.translate = StyleKeyword.Null; if (c.Shirt != null) c.Shirt.style.opacity = StyleKeyword.Null; } catch { } }
         static void Clear() { foreach (var c in cards.Values) Drop(c); cards.Clear(); }

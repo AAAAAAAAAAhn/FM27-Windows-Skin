@@ -53,6 +53,7 @@ namespace FM27Browser
             switch (c)
             {
                 case "upd": o.AppendLine(Updater.Debug(a)); break;
+                case "excl": o.Append(Contract.Dump()); break;
                 case "hist": o.Append(Tabs.Dump()); break;
                 case "switch": o.AppendLine(Tabs.Switch(int.Parse(a)).ToString()); o.Append(Tabs.Dump()); break;
                 case "close": Tabs.Close(Tabs.Active); o.Append(Tabs.Dump()); break;

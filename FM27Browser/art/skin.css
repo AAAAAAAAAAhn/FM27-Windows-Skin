@@ -328,7 +328,7 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 .tactics-collapsable-pitch-container .tactics-position-details-layout { background-color: #060F24F2; border-radius: 0px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; overflow: hidden; }
 .tactics-collapsable-pitch-container .tactics-position__draggable .layout-tile-interaction_border_tactics { border-color: #FFFFFF00; }
 /* Both formations at once need room for two boards. */
-#TacticalPlannerTool #PitchesWidthStyleSetter.fmc-left-content { width: 960px; }
+#PitchesWidthStyleSetter.fmc-left-content, #TacticalPlannerTool #PitchesWidthStyleSetter.fmc-left-content { width: 960px; }
 .tactics-collapsable-pitch-container .tactics-visualiser-player-bottom { padding-bottom: 3px; }
 /* ---- Before the match: the switch of the team selection and the row of responsibilities ---- */
 .buttons-tactics-segmented-button-row-active-small-placement-leading, .buttons-tactics-segmented-button-row-active-small-placement-trailing { background-color: #2F7BE8; background-image: img(s_btn.png); border-color: #B7D8FF; }

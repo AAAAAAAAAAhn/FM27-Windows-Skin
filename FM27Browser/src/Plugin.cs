@@ -14,7 +14,7 @@ namespace FM27Browser
     public class Plugin : BasePlugin
     {
         public const string Guid = "local.fm27.browser";
-        public const string Version = "2.6.0";
+        public const string Version = "2.7.0";
         public static ManualLogSource L;
         public static ConfigEntry<bool> Enabled, Background, Debug, SideBar, ShowNumbers, Updates;
         public static ConfigEntry<string> SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion;
