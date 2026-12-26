@@ -126,6 +126,14 @@ namespace FM27Browser
             catch (Exception e) { armed = false; Core.L.LogWarning("setup: " + e.Message); why = "설치 창을 준비하지 못했습니다"; stage = Stage.Failed; }
         }
 
+        // What is new stands on the page of the release. The address is made here from the number alone; Explorer hands it to the player's own browser.
+        static void Web(Release r)
+        {
+            string url = "https://github.com/" + Repo + "/releases/tag/v" + r.Version;
+            try { using (Process.Start(new ProcessStartInfo(Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"), "\"" + url + "\"") { UseShellExecute = false })) { } Core.L.LogInfo("opened " + url); }
+            catch (Exception e) { Core.L.LogWarning("web page: " + e.Message); }
+        }
+
         // ---- the switch in the start menu
         public static void Set(bool on)
         {
@@ -158,7 +166,7 @@ namespace FM27Browser
         {
             if (box != null) box.RemoveFromHierarchy(); keys.Clear(); over = downKey = -1; fill = null;
             bool light = Core.DeskEnabled.Value && Theme.Light; Color ink = light ? new Color(0.09f, 0.16f, 0.27f) : Color.white, soft = light ? new Color(0.33f, 0.41f, 0.52f) : new Color(0.72f, 0.76f, 0.82f);
-            box = new VisualElement { name = "FMWindowsUpdate" }; var b = box.style; b.position = Position.Absolute; b.right = 18; b.bottom = 84; b.width = 400; b.height = Tall; b.justifyContent = Justify.SpaceBetween; b.backgroundColor = light ? new Color(0.98f, 0.99f, 1f, 0.99f) : new Color(0.11f, 0.12f, 0.14f, 0.99f); Ui.Radius(box, 12); Ui.Border(box, light ? new Color(0.30f, 0.50f, 0.80f, 0.45f) : new Color(1f, 1f, 1f, 0.20f)); Ui.Pad(box, 16, 14);
+            box = new VisualElement { name = "FMWindowsUpdate" }; var b = box.style; b.position = Position.Absolute; b.right = 18; b.bottom = 84; b.width = 490; b.height = Tall; b.justifyContent = Justify.SpaceBetween; b.backgroundColor = light ? new Color(0.98f, 0.99f, 1f, 0.99f) : new Color(0.11f, 0.12f, 0.14f, 0.99f); Ui.Radius(box, 12); Ui.Border(box, light ? new Color(0.30f, 0.50f, 0.80f, 0.45f) : new Color(1f, 1f, 1f, 0.20f)); Ui.Pad(box, 16, 14);
             var top = new VisualElement { pickingMode = PickingMode.Ignore }; top.style.flexDirection = FlexDirection.Row; top.style.alignItems = Align.Center; box.Add(top);
             var i = Ui.Img("start.png", 42); i.pickingMode = PickingMode.Ignore; i.style.flexShrink = 0; top.Add(i); var c = new VisualElement { pickingMode = PickingMode.Ignore }; c.style.marginLeft = 13; c.style.flexGrow = 1; top.Add(c);
             string size = (r.Size / 1048576f).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "MB";
@@ -166,6 +174,7 @@ namespace FM27Browser
             var t = Ui.Text(s == Stage.Ready ? "게임을 끄면 설치 창이 열립니다. 저장은 직접 해 주세요." : s == Stage.Failed ? why : "FM Windows " + r.Version + "  ·  " + size + "  ·  지금 " + Core.Version, 12.5f); t.style.color = soft; t.style.marginTop = 4; c.Add(t);
             if (s == Stage.Loading) { var rail = new VisualElement { pickingMode = PickingMode.Ignore }; rail.style.height = 6; rail.style.backgroundColor = light ? new Color(0.80f, 0.85f, 0.92f) : new Color(1f, 1f, 1f, 0.14f); Ui.Radius(rail, 3); rail.style.overflow = Overflow.Hidden; fill = new VisualElement { pickingMode = PickingMode.Ignore }; fill.style.height = 6; fill.style.width = 0; fill.style.backgroundColor = Main; Ui.Radius(fill, 3); rail.Add(fill); box.Add(rail); }
             var row = new VisualElement { pickingMode = PickingMode.Ignore }; row.style.flexDirection = FlexDirection.Row; row.style.justifyContent = Justify.FlexEnd; box.Add(row);
+            Press(row, "웹사이트에서 보기", ink, false, () => Web(r)); keys[0].El.style.marginLeft = 0; keys[0].El.style.marginRight = StyleKeyword.Auto;
             if (s == Stage.Found) { Press(row, "이 버전 건너뛰기", ink, false, () => { Core.SkipVersion.Value = r.Version; }); Press(row, "나중에", ink, false, () => hidden = true); Press(row, "업데이트", ink, true, Download); }
             else if (s == Stage.Loading) Press(row, "취소", ink, false, () => { try { stop.Cancel(); } catch { } });
             else if (s == Stage.Ready) Press(row, "확인", ink, true, () => hidden = true);

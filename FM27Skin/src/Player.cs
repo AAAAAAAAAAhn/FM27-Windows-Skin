@@ -13,6 +13,7 @@ namespace FM27Browser
     {
         class View
         {
+            public float LargeAt; public VisualElement Banner;
             public VisualElement Panel, Area, Header, Content, Block, Attrs, Roles, Info, Chart, Draw, Points, Photo, Stand, Season, Career, Ground, Layer, PicFrame, Pic, Where; public Label Places; public float PlacesAt; public readonly VisualElement[] Plates = new VisualElement[4]; public float Scale = 1f; public float Seeing = Time.realtimeSinceStartup; public Label Style; public readonly VisualElement[] Good = new VisualElement[3], Weak = new VisualElement[3];
             public readonly List<(VisualElement E, Rect Was)> Tiles = new List<(VisualElement, Rect)>(); public readonly List<VisualElement> Low = new List<VisualElement>(); public readonly Dictionary<string, float> Values = new Dictionary<string, float>(); public float[] Axes; public string Seen, Look; public int HeaderAt;
         }
@@ -42,13 +43,13 @@ namespace FM27Browser
                 {
                     var v = views[i]; if (v.Panel.panel == null) { Forget(v); Bare(v); views.RemoveAt(i); continue; }
                     if (v.Header.panel == null || v.Layer.panel == null) { Undo(v); views.RemoveAt(i); swept = true; continue; }
-                    if (Whole(v)) continue; v.Seen = null; try { Room(v); if (Attach(v)) Core.L.LogInfo("player: areas built anew by the game, taken over"); } catch (Exception e) { Core.L.LogWarning("player attach: " + e.Message); }
+                    if (Whole(v)) continue; v.Seen = null; try { Aside(v, now); if (Attach(v)) Core.L.LogInfo("player: areas built anew by the game, taken over"); } catch (Exception e) { Core.L.LogWarning("player attach: " + e.Message); }
                 }
                 if (swept) return;
                 var panels = new List<VisualElement>(); var l = Look.Up(root, "ReportBody"); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); foreach (var w in Windows.All) panels.Add(w.P);
                 foreach (var p in panels) if (p.name == "PlayerReport" && !views.Exists(v => v.Panel.Pointer == p.Pointer)) try { Adopt(p); } catch (Exception e) { Core.L.LogWarning("player: " + e.Message); }
             }
-            foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }
+            foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); Deals(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }
         }
 
         static bool Whole(View v) { if (v.Block.panel == null || v.Attrs.panel == null || v.Roles.panel == null || v.Info.panel == null) return false; foreach (var t in v.Tiles) if (t.E.panel == null) return false; return true; }
@@ -56,7 +57,7 @@ namespace FM27Browser
         {
             var v = new View { Panel = p, Area = p.Q("GridSafeArea", (string)null), Header = p.Q("ReportHeader", (string)null), Content = p.Q("content-container", (string)null) };
             if (v.Area == null || v.Header == null || v.Content == null || float.IsNaN(v.Area.layout.width) || v.Area.layout.width < 600f || p.Q("PlayerAttributesBlock", (string)null) == null) return;
-            Room(v); if (!Attach(v)) return;
+            Aside(v, Time.realtimeSinceStartup); if (!Attach(v)) return;
             foreach (var name in new[] { "FMWindowsLayer", "FMWindowsPlate" }) { var old = UQueryExtensions.Query(p, name, (string)null).ToList(); for (int i = 0; i < old.Count; i++) old[i].RemoveFromHierarchy(); }
             v.HeaderAt = v.Area.hierarchy.IndexOf(v.Header); p.AddToClassList(Mark);
             // What is added lies in a layer of its own, not between the parts the game counts and exchanges.
@@ -122,7 +123,7 @@ namespace FM27Browser
             float extra = Mathf.Max(0f, W - 1866f), full = H - Edge * 2f, chartW = 330f + extra * 0.12f, factW = 300f + extra * 0.10f;
             float x0 = Edge + Side + Gap, x3 = W - Edge - factW, x2 = x3 - Gap - chartW, midW = x2 - Gap - x0;
 
-            if (v.Area.hierarchy.IndexOf(v.Header) != v.Area.hierarchy.childCount - 1) v.Header.BringToFront(); Put(v.Header, Edge, Edge, Side, full); Picture(v, full);
+            if (v.Area.hierarchy.IndexOf(v.Header) != v.Area.hierarchy.childCount - 1) v.Header.BringToFront(); Put(v.Header, Edge, Edge, Side, full); Large(v); Picture(v, full);
             At(v.Block, x0, Edge, W - Edge - x0, full);
 
             float top = 12f, attrs = midW - Pad * 2f, headH = top + List + 6f, rest = full - headH - Gap * (v.Low.Count > 0 ? 2 : 1), statH = v.Low.Count > 0 ? Mathf.Floor(rest / 2f) : rest;
@@ -165,6 +166,26 @@ namespace FM27Browser
             float k = Mathf.Clamp(Mathf.Min(o.width / WideAt, o.height / HighAt), 0.5f, 1f); if (k > 0.985f) k = 1f; Shrink(v, k, o.width, o.height);
             if (k != 1f && !roomed.Exists(e => e.Pointer == v.Area.Pointer)) { roomed.RemoveAll(e => e.panel == null); roomed.Add(v.Area); } return k;
         }
+        // In the flow the header takes a third of a small screen, and the game then builds a short form of the attributes. It steps aside before the parts
+        // are looked for. A page that never gets the long form (after three seconds) goes back to how the game draws it.
+        static IntPtr waited; static float waitedAt; static bool waitedOut;
+        static void Aside(View v, float now)
+        {
+            float k = Room(v); if (k == 1f) return; var o = v.Area.hierarchy.parent.layout; if (waited != v.Block?.Pointer && waited != v.Header.Pointer || now - waitedAt > 20f) { waited = v.Header.Pointer; waitedAt = now; waitedOut = false; }
+            if (!waitedOut && now - waitedAt > 3f) { waitedOut = true; if (!Whole2(v)) Natural(v.Header); } if (waitedOut) return;
+            Put(v.Header, Edge, Edge, Side, o.height / k - Edge * 2f); if (!roomed.Exists(e => e.Pointer == v.Header.Pointer)) roomed.Add(v.Header);
+        }
+        static bool Whole2(View v) => v.Block != null && Whole(v);
+        // On a small screen the header has two shorter forms as well; the card needs the full one.
+        static void Large(View v)
+        {
+            float now = Time.realtimeSinceStartup; if (now < v.LargeAt) return; v.LargeAt = now + 0.25f;
+            foreach (var (name, shorter) in new[] { ("UseSmall", "report-player-banner-min"), ("UseStandard", "report-player-banner-mid") })
+            {
+                var e = v.Header.Q(name, (string)null); var w = e?.TryCast<SI.Bindable.BindableSwitchElement>(); var c = e?.Q(shorter, (string)null); if (w == null || c == null) continue; bool seen = true; for (var u = c; u != null && u.Pointer != e.Pointer; u = u.hierarchy.parent) if (u.resolvedStyle.display == DisplayStyle.None) seen = false; if (!seen) continue;
+                w.SetVisible(w.IsVisible(0) ? 1 : 0); return;
+            }
+        }
         static void Shrink(View v, float k, float w, float h)
         {
             var s = v.Area.style; if (k == 1f) { if (v.Scale != 1f || s.scale.keyword == StyleKeyword.Undefined) { v.Scale = 1f; Natural(v.Area); } return; }
@@ -181,8 +202,10 @@ namespace FM27Browser
         static VisualElement Ground() { var p = new VisualElement { name = "FMWindowsPlate", pickingMode = PickingMode.Ignore }; p.AddToClassList("fmw-plate"); return p; }
         static void Picture(View v, float h)
         {
-            Places(v);
+            if (v.Banner == null || v.Banner.panel == null) { v.Banner = v.Header.Q("report-player-banner-max", (string)null); if (v.Banner != null) NoPlaces(v); } Places(v);
             if (v.PicFrame == null || v.PicFrame.panel == null || v.Pic == null || v.Pic.panel == null) { v.PicFrame = v.Header.Q("PersonPictureFrame", (string)null); v.Pic = v.Header.Q("PersonPicture", (string)null); } var f = v.PicFrame; var p = v.Pic; if (f == null || p == null) return; float side = Mathf.Clamp(h - 500f, 150f, Side - 2f);
+            // What the card says below the photo comes first: the photo gives way so that the row at the foot stays free.
+            if (v.Banner != null && v.Banner.layout.height > 200f) side = Mathf.Clamp(Mathf.Round(h - v.Banner.layout.height - DealH - 24f), 180f, side); if (Mathf.Abs(side - f.style.height.value.value) < 3f) side = f.style.height.value.value;
             if (Off(f.style.height, side)) f.style.height = side; if (Off(p.style.width, side)) p.style.width = side; if (Off(p.style.height, side)) p.style.height = side;
         }
         // The game cuts a long list of positions off; the same words are shown here on as many lines as they need.
@@ -191,7 +214,7 @@ namespace FM27Browser
             float now = Time.realtimeSinceStartup; if (now < v.PlacesAt) return; v.PlacesAt = now + 0.2f;
             if (v.Where == null || v.Where.panel == null || v.Places == null || v.Places.panel == null || v.Places.name != "FMWindowsPlaces" + Theme.Seal)
             {
-                NoPlaces(v); var cell = v.Header.Q("data_display-cell-standard-regular-1", (string)null); var t = cell == null || cell.hierarchy.childCount == 0 ? null : cell.Q("text", (string)null); if (t == null || t.TryCast<TextElement>() == null) return;
+                NoPlaces(v); var cell = (v.Banner ?? v.Header).Q("data_display-cell-standard-regular-1", (string)null); var t = cell == null || cell.hierarchy.childCount == 0 ? null : cell.Q("text", (string)null); if (t == null || t.TryCast<TextElement>() == null) return;
                 v.Where = t; var l = v.Places = Ui.Text("", 14); l.name = "FMWindowsPlaces" + Theme.Seal; var s = l.style; s.whiteSpace = WhiteSpace.Normal; s.width = Side - 34f; s.paddingLeft = 0; s.paddingRight = 0; s.paddingTop = 2; s.paddingBottom = 2; s.marginLeft = 0; s.unityTextAlign = TextAnchor.UpperLeft; cell.hierarchy[0].style.display = DisplayStyle.None; cell.hierarchy.Add(l); Css.Apply(l);
             }
             string text = v.Where.Cast<TextElement>().text ?? ""; if (v.Places.text != text) v.Places.text = text;
@@ -200,7 +223,7 @@ namespace FM27Browser
         }
         static VisualElement NameRow(View v) { var mine = v.Places == null || v.Places.hierarchy.parent == null ? null : v.Places.hierarchy.parent.hierarchy.parent; var col = mine == null ? null : mine.hierarchy.parent; int at = col == null ? 0 : col.hierarchy.IndexOf(mine); return at > 0 ? col.hierarchy[at - 1] : null; }
         static void NoPlaces(View v) { if (v.Places == null) return; if (v.Places.hierarchy.parent != null && v.Places.hierarchy.parent.hierarchy.parent != null) v.Places.hierarchy.parent.hierarchy.parent.style.marginTop = StyleKeyword.Null; var cell = v.Places.hierarchy.parent; v.Places.RemoveFromHierarchy(); if (cell != null && cell.hierarchy.childCount > 0) cell.hierarchy[0].style.display = StyleKeyword.Null; v.Places = null; v.Where = null; }
-        static void Bare(View v) { NoReport(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
+        static void Bare(View v) { NoReport(v); NoDeal(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
 
         // A player without a photo gets the head-and-shoulders picture.
         static void Photo(View v)

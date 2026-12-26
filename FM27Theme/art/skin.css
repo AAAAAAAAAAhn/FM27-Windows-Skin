@@ -6,7 +6,7 @@
 .layout-tile-interaction-button-background:hover { background-color: #2A6FE0; }
 .layout-tile-base-container { border-radius: 12px; }
 .surfaces-card-tile-border { border-width: 1px; border-color: #5FA4FF4D; border-top-color: #9CCBFFB3; border-radius: 12px; }
-.layout-block-base-container, .messages-tile-background, .frame-panel-squad, .adaptive-content-block-block-recruitment, .border-color-layout-modules-block-border-colour {
+.layout-block-base-container, .fmw-tile, .messages-tile-background, .frame-panel-squad, .adaptive-content-block-block-recruitment, .border-color-layout-modules-block-border-colour {
   background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-width: 1px; border-radius: 12px; }
 .tool-container { background-color: #06123000; }
 .modal-sheet-background { background-image: img(wallpaper.jpg); }
@@ -136,11 +136,28 @@
 /* ---- Loading: the skin's plain blue instead of the neon pitch ---- */
 #GameWorldBackground { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 #GameWorldBackground > * { opacity: 0; }
+/* ---- Making a career: the pages before the club is taken ---- */
+#StartJourneyBackground, #GameCreationBackground { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#StartJourneyBackground > *, #GameCreationBackground > * { opacity: 0; }
+.components-persona-bg.base-template-grow, #GameCreationGameSummaryScreen #BindingRoot, .shuffle-draft-background { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+.shuffle-draft-background .shuffle-draft-background-overlay-default { background-color: #FFFFFF00; }
+/* The picture and the foot of these tiles lie under the tile's button, so the plate goes below them. */
+.startnewcareer_custom_bg_tile { background-image: img(s_panel.png); border-radius: 12px; }
+.startnewcareer_custom_bg_tile .layout-tile-interaction-button-background { background-image: none; }
+.startnewcareer_custom_bg_tile .global-footers-tile-bottom-bar-template { background-color: #1D4FA8; }
+.startnewcareer_custom_bg_tile .layout-tile-interaction-button-background:hover { background-color: #2A6FE040; }
 #MatchLoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 #LoadingScreen #LoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 #LoadingScreen .menu-tile-background { opacity: 0; }
 #LoadingScreen .modal-sheet-background { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 #LoadingScreen .unity-image.flex-grow-class { visibility: hidden; }
+/* A new career shows its first news on a loading page: its headline sits inside such a picture, and the page needs a ground of its own. */
+#GameCreationLoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#GameCreationLoadingScreen #HeaderBg { visibility: visible; }
+/* The game writes this button's purple into the element itself, so that plate goes and the button is coloured instead. */
+#GameCreationLoadingScreen .sibutton.continue-button { background-color: #1F6FEB; border-width: 0px; border-radius: 8px; }
+#GameCreationLoadingScreen .sibutton.continue-button > VisualElement, #GameCreationLoadingScreen .sibutton.continue-button .sigradient { opacity: 0; }
+#GameCreationLoadingScreen .sibutton.continue-button > .align-items-start, #GameCreationLoadingScreen .sibutton.continue-button > .ui-concepts-skip_medium { opacity: 1; }
 #LoadingScreen .panel-load-game-style-bar { background-image: img(s_card.png); -unity-background-image-tint-color: #FFFFFF!; border-radius: 18px; }
 
 /* ---- Player hub: large picture on the left, attributes and the season in the middle, chart, roles and facts on the right (places in src/Player.cs) ---- */
@@ -152,7 +169,8 @@
 .fmw-player #PlayerReportFootednessBlock { margin-top: 4px; }
 .fmw-player #Outfielder > #Frame > SIVisible { margin-top: 9px; }
 .fmw-player #report-player-banner-max #data_display-cell-standard-regular-1 { height: auto; }
-.fmw-player #report-player-banner-max > #Frame #Frame > .align-self-stretch-class { flex-wrap: wrap; width: 284px; max-height: none; }
+.fmw-player #report-player-banner-max > #Frame #Frame > .align-self-stretch-class > TemplateContainer { flex-shrink: 0; margin-right: -8px; }
+.fmw-player #report-player-banner-max > #Frame #Frame > .align-self-stretch-class { flex-wrap: nowrap; width: 322px; max-height: none; }
 /* The game has a smaller card for small screens; stacked the same way. */
 .fmw-player #report-player-banner-min { flex-direction: column; align-items: stretch; justify-content: flex-start; width: 352px; height: auto; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
 .fmw-player #report-player-banner-min #Frame { flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 284px; height: auto; flex-grow: 0; flex-shrink: 0; margin-right: 0px; padding-right: 0px; }
@@ -323,7 +341,7 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 #DisplayMatchSquad #HomeTeamName, #DisplayMatchSquad #AwayTeamName { font-size: 27px; -unity-font-style: bold; }
 #DisplayMatchSquad #StaticVText { font-size: 13px; background-color: #4FA3FF33; border-radius: 11px; padding-left: 9px; padding-right: 9px; padding-top: 4px; padding-bottom: 4px; }
 #DisplayMatchSquad #Dividers { display: none; }
-#DisplayMatchSquad #HomeStarters, #DisplayMatchSquad #HomeSubs { margin-right: 14px; }
+#DisplayMatchSquad #HomeStarters, #DisplayMatchSquad #HomeSubs { margin-right: 14px; margin-bottom: 8px; }
 #DisplayMatchSquad #AwayStarters, #DisplayMatchSquad #AwaySubs { margin-left: 14px; }
 #DisplayMatchSquad .streamed-list-view .unity-scroll-view { width: 282px; }
 #DisplayMatchSquad .virtualised-list__item { border-radius: 7px; margin-bottom: 0px; padding-left: 5px; padding-right: 5px; }
@@ -361,3 +379,26 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 
 /* Messages that were read stay fainter than new ones, but the game made them hard to read. */
 .portal-messages-item-message-text-read { color: #E6EDF7B3; }
+
+/* A message: a larger picture of who sent it. The game writes 48 on the frame itself, so only a least size gets past it.
+   Pictures come with their own outline (many have round corners), so they are shown whole: not enlarged, not cut, nothing behind them. */
+#SenderArea { min-height: 104px; }
+#SenderArea > .margin-right-global-gap-regular { min-width: 88px; min-height: 88px; margin-right: 14px; margin-bottom: 8px; }
+#SenderArea #PersonPicture { width: 88px; height: 88px; }
+#SenderArea #GradientsAdditional { height: 100%; }
+/* Staff: a larger picture, in line with the card below. */
+#report-non-player-full-header-max-type-player { min-height: 236px; }
+#report-non-player-full-header-max-type-player #PersonPictureFrame { margin-left: 32px; margin-right: 10px; }
+#report-non-player-full-header-max-type-player #PersonPicture { width: 216px; height: 216px; margin-top: 10px; margin-bottom: 10px; background-image: none; border-radius: 0px; overflow: visible; }
+#report-non-player-full-header-max-type-player #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }
+/* Squad list: larger pictures, whole as well, in slightly higher rows. */
+#SquadScreen #playertable .streamed-table__row { min-height: 34px; }
+#SquadScreen #playertable .thumbnails-alt-person-picture-property-1-variant2 { min-width: 32px; min-height: 32px; background-color: #FFFFFF00; border-radius: 0px; overflow: visible; }
+#SquadScreen #playertable .thumbnails-alt-person-picture-property-1-variant2 #PersonPicture { width: 32px; height: 32px; }
+/* The skin's home page: blocks that were parts of one large tile are tiles of their own. */
+.fmw-tile { overflow: hidden; min-height: 0px; padding-left: 14px; padding-right: 14px; padding-top: 11px; padding-bottom: 11px; margin-left: 0px; margin-right: 0px; margin-top: 0px; margin-bottom: 0px; }
+/* Messages: the sender stands above the list, so the head of the message needs no picture. */
+.fmw-inbox #SenderArea { min-height: 60px; }
+.fmw-inbox #SenderArea > .margin-right-global-gap-regular { min-width: 0px; min-height: 0px; width: 0px; height: 0px; margin-right: 6px; margin-bottom: 0px; overflow: hidden; }
+.fmw-inbox #SenderArea #PersonPicture { opacity: 0; position: absolute; left: 0px; top: 0px; width: 168px; height: 168px; min-width: 168px; min-height: 168px; max-width: 168px; max-height: 168px; }
+.fmw-inbox #SenderArea #PersonPicture #hasImage, .fmw-inbox #SenderArea #PersonPicture #PersonRatioFitter, .fmw-inbox #SenderArea #PersonPicture #PersonImage { width: 168px; height: 168px; min-width: 168px; min-height: 168px; max-width: 168px; max-height: 168px; }

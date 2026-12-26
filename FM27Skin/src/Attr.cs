@@ -36,12 +36,12 @@ namespace FM27Browser
             for (int i = 0; i < 30; i++) { var l = c.linear; if (0.2126f * l.r + 0.7152f * l.g + 0.0722f * l.b < 0.20f) break; c = new Color(c.r * 0.95f, c.g * 0.95f, c.b * 0.95f, c.a); }
             return c;
         }
-        static readonly List<Row> rows = new List<Row>(); static readonly List<(Image I, Color Was)> frames = new List<(Image, Color)>(); static readonly List<(SI.Bindable.SIGradient G, Color A, Color B)> strips = new List<(SI.Bindable.SIGradient, Color, Color)>(); static float next, nextScan;
+        static readonly List<Row> rows = new List<Row>(); static readonly List<(Image I, Color Was)> frames = new List<(Image, Color)>(); static readonly List<(SI.Bindable.SIGradient G, Color A, Color B)> strips = new List<(SI.Bindable.SIGradient, Color, Color)>(); static float next, nextScan; static VisualElement making;  // the page where the manager of a new career is chosen
 
         public static void Tick(VisualElement root, bool on)
         {
             float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.2f;
-            if (!on || root == null || root.panel == null) { if (inks.Count > 0 || rows.Count > 0 || frames.Count > 0 || strips.Count > 0) Clear(); return; }
+            making = Theme.Light && root != null ? Look.Up(root, "GameCreationManagerSelectionScreen") : null; if (!on && making == null || root == null || root.panel == null) { if (inks.Count > 0 || rows.Count > 0 || frames.Count > 0 || strips.Count > 0) Clear(); return; }
             if (Look.Turn(ref nextScan, 1f)) Scan(root);
             if (Theme.Light) { var fl = Look.Up(root, "FloatingElement"); if (fl != null && fl.Q("badge-text", (string)null) != null) Badges(fl); }
             Inks();
@@ -58,7 +58,7 @@ namespace FM27Browser
             rows.RemoveAll(r => r.El.panel == null); inks.RemoveAll(k => k.T.panel == null); frames.RemoveAll(f => f.I.panel == null); strips.RemoveAll(x => x.G.panel == null);
             var panels = new List<VisualElement>();
             foreach (string layer in new[] { "MenuBody", "ReportBody", "CardBody" }) { var l = root.Q(layer, (string)null); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); }
-            foreach (var w in Windows.All) panels.Add(w.P);
+            foreach (var w in Windows.All) panels.Add(w.P); if (making != null) panels.Add(making);
             var mt = root.Q("MatchTactics", (string)null); if (mt != null) Strip(mt);
             foreach (var p in panels)
             {

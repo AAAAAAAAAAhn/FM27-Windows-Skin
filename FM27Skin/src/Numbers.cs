@@ -11,7 +11,7 @@ namespace FM27Browser
     // the row the way the sign itself is, so it follows when the row is used for another player.
     public static class Numbers
     {
-        class Sign { public VisualElement Icon; public Label Text; public int Kind; public float Value = float.NaN; public string Shown; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound; public bool Row; public string Player; public int Tries, Way; public float Since; public VisualElement Cell; public float Off = -1f; }
+        class Sign { public VisualElement Icon; public Label Text; public int Kind; public float Value = float.NaN; public string Shown; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound; public bool Row; public string Player; public int Tries, Way; public float Since; public VisualElement Cell; public float Off = -1f; public List<TextElement> Names; public string Name; public float Again; public VisualElement From; }
         static readonly Dictionary<IntPtr, Sign> signs = new Dictionary<IntPtr, Sign>(); static float next, scan;
         static readonly string[] Classes = { "scaling-icons-condition-level-", "scaling-icons-sharpness-sharpness-", "scaling-icons-form-morale-", "game-concepts-fatigue-" }; static readonly int[] Top = { 5, 7, 20, 5 };
         static readonly Color[] Ramp = { new Color(1f, 0.36f, 0.36f, 1f), new Color(1f, 0.58f, 0.26f, 1f), new Color(1f, 0.79f, 0.30f, 1f), new Color(0.70f, 0.86f, 0.30f, 1f), new Color(0.18f, 0.86f, 0.48f, 1f) };
@@ -50,22 +50,48 @@ namespace FM27Browser
         {
             if (s.Icon.panel == null) return; if (s.Cell != null) { float off = s.Icon.worldBound.x - s.Cell.worldBound.x; if (off >= 0f && off < 60f && Mathf.Abs(off - s.Off) > 0.6f) { s.Off = off; float l = Mathf.Min(10f, off); s.Text.style.left = -l; s.Text.style.right = l - 20f; } } int step = Level(s.Icon, out int kind);
             if (s.Row && s.Bound && Index(s.Icon) != s.Player) { Drop(s); s.Tries = s.Way = 0; s.Value = float.NaN; }  // the card shows another player now
-            if (kind != 2 && !s.Bound && s.Tries < 20) { s.Tries++; Bind(s); } else if (kind != 2 && s.Bound && float.IsNaN(s.Value) && s.Tries < 20 && Time.realtimeSinceStartup - s.Since > 1.5f) { s.Tries++; Drop(s); s.Way++; Bind(s); }
-            string text = step < 0 ? "" : kind == 2 ? step.ToString() : float.IsNaN(s.Value) ? "" : Mathf.RoundToInt(s.Value).ToString(); string look = text + "/" + step + Theme.Seal; if (look == s.Shown) return; s.Shown = look;
+            // A row that scrolled out comes back for another player, and the number may stay with the one before. So it is asked again when the names in the row change,
+            // and once more a moment later, when the row has settled.
+            if (s.Cell != null && kind != 2) { float now = Time.realtimeSinceStartup; string name = Named(s); if (name != s.Name) { if (s.Name != null) { Ask(s); s.Again = now + 0.8f; } s.Name = name; } else if (s.Again > 0f && now > s.Again) { s.Again = 0f; Ask(s); } }
+            if (kind != 2 && !s.Bound && s.Tries < 20) { s.Tries++; Bind(s); } else if (kind != 2 && s.Bound && float.IsNaN(s.Value) && s.Tries < 20 && Time.realtimeSinceStartup - s.Since > (s.Kind == 3 ? 0.6f : 1.5f)) { s.Tries++; Drop(s); s.Way++; Bind(s); }
+            string text = step < 0 ? "" : kind == 2 ? step.ToString() : float.IsNaN(s.Value) ? "" : Mathf.RoundToInt(kind == 3 ? Tired(s.Value) : s.Value).ToString(); string look = text + "/" + step + Theme.Seal; if (look == s.Shown) return; s.Shown = look;
             s.Text.text = text; s.Icon.style.visibility = text == "" ? StyleKeyword.Null : Visibility.Hidden; if (text == "") return;
-            float r = Mathf.Clamp01((step - 1f) / (Top[kind] - 1f)) * (Ramp.Length - 1); int a = Mathf.Min((int)r, Ramp.Length - 2); var c = Color.Lerp(Ramp[a], Ramp[a + 1], r - a); s.Text.style.color = Theme.Light ? Attr.Deep(c) : c;
+            s.Text.style.color = Shade(Top[kind], step);
+        }
+        static void Ask(Sign s) { Drop(s); s.Tries = 0; s.Value = float.NaN; }
+        static string Named(Sign s)
+        {
+            if (s.Names == null) { s.Names = NamesOf(s.Cell); if (s.Names.Count == 0) { s.Names = null; return s.Name; } }
+            string all = ""; foreach (var t in s.Names) all += t.text + "|"; return all;
         }
         static void Bind(Sign s)
         {
-            var ways = Who(s.Icon); if (ways.Count == 0) return; string who = ways[s.Way % ways.Count]; s.Since = Time.realtimeSinceStartup;
+            var ways = Ways(s); if (ways.Count == 0) return; string who = ways[s.Way % ways.Count]; s.Since = Time.realtimeSinceStartup;
             s.Call = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { s.Value = t != null && !t.IsNull && float.TryParse(t.AsString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : float.NaN; } catch { s.Value = float.NaN; } }));
-            var path = BindingPath.Create(who + (s.Kind == 0 ? ".Condition" : s.Kind == 3 ? ".Fatigue" : ".Sharpness")); if (s.Row) s.Player = Index(s.Icon); s.Key = BindingUtils.BindWithinScopeIfValid(s.Icon, ref path, s.Icon, s.Call); s.Bound = s.Key.IsValid();
+            var path = BindingPath.Create(who + (s.Kind == 0 ? ".Condition" : s.Kind == 3 ? (s.Way / ways.Count % 2 == 1 ? ".Person.Fatigue" : ".Fatigue") : ".Sharpness")); if (s.Row) s.Player = Index(s.Icon); s.Key = BindingUtils.BindWithinScopeIfValid(s.From ?? s.Icon, ref path, s.From ?? s.Icon, s.Call); s.Bound = s.Key.IsValid();
         }
+        // The cell of the fatigue sign does not name the player; another cell of the same row does.
+        static List<string> Ways(Sign s)
+        {
+            s.From = null; var ways = Who(s.Icon); if (ways.Count > 0 || s.Cell == null) return ways; var row = Line(s.Cell); if (row == null) return ways;
+            foreach (var o in signs.Values) if (o.Kind < 2 && o.Cell != null && o.Icon.panel != null) { var other = Line(o.Cell); if (other == null || other.Pointer != row.Pointer) continue; ways = Who(o.Icon); if (ways.Count > 0) { s.From = o.Icon; return ways; } }
+            foreach (string n in new[] { "PlayerValid", "Shirt", "primary-text" }) { var e = row.Q(n, (string)null); if (e == null) continue; ways = Who(e); if (ways.Count > 0) { s.From = e; return ways; } } return ways;
+        }
+        static VisualElement Line(VisualElement cell) { var u = cell; for (int i = 0; i < 6 && u != null && !u.ClassListContains("streamed-table__row"); i++) u = u.hierarchy.parent; return u; }
+        // Which player a row of a list shows: the names in it. In the tactics the name has no name of its own.
+        public static List<TextElement> NamesOf(VisualElement cell)
+        {
+            var o = new List<TextElement>(); var u = Line(cell); if (u == null) return o; var l = UQueryExtensions.Query(u, "primary-text", (string)null).ToList(); for (int i = 0; i < l.Count && o.Count < 3; i++) { var t = l[i].TryCast<TextElement>(); if (t != null) o.Add(t); }
+            var p = u.Q("PlayerValid", (string)null); if (p != null) for (int i = 0; i < p.hierarchy.childCount; i++) { var t = p.hierarchy[i].TryCast<TextElement>(); if (t != null) o.Add(t); } return o;
+        }
+        // The game counts fatigue from below nothing (rested) to about a thousand (worn out); here it is 0 to 100.
+        public static float Tired(float raw) => Mathf.Clamp((raw + 500f) / 15f, 0f, 100f);
+        public static Color Shade(int top, int step) { float r = Mathf.Clamp01((step - 1f) / (top - 1f)) * (Ramp.Length - 1); int a = Mathf.Min((int)r, Ramp.Length - 2); var c = Color.Lerp(Ramp[a], Ramp[a + 1], r - a); return Theme.Light ? Attr.Deep(c) : c; }
         // Names, as seen from an element, under which the game keeps its player: during a match the player of the match, then the person.
         public static List<string> Who(VisualElement e)
         {
             var match = new List<string>(); var person = new List<string>(); int up = 0;
-            for (var q = Net.GetNode(ref Unsafe(BindingUtils.GetViewKey(e)))?.TryCast<Bindings.Node>(); q != null && up < 40 && person.Count == 0; q = q.Parent, up++) for (var c = q.FirstChild; c != null; c = c.NextSibling) { string t = Kind(c); if (t == "MatchPlayerReference" && !match.Contains(c.Name)) match.Add(c.Name); else if (t == "PersonReference" && !c.Name.EndsWith("Manager") && !person.Contains(c.Name)) { if (c.Name == "binding" || c.Name == "Person" || c.Name == "Player") person.Insert(0, c.Name); else person.Add(c.Name); } }
+            for (var q = Net.GetNode(ref Unsafe(BindingUtils.GetViewKey(e)))?.TryCast<Bindings.Node>(); q != null && up < 40 && person.Count == 0; q = q.Parent, up++) for (var c = q.FirstChild; c != null; c = c.NextSibling) { string t = Kind(c); if (t == "MatchPlayerReference" && !match.Contains(c.Name)) match.Add(c.Name); else if (t == "PersonReference" && c.Name != "Human" && c.Name != "human" && !c.Name.StartsWith("_remap") && !c.Name.EndsWith("Manager") && !person.Contains(c.Name)) { if (c.Name == "binding" || c.Name == "Person" || c.Name == "Player") person.Insert(0, c.Name); else person.Add(c.Name); } }
             match.AddRange(person); return match;
         }
         // Match day: the number of the player a card of the row stands for. It changes when the game uses the card for another player.
@@ -78,6 +104,6 @@ namespace FM27Browser
         static string Kind(Bindings.Node n) { try { var v = n.Value; return v == null || v.IsNull || v.DataType == null ? "" : v.DataType.Name; } catch { return ""; } }
         static void Drop(Sign s) { try { if (s.Bound) { var k = s.Key; BindingUtils.UnbindIfValid(ref k, s.Call); } } catch { } s.Bound = false; }
         static void Clear() { foreach (var s in signs.Values) try { Drop(s); s.Text.RemoveFromHierarchy(); s.Icon.style.visibility = StyleKeyword.Null; } catch { } signs.Clear(); }
-        public static string Dump() { var b = new System.Text.StringBuilder(); foreach (var s in signs.Values) b.AppendLine(s.Kind + " way=" + s.Way + " of " + string.Join(",", Who(s.Icon)) + " bound=" + s.Bound + " value=" + s.Value + " shown=" + s.Shown); return b.ToString(); }
+        public static string Dump() { var b = new System.Text.StringBuilder(); foreach (var s in signs.Values) b.AppendLine(s.Kind + " way=" + s.Way + " of " + string.Join(",", Ways(s)) + " bound=" + s.Bound + " value=" + s.Value + " shown=" + s.Shown); return b.ToString(); }
     }
 }

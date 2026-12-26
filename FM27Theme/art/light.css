@@ -25,6 +25,30 @@
 .continue-button * { -unity-background-image-tint-color: #FFFFFF!; }
 .continue-button { border-color: #1E6FE0~; }
 
+/* ---- The ways to begin a career: the game's pictures are drawn for a dark ground, so these tiles stay dark ---- */
+.startnewcareer_custom_bg_tile { background-image: none; background-color: #16263F!; }
+.startnewcareer_custom_bg_tile .tile-title-frame { background-image: none; background-color: #FFFFFF14!; }
+.startnewcareer_custom_bg_tile .sitext { color: #FFFFFF!; }
+.startnewcareer_custom_bg_tile #Icons * { -unity-background-image-tint-color: #FFFFFF!; }
+.startnewcareer_custom_bg_tile .global-footers-tile-bottom-bar-template { background-color: #1A5FB4!; }
+.startnewcareer_custom_bg_tile .sigradient { opacity: 0; }
+.startnewcareer_custom_bg_tile .new-badge { background-color: #0D7741!; border-color: #FFFFFF40!; }
+
+/* The headline of the first news lies on a dark picture. */
+#GameCreationLoadingScreen #HeaderBg .sitext { color: #FFFFFF!; }
+.best-xi-position-text { color: #FFFFFF!; }
+
+/* ---- Making a manager: the dark room is one picture with the manager, so the words get a light ground and the room stays beside them ---- */
+#ManagerCreationScreen #Header { margin-top: 0px; margin-left: 0px; margin-bottom: 0px; padding-top: 32px; padding-left: 64px; padding-bottom: 8px; background-color: #DCE7F3~; }
+#ManagerCreationScreen #Options { margin-left: 0px; margin-bottom: 0px; padding-left: 55px; border-radius: 0px; background-color: #DCE7F3~; }
+#ManagerCreationScreen #save-reset-buttons { background-color: #DCE7F3~; }
+
+/* ---- The chosen manager is a blue card ---- */
+.button-active-manager-selection.unity-radio-button-group__child-active .sitext { color: #FFFFFF!; }
+.button-active-manager-selection.unity-radio-button-group__child-active .HasSIClickable { -unity-background-image-tint-color: #FFFFFF!; }
+.button-active-manager-selection.unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF!; }
+.button-active-manager-selection.unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF!; border-color: #FFFFFF!; }
+
 /* ---- Stars nobody has judged yet were white ---- */
 .ability-max-potential-level-fullfilled-youth-true { -unity-background-image-tint-color: #8FA3BD~; }
 .ability-minimum-potential-level-none-youth-false { -unity-background-image-tint-color: #AFC0D4~; }
@@ -95,3 +119,7 @@
 /* The tactic in use lies on green. */
 #buttons-hero-toggle-buttons-active .sitext { color: #FFFFFF!; }
 #buttons-hero-toggle-buttons-active * { -unity-background-image-tint-color: #FFFFFF!; }
+
+/* When the size of the screen changes, the game leaves such a button both chosen and not chosen, and draws it as not chosen. */
+.buttons-segmented-button-row-active-regular-placement-leading.buttons-segmented-button-row-inactive-regular-placement-leading .sitext, .buttons-segmented-button-row-active-regular-placement-middle.buttons-segmented-button-row-inactive-regular-placement-middle .sitext, .buttons-segmented-button-row-active-regular-placement-center.buttons-segmented-button-row-inactive-regular-placement-center .sitext, .buttons-segmented-button-row-active-regular-placement-trailing.buttons-segmented-button-row-inactive-regular-placement-trailing .sitext, .buttons-segmented-button-row-active-small-placement-leading.buttons-segmented-button-row-inactive-small-placement-leading .sitext, .buttons-segmented-button-row-active-small-placement-middle.buttons-segmented-button-row-inactive-small-placement-middle .sitext, .buttons-segmented-button-row-active-small-placement-center.buttons-segmented-button-row-inactive-small-placement-center .sitext, .buttons-segmented-button-row-active-small-placement-trailing.buttons-segmented-button-row-inactive-small-placement-trailing .sitext, .buttons-segmented-button-row-active-large-placement-leading.buttons-segmented-button-row-inactive-large-placement-leading .sitext, .buttons-segmented-button-row-active-large-placement-middle.buttons-segmented-button-row-inactive-large-placement-middle .sitext, .buttons-segmented-button-row-active-large-placement-center.buttons-segmented-button-row-inactive-large-placement-center .sitext, .buttons-segmented-button-row-active-large-placement-trailing.buttons-segmented-button-row-inactive-large-placement-trailing .sitext { color: #10294D~; }
+.buttons-segmented-button-row-active-regular-placement-leading.buttons-segmented-button-row-inactive-regular-placement-leading *, .buttons-segmented-button-row-active-regular-placement-middle.buttons-segmented-button-row-inactive-regular-placement-middle *, .buttons-segmented-button-row-active-regular-placement-center.buttons-segmented-button-row-inactive-regular-placement-center *, .buttons-segmented-button-row-active-regular-placement-trailing.buttons-segmented-button-row-inactive-regular-placement-trailing *, .buttons-segmented-button-row-active-small-placement-leading.buttons-segmented-button-row-inactive-small-placement-leading *, .buttons-segmented-button-row-active-small-placement-middle.buttons-segmented-button-row-inactive-small-placement-middle *, .buttons-segmented-button-row-active-small-placement-center.buttons-segmented-button-row-inactive-small-placement-center *, .buttons-segmented-button-row-active-small-placement-trailing.buttons-segmented-button-row-inactive-small-placement-trailing *, .buttons-segmented-button-row-active-large-placement-leading.buttons-segmented-button-row-inactive-large-placement-leading *, .buttons-segmented-button-row-active-large-placement-middle.buttons-segmented-button-row-inactive-large-placement-middle *, .buttons-segmented-button-row-active-large-placement-center.buttons-segmented-button-row-inactive-large-placement-center *, .buttons-segmented-button-row-active-large-placement-trailing.buttons-segmented-button-row-inactive-large-placement-trailing * { -unity-background-image-tint-color: #16263C!; }

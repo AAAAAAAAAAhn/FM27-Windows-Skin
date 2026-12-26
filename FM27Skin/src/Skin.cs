@@ -43,7 +43,7 @@ namespace FM27Browser
         {
             t = Cost.Start; bool menu = root != null && Look.Up(root, "MainMenu") != null, on = Core.DeskEnabled.Value, career = Tabs.Mgr != null && root != null && !menu && on, both = Core.Enabled.Value && on;
             if (inGame || menu) Splash.Ready(); Home.Tick(root, inGame); t = Cost.Lap("Home", t); Desk.Tick(root, inGame); t = Cost.Lap("Desk", t);
-            Part("Attr", () => Attr.Tick(root, career)); Part("Numbers", () => Numbers.Tick(root, career && Core.ShowNumbers.Value)); Part("Faces", () => Faces.Tick(root, career)); Part("Player", () => Player.Tick(root, career)); Part("Contract", () => Contract.Tick(root, career));
+            Part("Attr", () => Attr.Tick(root, career)); Part("Numbers", () => Numbers.Tick(root, career && Core.ShowNumbers.Value)); Part("Faces", () => Faces.Tick(root, career)); Part("Player", () => Player.Tick(root, career)); Part("Contract", () => Contract.Tick(root, career)); Part("Portal", () => Portal.Tick(root, career)); Part("Inbox", () => Inbox.Tick(root, career)); Part("Listed", () => Listed.Tick(root, career)); Part("Columns", () => Columns.Tick(root, career));
             Part("Cards", () => Cards.Tick(root, on)); Part("Boards", () => Boards.Tick(root, career)); Part("TeamNews", () => TeamNews.Tick(root, both)); Part("Rivals", () => Rivals.Tick(Look.Up(root, "TeamNewsPanel"), both)); Part("MatchDay", () => MatchDay.Tick(root, both));
         }
     }

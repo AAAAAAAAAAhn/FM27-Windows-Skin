@@ -16,8 +16,20 @@ namespace FM27Browser
         static float full; static Vector2 seen; static float scale;
         public static void Check(bool on)
         {
+            try { Frame(); } catch (Exception e) { Core.L.LogWarning("frame: " + e.Message); }
             var d = UiFind.Main(); if (d == null || d.panelSettings == null) return; var a = Css.Area(); float k = d.panelSettings.scale, now = Time.realtimeSinceStartup;
             if (!Look.Old && now < full && a == seen && k == scale) return; Tick(on); full = now + 30f; seen = Css.Area(); scale = d.panelSettings.scale;
+        }
+        // The game writes the height of the screen into the frame that holds every page, and during a match does not write it again when the window
+        // changes its size: a smaller window then cut off the foot of the page, with the button that applies a change of tactics.
+        static float look, wrong;
+        static void Frame()
+        {
+            if (!Look.Turn(ref look, 0.2f)) return; var e = UiFind.Main()?.rootVisualElement; var over = e?.hierarchy.parent; if (over == null) return;
+            var h = e.style.height; var t = e.style.top; float real = over.layout.height, now = Time.realtimeSinceStartup;
+            if (!(real > 200f) || h.keyword != StyleKeyword.Undefined || h.value.unit != LengthUnit.Pixel || Mathf.Abs(t.value.value) > 0.5f || Mathf.Abs(h.value.value - real) < 1f) { wrong = 0f; return; }
+            if (wrong == 0f) { wrong = now; return; } if (now - wrong < 0.3f) return;   // the game may still be at it
+            Core.L.LogInfo("Frame " + h.value.value + " -> " + real); e.style.height = real; wrong = 0f;
         }
         public static void Tick(bool on)
         {

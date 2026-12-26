@@ -74,7 +74,9 @@ namespace FM27Browser
             if (Look.Turn(ref nextCheck, 0.4f))
             {
                 if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Look.Old || now > nextFit || Screen.width != fitW || Screen.height != fitH || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
-                inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null;
+                // A career begun with the advanced setup has the title bar already while the club and the manager are still being chosen; the buttons of those pages are at the foot.
+                var making = Look.Up(root, "GameCreationBackground");
+                inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null && (making == null || !UiFind.Visible(making));
                 float full = root.panel.visualTree.layout.height;
                 bool want = Core.Enabled.Value && inGame && (!Core.SkinOn || Shell.Now.Shown);
                 InNav = Shell.Now.Shown;

@@ -169,7 +169,7 @@ namespace FM27Browser
             if (tidy > 0f && now > tidy) { tidy = 0f; Ui.Tidy(); }
             if (want == applied) return;
             if (!want) { Restore(); return; }
-            Collect(); if (sheets.Count < 3) return;
+            Collect(); if (sheets.Count < 3) return; area = Css.Area();
             var map = Map(); int n = 0, parted = Light || Own ? Split(map) : 0;
             foreach (var s in sheets)
             {

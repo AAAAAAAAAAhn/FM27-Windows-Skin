@@ -75,7 +75,7 @@ namespace FM27Browser
                 // While a career loads the game shows its own neon pitch behind everything, until the first screen is there.
                 var ls = Look.Up(root, "LoadingScreen"); if (ls != null) for (int i = 0; i < ls.hierarchy.childCount; i++) if (ls.hierarchy[i].name == "LoadingScreen") loading = true;
                 bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); if (day != matchDay) { matchDay = day; foreach (string n in new[] { "Gradients", "EntityGradient" }) { var e = Find(n); if (e != null && !want) Hide(e, day); } }
-                if (want || match || Home.Shown || day) loading = false;
+                if (want || match || Home.Shown || day || Look.Up(root, "GameCreationBackground") != null) loading = false;
                 if (want) FindParts();
                 Wall(want ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : !inGame && Home.Shown ? "home.jpg" : day ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : loading && Core.DeskEnabled.Value ? "wallpaper.jpg" : null);
                 if (want != Shown || (want && !parked)) Show(want); else if (!want && Away()) { menuBar = null; FindParts(); Show(false); }
@@ -387,6 +387,7 @@ namespace FM27Browser
         {
             var a = Features.Row(Features.Tabs, Core.Enabled.Value, Core.ToggleKey.Value); into.Add(a); hot.Add((a, () => { Features.SetTabs(!Core.Enabled.Value); OpenStart(); }));
             var b = Features.Row(Features.Skin, Core.DeskEnabled.Value, Core.DeskKey.Value); into.Add(b); hot.Add((b, () => Features.SetSkin(!Core.DeskEnabled.Value)));
+            var h = Features.Row("홈 새 배치", Core.HomeNew.Value, ""); into.Add(h); hot.Add((h, () => { Core.HomeNew.Value = !Core.HomeNew.Value; OpenStart(); }));
             var c = Features.Row(Features.Update, Core.Updates.Value, "지금 " + Core.Version); into.Add(c); hot.Add((c, () => { Updater.Set(!Core.Updates.Value); OpenStart(); }));
         }
         static string ThemeText => "테마: " + Theme.Title;
