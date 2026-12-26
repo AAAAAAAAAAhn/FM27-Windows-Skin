@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Colours, style sheets and the parts the other two plugins share. Works alone: that is the light edition. -->
+  <ItemGroup>
+    <EmbeddedResource Include="art\img\s_*.png;art\img\l_*;art\img\wallpaper.jpg;art\img\field*.jpg;art\img\pitch*.png;art\img\start.png;art\img\dot.png" LogicalName="img.%(Filename)%(Extension)" />
+    <EmbeddedResource Include="art\skin.css;art\light.css;art\own.css;art\lite.css" LogicalName="img.%(Filename)%(Extension)" />
+    <None Include="art\font\*.*" Link="%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+</Project>

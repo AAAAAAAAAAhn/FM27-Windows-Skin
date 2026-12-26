@@ -53,7 +53,7 @@ namespace FM27Browser
 
         public static void Reset(string why)
         {
-            Plugin.L.LogInfo("Tabs reset: " + why);
+            Core.L.LogInfo("Tabs reset: " + why);
             armedFrom = null; armedTemp = null; backTo = null; Closed.Clear(); Windows.Forget();
             var keep = Cur; All.Clear(); Active = -1;
             if (keep != null) { All.Add(keep); Active = 0; }
@@ -95,7 +95,7 @@ namespace FM27Browser
             {
                 return t.Idx < 0 || t.Idx >= t.Hist.Count ? null : Label(m, t.Hist, t.Idx);
             }
-            catch (Exception e) { Plugin.L.LogWarning("title: " + e.Message); return null; }
+            catch (Exception e) { Core.L.LogWarning("title: " + e.Message); return null; }
         }
 
         // The next screen the game opens goes to a new tab. Nothing opened in time: undo.
@@ -136,7 +136,7 @@ namespace FM27Browser
             armedTemp = null;
             SetCurrent(m, t.Idx, true); t.Title = TitleOf(m, t) ?? t.Title;
             Active = All.IndexOf(a) + 1; All.Insert(Active, t);
-            Plugin.L.LogInfo("New tab, tabs=" + All.Count);
+            Core.L.LogInfo("New tab, tabs=" + All.Count);
             if (armedBack) { backTo = a; backAt = Time.realtimeSinceStartup + 0.6f; }
         }
 
@@ -197,14 +197,14 @@ namespace FM27Browser
         static void Tear(PanelHistoryManager m, Nodes h)
         {
             float now = Time.realtimeSinceStartup; if (now < tearAt) return;
-            if (Cur != tearing || now > tearUntil) { if (Cur == tearing) Plugin.L.LogWarning("detach: screen not found"); tearing = null; return; }
+            if (Cur != tearing || now > tearUntil) { if (Cur == tearing) Core.L.LogWarning("detach: screen not found"); tearing = null; return; }
             int i = m.m_current.Value; if (i < 0 || i >= h.Count ) return;
             // While a screen is loading the game keeps it far off screen.
             var ready = Windows.Find(h[i].Identifier); if (ready == null && now > tearUntil - 2.5f) ready = Windows.FindByName(h[i].Name); if (ready == null || !Windows.Settled(ready)) { tearAt = now + 0.1f; return; }
             var t = tearing; tearing = null; t.Title = TitleOf(m, t) ?? t.Title;
             if (!Windows.Adopt(h[i].Identifier, t.Title, t, tearPos)) return;
             int back = Math.Max(0, All.IndexOf(tearBack)); if (Switch(back)) { var c = Cur; All.Remove(t); Active = All.IndexOf(c); }
-            Plugin.L.LogInfo("Tab detached: " + t.Title);
+            Core.L.LogInfo("Tab detached: " + t.Title);
         }
         // Closing a window must not touch the main view: the game takes "a player report was closed" for the one shown there
         // and steps back in its history. While the window goes, the game sees an empty history.
@@ -218,7 +218,7 @@ namespace FM27Browser
         {
             if (Armed || Cur == null) return; var t = w.Tab; Windows.Close(w); if (t == null || All.Contains(t)) return;
             at = Math.Min(Math.Max(at, 0), All.Count); var c = Cur; All.Insert(at, t); Active = All.IndexOf(c); Switch(at);
-            Plugin.L.LogInfo("Window attached: " + t.Title);
+            Core.L.LogInfo("Window attached: " + t.Title);
         }
         public class Seen { public string Title; public Tab Tab; public int Index; public bool Current; }
         // Screens in the history of every tab, newest first.

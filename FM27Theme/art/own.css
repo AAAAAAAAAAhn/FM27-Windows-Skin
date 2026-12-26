@@ -1,0 +1,8 @@
+/* FM Windows, the player's own colours: read last. A colour with ^ is black or white, whichever can be read on the accent colour. */
+.buttongroup__button--active .sitext, .buttongroup__button--active, .buttons-button-primary-default, .buttons-button-primary-default .sitext, .buttons-hero-toggle-small--dropdown--border-radius-right .sitext { color: #FFFFFF^; }
+.buttongroup__button--active *, .buttons-button-primary-default *, .buttons-hero-toggle-small--dropdown--border-radius-right * { -unity-background-image-tint-color: #FFFFFF^; }
+.continue-button SIText, .continue-button---default SIText, .continue-button---match-day SIText { color: #FFFFFF^; }
+.continue-button * { -unity-background-image-tint-color: #FFFFFF^; }
+.buttons-segmented-button-row-active-regular-placement-leading .sitext, .buttons-segmented-button-row-active-regular-placement-middle .sitext, .buttons-segmented-button-row-active-regular-placement-center .sitext, .buttons-segmented-button-row-active-regular-placement-trailing .sitext, .buttons-segmented-button-row-active-small-placement-leading .sitext, .buttons-segmented-button-row-active-small-placement-middle .sitext, .buttons-segmented-button-row-active-small-placement-center .sitext, .buttons-segmented-button-row-active-small-placement-trailing .sitext { color: #FFFFFF^; }
+/* Text tabs are active without a coloured ground, so they keep the font colour. */
+.navigation-tab-small-default--active-false.buttongroup__button--active .sitext, .navigation-tab-default-default--active-false.buttongroup__button--active .sitext, .navigation-tab-small-default--active-true .sitext, .navigation-tab-default-default--active-true .sitext { color: #FFFFFF; }

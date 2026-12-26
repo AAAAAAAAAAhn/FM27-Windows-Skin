@@ -49,8 +49,8 @@ namespace FM27Browser
 
         public static bool Adopt(uint ident, string title, Tab tab = null, Vector2? at = null)
         {
-            var p = Find(ident) ?? (tab == null ? null : FindByName(Tabs.ScreenOf(tab))); if (p == null) { Plugin.L.LogWarning("window: panel " + ident + " not found"); return false; }
-            var open = OpenListOf(p); if (open == null || Bar.Host == null) { Plugin.L.LogWarning("window: layer not found"); return false; }
+            var p = Find(ident) ?? (tab == null ? null : FindByName(Tabs.ScreenOf(tab))); if (p == null) { Core.L.LogWarning("window: panel " + ident + " not found"); return false; }
+            var open = OpenListOf(p); if (open == null || Bar.Host == null) { Core.L.LogWarning("window: layer not found"); return false; }
             var b = p.worldBound; var host = Bar.Host.worldBound;
             var w = new Win { P = p, Ident = ident, Title = title, Layer = p.parent, OpenList = open, Natural = new Vector2(b.width > 600 ? b.width : host.width, b.height > 300 ? b.height : host.height * 0.88f) };
             float k = 28f * (All.Count % 6);
@@ -61,15 +61,15 @@ namespace FM27Browser
             // The main view reopens the same screen under the same number; a shared number would let closing one close the other.
             p._Identifier_k__BackingField = nextIdent; w.Ident = nextIdent++;
             PanelManager.Instance.RegisterElementThatRemainsAliveAfterDetach(p);
-            w.Frame = Bar.Box(Color.clear); Desk.Radius(w.Frame, 12); w.Frame.style.position = Position.Absolute; w.Frame.style.overflow = Overflow.Hidden;
-            Bar.Border(w.Frame, new Color(0.49f, 0.72f, 1f, 0.75f));
-            w.Bar = Bar.Box(Color.clear); w.Bar.style.height = TitleH; w.Bar.style.flexDirection = FlexDirection.Row; w.Bar.style.flexShrink = 0;
-            w.Text = Bar.Text(title, 12); w.Text.style.flexGrow = 1; w.Text.style.marginLeft = 8; w.Bar.Add(w.Text);
+            w.Frame = Ui.Box(Color.clear); Ui.Radius(w.Frame, 12); w.Frame.style.position = Position.Absolute; w.Frame.style.overflow = Overflow.Hidden;
+            Ui.Border(w.Frame, new Color(0.49f, 0.72f, 1f, 0.75f));
+            w.Bar = Ui.Box(Color.clear); w.Bar.style.height = TitleH; w.Bar.style.flexDirection = FlexDirection.Row; w.Bar.style.flexShrink = 0;
+            w.Text = Ui.Text(title, 12); w.Text.style.flexGrow = 1; w.Text.style.marginLeft = 8; w.Bar.Add(w.Text);
             w.BMin = Bar.Button("–"); w.BMax = Bar.Button("□"); w.BClose = Bar.Button("×"); Dress(w);
-            try { Bar.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); w.Frame.Add(p);
-            w.Grip = Bar.Box(new Color(0.24f, 0.63f, 1f, 0.9f)); w.Grip.style.position = Position.Absolute; w.Grip.style.right = 0; w.Grip.style.bottom = 0; w.Grip.style.width = 12; w.Grip.style.height = 12; w.Frame.Add(w.Grip);
+            try { Ui.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); w.Frame.Add(p);
+            w.Grip = Ui.Box(new Color(0.24f, 0.63f, 1f, 0.9f)); w.Grip.style.position = Position.Absolute; w.Grip.style.right = 0; w.Grip.style.bottom = 0; w.Grip.style.width = 12; w.Grip.style.height = 12; w.Frame.Add(w.Grip);
             Bar.Host.Add(w.Frame); All.Add(w); Focus = w; Apply(w); Bar.Dirty(); Bar.Pop(w);
-            Plugin.L.LogInfo("Window opened: " + title);
+            Core.L.LogInfo("Window opened: " + title);
             return true;
         }
 
@@ -77,10 +77,10 @@ namespace FM27Browser
         public static void Dress(Win w)
         {
             // The title bar is blue in the dark theme and pale in the light one; the letters and signs follow.
-            w.Frame.style.backgroundColor = Theme.C(new Color(0.03f, 0.08f, 0.19f, 1f)); w.Bar.style.backgroundImage = new StyleBackground(Desk.Tex(Theme.Light || Theme.Gray ? "s_nav.png" : "s_btn.png")); w.Text.style.color = Theme.C(new Color(0.92f, 0.93f, 0.96f, 1f));
-            bool mac = Desk.IsDock; foreach (var b in new[] { w.BMin, w.BMax, w.BClose }) b.RemoveFromHierarchy(); w.BMin = Bar.Button("–"); w.BMax = Bar.Button("□"); w.BClose = Bar.Button("×"); w.Text.RemoveFromHierarchy();
-            w.Text.style.unityTextAlign = mac ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft; w.Text.style.marginLeft = mac ? 0 : 12; w.Text.style.marginRight = mac ? 76 : 0; w.Bar.style.alignItems = mac ? Align.Center : Align.Stretch; w.Bar.style.paddingLeft = mac ? 10 : 0; Desk.Radius(w.Frame, mac ? 16 : 10);
-            void Light(VisualElement b, Color c) { var s = b.style; s.width = mac ? 14 : 44; s.height = mac ? 14 : StyleKeyword.Auto; s.marginRight = mac ? 8 : 0; Desk.Radius(b, mac ? 7 : 0); s.backgroundImage = mac ? new StyleBackground(Desk.Tex("dot.png")) : StyleKeyword.Null; s.unityBackgroundImageTintColor = mac ? c : StyleKeyword.Null; for (int i = 0; i < b.hierarchy.childCount; i++) b.hierarchy[i].style.display = mac ? DisplayStyle.None : DisplayStyle.Flex; }
+            w.Frame.style.backgroundColor = Theme.C(new Color(0.03f, 0.08f, 0.19f, 1f)); w.Bar.style.backgroundImage = new StyleBackground(Ui.Tex(Theme.Light || Theme.Gray ? "s_nav.png" : "s_btn.png")); w.Text.style.color = Theme.C(new Color(0.92f, 0.93f, 0.96f, 1f));
+            bool mac = Shell.Now.IsDock; foreach (var b in new[] { w.BMin, w.BMax, w.BClose }) b.RemoveFromHierarchy(); w.BMin = Bar.Button("–"); w.BMax = Bar.Button("□"); w.BClose = Bar.Button("×"); w.Text.RemoveFromHierarchy();
+            w.Text.style.unityTextAlign = mac ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft; w.Text.style.marginLeft = mac ? 0 : 12; w.Text.style.marginRight = mac ? 76 : 0; w.Bar.style.alignItems = mac ? Align.Center : Align.Stretch; w.Bar.style.paddingLeft = mac ? 10 : 0; Ui.Radius(w.Frame, mac ? 16 : 10);
+            void Light(VisualElement b, Color c) { var s = b.style; s.width = mac ? 14 : 44; s.height = mac ? 14 : StyleKeyword.Auto; s.marginRight = mac ? 8 : 0; Ui.Radius(b, mac ? 7 : 0); s.backgroundImage = mac ? new StyleBackground(Ui.Tex("dot.png")) : StyleKeyword.Null; s.unityBackgroundImageTintColor = mac ? c : StyleKeyword.Null; for (int i = 0; i < b.hierarchy.childCount; i++) b.hierarchy[i].style.display = mac ? DisplayStyle.None : DisplayStyle.Flex; }
             Light(w.BClose, new Color(1f, 0.37f, 0.34f, 1f)); Light(w.BMin, new Color(1f, 0.74f, 0.18f, 1f)); Light(w.BMax, new Color(0.16f, 0.79f, 0.25f, 1f));
             if (mac) { w.Bar.Add(w.BClose); w.Bar.Add(w.BMin); w.Bar.Add(w.BMax); w.Bar.Add(w.Text); } else { w.Bar.Add(w.Text); w.Bar.Add(w.BMin); w.Bar.Add(w.BMax); w.Bar.Add(w.BClose); }
         }
@@ -116,7 +116,7 @@ namespace FM27Browser
                 PanelManager.Instance.UnregisterElementThatRemainsAliveAfterDetach(w.P);
                 Tabs.Quiet(() => PanelManager.Instance.Close(w.P, PanelCloseOptions.SkipTransition));
             }
-            catch (Exception e) { Plugin.L.LogWarning("window close: " + e.Message); }
+            catch (Exception e) { Core.L.LogWarning("window close: " + e.Message); }
             try { w.Frame.RemoveFromHierarchy(); } catch { }
         }
         public static void CloseAll() { foreach (var w in All.ToArray()) Close(w); }

@@ -1,0 +1,135 @@
+using System;
+using System.IO;
+using System.Text;
+using BepInEx;
+using Il2CppInterop.Runtime;
+using SI.Bindable;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UIElements;
+
+namespace FM27Browser
+{
+    // Development only: runs commands from BepInEx\FM27Browser\cmd.txt and writes out.txt.
+    public static class DebugCommands
+    {
+        static readonly string Dir = Path.Combine(Paths.BepInExRootPath, "FM27Browser");
+        static float watchUntil; static string watched;
+        // Everything with a picture or a colour that covers most of the screen, and the cameras and canvases; written when it changes.
+        static void Watch()
+        {
+            var o = new StringBuilder(); o.AppendLine(Desk.State);
+            foreach (var d in UiFind.Docs()) { o.AppendLine("doc " + d.gameObject.name + " order=" + d.sortingOrder + " panel=" + (d.panelSettings == null ? "-" : d.panelSettings.name + "/" + d.panelSettings.sortingOrder + " clear=" + d.panelSettings.clearColor)); Big(d.rootVisualElement, 0, 1f, o); }
+            foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppInterop.Runtime.Il2CppType.Of<Camera>())) { var c = x.TryCast<Camera>(); if (c != null && c.isActiveAndEnabled) o.AppendLine("camera " + c.gameObject.name + " depth=" + c.depth + " flags=" + c.clearFlags + " mask=" + c.cullingMask + " scene=" + c.gameObject.scene.name + " target=" + (c.targetTexture == null ? "screen" : c.targetTexture.name)); }
+            string s = o.ToString(); if (s == watched) return; watched = s; File.AppendAllText(Path.Combine(Dir, "watch.txt"), "==== " + DateTime.Now.ToString("HH:mm:ss.f") + "\n" + s);
+        }
+        static void Big(VisualElement e, int k, float op, StringBuilder o)
+        {
+            if (e == null || k > 60) return; var r = e.resolvedStyle; if (r.display == DisplayStyle.None) return; op *= r.opacity; var w = e.worldBound; var bg = r.backgroundImage;
+            string pic = bg.texture != null ? bg.texture.name : bg.sprite != null ? bg.sprite.name : bg.renderTexture != null ? "rt:" + bg.renderTexture.name : bg.vectorImage != null ? "vector" : null; var im = e.TryCast<Image>(); if (im != null && im.image != null) pic = "image:" + im.image.name;
+            if (w.width > 400 && w.height > 60 && (pic != null || r.backgroundColor.a > 0.02f)) o.AppendLine("  " + k + " #" + e.name + " " + w.ToString() + " op=" + op.ToString("0.00") + " bg=" + ColorUtility.ToHtmlStringRGBA(r.backgroundColor) + " pic=" + pic + " cls=" + Commands.Cls(e));
+            for (int i = 0; i < e.hierarchy.childCount; i++) Big(e.hierarchy[i], k + 1, op, o);
+        }
+        public static bool Run(string c, string a, StringBuilder o)
+        {
+            if (c == "watch.") { if (Time.realtimeSinceStartup < watchUntil) try { Watch(); } catch (Exception e) { File.AppendAllText(Path.Combine(Dir, "watch.txt"), e.Message + "\n"); } return true; }
+            switch (c)
+            {
+                case "excl": o.Append(Contract.Dump()); break;
+                case "hist": o.Append(Tabs.Dump()); break;
+                case "switch": o.AppendLine(Tabs.Switch(int.Parse(a)).ToString()); o.Append(Tabs.Dump()); break;
+                case "close": Tabs.Close(Tabs.Active); o.Append(Tabs.Dump()); break;
+                case "reopen": Tabs.Reopen(); o.Append(Tabs.Dump()); break;
+                case "shot": ScreenCapture.CaptureScreenshot(Path.Combine(Dir, "shot.png")); break;
+                case "props": Probe.Props(a, o); break;
+                case "nodes": { var q = a.Split((char)32); var at = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement.Q(q[0], (string)null); if (at == null) o.AppendLine("no element"); else Probe.Nodes(at, int.Parse(q[1]), int.Parse(q[2]), o); } break;
+                case "ask": { var q = a.Split((char)32); var at = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement.Q(q[0], (string)null); if (at == null) o.AppendLine("no element"); else Probe.Ask(at, q[1], q[2].Split((char)44), o); } break;
+                case "report": o.Append(Player.Reveal(int.Parse(a))); break;
+                case "knows": Probe.Knows(a, o); break;
+                case "paths": { var at = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement.Q(a, (string)null); if (at == null) o.AppendLine("no element"); else Probe.Paths(at, o); } break;
+                case "got": Probe.Got(o); break; case "nums": o.Append(Numbers.Dump()); break; case "rivals": o.AppendLine(Rivals.Dump()); break; case "faces": o.Append(Faces.Dump()); break; case "imgs": { var rr = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement; var li = UQueryExtensions.Query(rr, a == "" ? "PersonImage" : a, (string)null).ToList(); for (int i = 0; i < li.Count && i < 14; i++) o.AppendLine(Faces.About(li[i])); break; } case "fake": { var q = a.Split((char)32); Faces.Fake(q[0], long.Parse(q[1])); break; } case "roll": { var li = UQueryExtensions.Query(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, (string)null, "unity-scroll-view").ToList(); for (int i = 0; i < li.Count; i++) { var v = li[i].TryCast<ScrollView>(); if (v == null || v.layout.height < 200f || !UiFind.Visible(v)) continue; v.scrollOffset = new Vector2(0f, float.Parse(a)); o.AppendLine(v.name + " " + v.scrollOffset.y + " of " + v.verticalScroller.highValue); } break; } case "labels": { int k = 0; Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, e => { var q = e.TryCast<Label>(); if (q == null || k >= 12 || !(e.name == "FMWindowsNumber" || e.hierarchy.parent?.name == "FMWindowsCard")) return; k++; var r = q.resolvedStyle; var fd = r.unityFontDefinition; var fa = fd.fontAsset; o.AppendLine(q.text + " font=" + (fa == null ? "-" : fa.name + " atlas=" + (fa.atlasTexture == null ? "GONE" : fa.atlasTexture.width + "") + " mat=" + (fa.material == null ? "GONE" : fa.material.name)) + " size=" + r.fontSize + " col=" + r.color + " op=" + r.opacity + " vis=" + r.visibility + " gen=" + r.unityTextGenerator); if (a == "1") q.style.unityFontDefinition = StyleKeyword.Null; if (a == "2") q.style.unityTextGenerator = TextGeneratorType.Standard; if (a == "3") q.style.unityTextGenerator = TextGeneratorType.Advanced; if (a == "4") Css.Apply(q, false); q.MarkDirtyRepaint(); }, 0, 140); break; } case "cardpick": o.Append(Faces.Pick()); break; case "asked": o.Append(Faces.Heard); break; case "hidden": Player.Tab(a == "1"); break;
+                case "fields": Probe.Fields(a, o); break;
+                case "docs": foreach (var d in UiFind.Docs()) o.AppendLine(d.gameObject.name + " order=" + d.sortingOrder + " ps=" + d.panelSettings?.name + "/" + d.panelSettings?.sortingOrder + " " + d.rootVisualElement.worldBound.ToString()); break;
+                case "buttons":
+                    foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { var b = e.TryCast<SIButton>(); if (b != null) o.AppendLine(d.gameObject.name + " | " + b.name + " | " + UiFind.Text(b) + " | " + b.worldBound.ToString()); });
+                    break;
+                case "guard": KeyGuard.Set(a == "1"); o.AppendLine(KeyGuard.Dump()); break;
+                case "push": foreach (var d in UiFind.Docs()) if (d.gameObject.name == "MainUIDocument") { d.rootVisualElement.style.top = float.Parse(a); d.rootVisualElement.style.height = 1050 - float.Parse(a); } break;
+                case "wins": foreach (var w in Windows.All) o.AppendLine(w.Title + " ident=" + w.Ident + " " + w.P.worldBound.ToString() + " parent=" + w.P.parent.name + " " + w.P.parent.worldBound.ToString()); break;
+                case "winmin": { var w = Windows.All[0]; w.Min = !w.Min; Windows.Apply(w); } break;
+                case "winmax": { var w = Windows.All[0]; w.Max = !w.Max; Windows.Apply(w); } break;
+                case "desk": o.Append(Desk.Dump()); break;
+                case "ptr": { var q = a.Split(' '); var at = new Vector2(float.Parse(q[0]) * Screen.width, (1f - float.Parse(q[1])) * Screen.height); bool d = Bar.Pointer(at, true, true, false, false), u = Bar.Pointer(at, false, false, true, false); o.AppendLine("taken " + d + " " + u + " room=" + Room.Left + "," + Room.Top + "," + Room.Right); break; } case "rptr": { var q = a.Split(' '); var at = new Vector2(float.Parse(q[0]) * Screen.width, (1f - float.Parse(q[1])) * Screen.height); o.AppendLine("taken " + Desk.Pointer(at, false, false, true, false, false, false)); break; } case "drag": { var q = a.Split(' '); o.AppendLine(Desk.DragPath(new Vector2(float.Parse(q[0]) * Screen.width, (1f - float.Parse(q[1])) * Screen.height), new Vector2(float.Parse(q[2]) * Screen.width, (1f - float.Parse(q[3])) * Screen.height), q.Length > 4)); break; } case "fakeside":
+                    var fo = Bar.Root.Q("FakeSide", (string)null); if (fo != null) fo.RemoveFromHierarchy(); if (a == "0") break;
+                    if (a.StartsWith("body")) { Bar.Root.Q("MenuBody", (string)null).style.left = float.Parse(a.Substring(5)); break; }
+                    { var q = a.Split(' '); var fb = Ui.Box(new Color(0.35f, 0.12f, 0.45f, 1f)); fb.name = "FakeSide"; var fs = fb.style; fs.position = Position.Absolute; fs.top = 0; fs.bottom = 0; fs.width = float.Parse(q[1]); if (q[0] == "left") fs.left = 0; else fs.right = 0; for (int fi = 0; fi < 9; fi++) { var fx = Ui.Box(new Color(1f, 1f, 1f, 0.15f)); fx.name = "SomeButton" + fi; fx.style.height = 40; fx.style.marginTop = 24; fx.style.marginLeft = 10; fx.style.marginRight = 10; fb.Add(fx); } Bar.Root.Insert(Bar.Root.hierarchy.IndexOf(Bar.Host), fb); } break;
+                case "sideset": Features.SetSide(a == "1"); break; case "prefs": { SIDropdown dd = null; foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { if (dd == null && e.ClassListContains("nd-settings")) for (var u = e; u != null; u = u.hierarchy.parent) { var x = u.TryCast<SIDropdown>(); if (x != null) { dd = x; break; } } }); if (dd == null) o.AppendLine("no dropdown"); else dd.ShowDropdown(); break; } case "row": { VisualElement tx = null; foreach (var d in UiFind.Docs()) { var fl = d.rootVisualElement.Q("FloatingElement", (string)null); if (fl != null) UiFind.Walk(fl, (e, _) => { var l = e.TryCast<TextElement>(); if (tx == null && l != null && l.text == a) tx = e; }); } if (tx == null) { o.AppendLine("no row"); break; } VisualElement rw = tx; while (rw != null && rw.TryCast<DropdownRow>() == null) rw = rw.hierarchy.parent; if (rw == null) { o.AppendLine("no parent"); break; } var ce = EventBase<ClickEvent>.GetPooled(); ce.target = tx.Cast<IEventHandler>(); tx.SendEvent(ce); o.AppendLine("sent"); break; } case "startkey": Desk.ToggleStart(); break; case "marks": o.AppendLine(Marks.Dump()); break; case "apps": foreach (var ap in Desk.Apps) o.AppendLine(ap.Id + " [" + ap.Title + "] " + ap.Screen + " first=" + ap.First + " extra=" + ap.Extra); break; case "open": { var ap = Desk.Apps.Find(x => x.Title == a); if (ap == null) o.AppendLine("not found"); else Desk.Launch(ap, 0); break; } case "pin": { var ap = Desk.Apps.Find(x => x.Title == a); if (ap != null) Desk.Pin(ap); break; } case "unpin": { var ap = Desk.Apps.Find(x => x.Title == a); if (ap != null) Desk.Unpin(ap); break; } case "pinreset": Desk.ResetPins(); break; case "tabset": Features.SetTabs(a == "1"); break; case "hot": o.AppendLine(Desk.PressHot(a) ? "ok" : "not found"); break; case "deskset": Core.DeskEnabled.Value = a == "1"; break;
+                case "style": Core.DeskStyle.Value = a; break;
+                case "home": o.AppendLine(Home.Press(int.Parse(a))); break;
+                case "node": { var nm = Tabs.Mgr; var nd = nm.m_history[nm.m_current.Value]; var rf = nd.m_panelIDReference; o.AppendLine(nd.Name + " guid=" + (rf == null ? "null" : rf.AssetGUID) + " args=" + (nd.m_arguments == null ? 0 : nd.m_arguments.Count)); if (nd.m_arguments != null) foreach (var ar in nd.m_arguments) o.AppendLine("  " + ar.Name + " | " + ar.TypeIdentifier + " | " + ar.RelativeAlias + " | parent=" + ar.Parent + " | " + ar.AbsoluteAlias.ToString() + " | " + ar.Value.ToString()); } break;
+                case "pid": foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<PanelID>())) if (x.name.Contains(a)) o.AppendLine(x.name); break;
+                case "sheet": { var ss = Theme.Sheet; o.AppendLine("rules=" + ss.m_Rules.Length + " mask=" + ss.nonEmptyTablesMask + " tables=" + (ss.m_Tables == null ? -1 : ss.m_Tables.Length) + " rebuild=" + ss.m_RequiresRebuild + " colors=" + (ss.colors == null ? -1 : ss.colors.Length)); if (ss.m_Tables != null) foreach (var tb in ss.m_Tables) o.AppendLine(" table " + (tb == null ? -1 : tb.Count)); var r0 = ss.m_Rules[0]; o.AppendLine("rule0 props=" + r0.m_Properties.Length + " sel=" + r0.m_ComplexSelectors.Length); var c0 = r0.m_ComplexSelectors[0]; o.AppendLine(c0.ToString() + " spec=" + c0.specificity + " order=" + c0.orderInStyleSheet + " parts=" + c0.selectors.Length + " rule=" + (c0.rule != null)); foreach (var sl in c0.selectors) o.AppendLine("  " + sl.ToString() + " rel=" + sl.previousRelationship + " mask=" + sl.pseudoStateMask + "/" + sl.negatedPseudoStateMask); foreach (var p0 in r0.m_Properties) o.AppendLine("  " + p0.name + " id=" + p0.id + " vals=" + (p0.m_Values == null ? -1 : p0.m_Values.Length)); var rt = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement; o.AppendLine("root sheets=" + rt.styleSheets.count + " contains=" + rt.styleSheets.Contains(ss)); } break;
+                case "step": Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement.Q("OverviewTitleBar", (string)null), e => { var q = e.TryCast<FM.UI.Widgets.SecondaryNavigationBarShortcutElement>(); if (q != null) { q.OpenStep(int.Parse(a)); o.AppendLine("step"); } }, 0, 60); break;
+                case "openguid": PanelManager.Instance.Open(new UnityEngine.AddressableAssets.AssetReferenceT<PanelID>(a), null); break;
+                case "openname": { var row = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement; SIButton pb = null; Ui.Each(row, e => { if (pb == null && UiFind.Visible(e)) { var q = e.TryCast<SIButton>(); if (q != null && (UiFind.Text(q) ?? "").Contains(a)) pb = q; } }, 0, 120); o.AppendLine(pb == null ? "none" : pb.name + " " + pb.worldBound.ToString()); if (pb != null) pb.SimulateButtonClick(false); } break;
+                case "texts": { int k = 0; Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, e => { var q = e.TryCast<TextElement>(); if (q != null && k < 12 && (q.text ?? "").Contains(a) && UiFind.Visible(e)) { k++; string up = ""; var z = e; for (int m = 0; m < 9 && z != null; m++, z = z.hierarchy.parent) up += " < " + z.GetIl2CppType().Name + "#" + z.name; o.AppendLine(q.text + up); } }, 0, 120); } break;
+                case "press": { bool did = false; Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, e => { var q = e.TryCast<TextElement>(); if (did || q == null || !(q.text ?? "").Contains(a) || !UiFind.Visible(e)) return; for (var z = e; z != null; z = z.hierarchy.parent) { var b = z.TryCast<SIButton>(); if (b != null) { b.SimulateButtonClick(false); o.AppendLine("pressed " + b.name); did = true; break; } } }, 0, 120); } break;
+                case "pick": { var xy = a.Split(' '); var rr = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement; for (var z = rr.panel.Pick(new Vector2(float.Parse(xy[0]), float.Parse(xy[1]))); z != null; z = z.hierarchy.parent) o.AppendLine(z.GetIl2CppType().Name + " #" + z.name + " " + z.worldBound.ToString() + " bg=" + ColorUtility.ToHtmlStringRGBA(z.resolvedStyle.backgroundColor)); } break;
+                case "start": Desk.OpenStart(); break; case "setres": { if (a != "") { var q = a.Split((char)32); Screen.SetResolution(int.Parse(q[0]), int.Parse(q[1]), (FullScreenMode)int.Parse(q[2])); } var z = Css.Area(); o.AppendLine("screen " + Screen.width + "x" + Screen.height + " mode " + (int)Screen.fullScreenMode + " display " + Display.main.systemWidth + "x" + Display.main.systemHeight + " area " + z.x + "x" + z.y); } break; case "zoom": foreach (var d in UiFind.Docs()) if (d.gameObject.name == "MainUIDocument") { d.panelSettings.scale = float.Parse(a, System.Globalization.CultureInfo.InvariantCulture); var z = Css.Area(); o.AppendLine("mode " + d.panelSettings.scaleMode + " scale " + d.panelSettings.scale + " ref " + d.panelSettings.referenceResolution + " area " + z.x + "x" + z.y); } break; case "homestart": Home.OpenList(); break; case "tap": case "link": { VisualElement n = null; if (c == "tap") Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, e => { var q = e.TryCast<TextElement>(); if (n == null && q != null && (q.text ?? "").Contains(a) && e.name != "PlayerNameText" && UiFind.Visible(e)) n = e; }, 0, 120); foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { var q = e.TryCast<SI.Bindable.NavigableLink>(); if (n == null && q != null && (UiFind.Text(e) ?? "").Contains(a)) n = q; }, 0, 200); if (n == null) o.AppendLine("not found"); else { VisualElement t = n; UiFind.Walk(n, (e, _) => { if (e.TryCast<TextElement>() != null) t = e; }); Vector2 at = t.worldBound.center; void Send(EventType k) { var u = new Event { type = k, mousePosition = at, button = 0, clickCount = 1 }; EventBase ev = k == EventType.MouseDown ? PointerDownEvent.GetPooled(u) : k == EventType.MouseUp ? PointerUpEvent.GetPooled(u) : PointerMoveEvent.GetPooled(u); ev.target = t.Cast<IEventHandler>(); t.SendEvent(ev); } Send(EventType.MouseMove); Send(EventType.MouseDown); Send(EventType.MouseUp); } } break;
+                case "res": foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Texture2D>())) if (System.Text.RegularExpressions.Regex.IsMatch(x.name, a, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) o.AppendLine("tex " + x.name); foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<Sprite>())) if (System.Text.RegularExpressions.Regex.IsMatch(x.name, a, System.Text.RegularExpressions.RegexOptions.IgnoreCase)) o.AppendLine("spr " + x.name); break;
+                case "watch": watchUntil = UnityEngine.Time.realtimeSinceStartup + 40f; File.WriteAllText(Path.Combine(Dir, "watch.txt"), ""); break;
+                case "panels": { var pl = new Il2CppSystem.Collections.Generic.List<SI.Bindable.Panel>(); PanelManager.Instance.GetAllOpenPanels(pl); for (int i = 0; i < pl.Count; i++) o.AppendLine(pl[i].name + " ident=" + pl[i].Identifier + " settled=" + Windows.Settled(pl[i])); } break;
+                case "find": Search.Type(a); break;
+                case "found": o.Append(Search.Dump()); o.Append(Finder.Dump()); o.AppendLine("pictures " + Search.Pictures()); break; case "seek": o.Append(Finder.Try(a)); break; case "go": Search.Go(int.Parse(a)); break;
+                case "ctx": Desk.Context(Desk.ByTitle(a)); break;
+                case "esc": Desk.Escape(); break;
+                case "launch": Desk.Launch(Desk.ByTitle(a.Substring(2)), int.Parse(a.Substring(0, 1))); break;
+                case "detach": Tabs.Detach(int.Parse(a), new Vector2(300, 200)); break;
+                case "attach": Tabs.Attach(Windows.All[0], int.Parse(a)); break;
+                case "docdump": foreach (var d in UiFind.Docs()) { if (d.gameObject.name == "MainUIDocument" || d.gameObject.name.Contains("Navigation")) continue; o.AppendLine("=== " + d.gameObject.name); Commands.Dump(d.rootVisualElement, 0, 40, o); } break;
+                case "dump":
+                    var de = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement; if (a != "") de = de.Q(a, (string)null);
+                    Commands.Dump(de, 0, a == "" ? 2 : 100, o); break;
+                case "new": Tabs.New(); break;
+                case "popout": Tabs.PopOut(); break;
+                case "enable": Core.Enabled.Value = a == "1"; if (a != "1") Windows.CloseAll(); break;
+                case "winclose": Windows.Close(Windows.All[0]); break;
+                case "click": case "newtab": case "newwin":
+                    SIButton hit = null;
+                    foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { if (hit != null) return; var b = e.TryCast<SIButton>(); if (b != null && (b.name == a || UiFind.Text(b) == a)) hit = b; });
+                    if (hit == null) { o.AppendLine("not found"); break; }
+                    if (c == "newtab") Tabs.Arm(3f, false);
+                    if (c == "newwin") Tabs.ArmWindow(3f);
+                    hit.SimulateButtonClick(false); o.AppendLine("pressed"); break;
+                case "tree":
+                    int max = a == "" ? 6 : int.Parse(a);
+                    foreach (var d in UiFind.Docs()) { o.AppendLine("## " + d.gameObject.name); UiFind.Walk(d.rootVisualElement, (e, k) => o.AppendLine(new string(' ', k * 2) + e.GetIl2CppType().Name + " #" + e.name + " " + e.worldBound.ToString()), 0, max); }
+                    break;
+                case "cssdump":
+                    foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>()))
+                    {
+                        var ss = x.Cast<StyleSheet>(); var rules = ss.rules; var cols = ss.colors; if (rules == null || cols == null) continue;
+                        o.AppendLine("## " + ss.name + " rules=" + rules.Length + " colors=" + cols.Length);
+                        foreach (var r in rules)
+                        {
+                            string sel = ""; try { var cs = r.complexSelectors; if (cs != null && cs.Length > 0) sel = cs[0].ToString() + (cs.Length > 1 ? " +" + (cs.Length - 1) : ""); } catch { }
+                            foreach (var pr in r.properties) foreach (var h in pr.values)
+                            {
+                                if (h.valueType == StyleValueType.Color) o.AppendLine("C " + pr.name + " = #" + ColorUtility.ToHtmlStringRGBA(cols[h.valueIndex]) + " @" + h.valueIndex + " | " + sel);
+                            }
+                        }
+                    }
+                    break;
+                case "keys":
+                    foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<InputActionAsset>()))
+                    {
+                        var asset = x.Cast<InputActionAsset>();
+                        foreach (var map in asset.actionMaps) foreach (var b in map.bindings) if (b.effectivePath != null && b.effectivePath.Contains("Keyboard")) o.AppendLine(map.name + "/" + b.action + " " + b.name + " " + b.effectivePath);
+                    }
+                    break;
+                default: return false;
+            }
+            return true;
+        }
+    }
+}

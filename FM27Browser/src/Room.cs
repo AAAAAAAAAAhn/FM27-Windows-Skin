@@ -24,11 +24,11 @@ namespace FM27Browser
             if (!ours && h.width > 400f && h.height > 200f)
             {
                 u = Rows(root, h); var found = new List<VisualElement>(); int left = 6000;
-                try { Buttons(root, host, bar, found, 0, ref left); } catch (Exception e) { Plugin.L.LogWarning("room: " + e.Message); }
+                try { Buttons(root, host, bar, found, 0, ref left); } catch (Exception e) { Core.L.LogWarning("room: " + e.Message); }
                 l = Side(found, h, true); r = Side(found, h, false); if (u <= 0f) u = Strip(found, h);
                 // Some skins push the body of the game aside for their bar; that says it even when the buttons do not.
                 var body = root.Q("MenuBody", (string)null); if (body != null && Shown(body)) { var b = body.worldBound; if (b.width > h.width * 0.5f) { float bl = b.x - h.x, br = h.xMax - b.xMax; if (bl > 30f && bl < Widest) l = Mathf.Max(l, bl); if (br > 30f && br < Widest) r = Mathf.Max(r, br); } }
-                if (!Plugin.SideBar.Value || l + r > h.width * 0.6f) l = r = 0f;
+                if (!Core.SideBar.Value || l + r > h.width * 0.6f) l = r = 0f;
             }
             if (Mathf.Abs(l - Left) < 0.5f && Mathf.Abs(u - Top) < 0.5f && Mathf.Abs(r - Right) < 0.5f) return false;
             Left = l; Top = u; Right = r; return Changed = true;

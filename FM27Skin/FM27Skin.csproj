@@ -1,0 +1,8 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The taskbar, the start menu and what changes the game's own screens. Building this one builds all three. -->
+  <ItemGroup><ProjectReference Include="..\FM27Theme\FM27Theme.csproj;..\FM27Browser\FM27Browser.csproj" /></ItemGroup>
+  <ItemGroup>
+    <!-- The pictures lie together in the art folder; those the style sheets need are in the theme plugin. -->
+    <EmbeddedResource Include="..\FM27Theme\art\img\*.*" Exclude="..\FM27Theme\art\img\s_*.png;..\FM27Theme\art\img\l_*;..\FM27Theme\art\img\wallpaper.jpg;..\FM27Theme\art\img\field*.jpg;..\FM27Theme\art\img\pitch*.png;..\FM27Theme\art\img\start.png;..\FM27Theme\art\img\dot.png" LogicalName="img.%(Filename)%(Extension)" />
+  </ItemGroup>
+</Project>

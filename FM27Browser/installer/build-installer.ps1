@@ -1,17 +1,17 @@
-﻿# Builds the plugin and packs it into one setup program: installer\FM-Windows-Setup-<version>.exe. The version comes from src\Plugin.cs.
+﻿# Builds the three plugins and packs them into one setup program: installer\FM-Windows-Setup-<version>.exe. The version comes from FM27Theme\src\Core.cs.
 # -As 9.9.9 -To <folder> makes a setup program with another number, to try the update with.
 param([string]$As, [string]$To = $PSScriptRoot)
-$ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $pp = Split-Path $here
-$v = if ($As) { $As } else { [regex]::Match([IO.File]::ReadAllText("$pp\src\Plugin.cs"), 'Version = "(\d+\.\d+\.\d+)"').Groups[1].Value }; if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'no version' }
-dotnet build $pp -c Release -o "$pp\bin" -v q -nologo; if ($LASTEXITCODE) { throw 'plugin build failed' }
+$ErrorActionPreference = 'Stop'; $here = $PSScriptRoot; $pp = Split-Path $here; $root = Split-Path $pp
+$v = if ($As) { $As } else { [regex]::Match([IO.File]::ReadAllText("$root\FM27Theme\src\Core.cs"), 'Version = "(\d+\.\d+\.\d+)"').Groups[1].Value }; if ($v -notmatch '^\d+\.\d+\.\d+$') { throw 'no version' }
+dotnet build "$root\FM27Skin" -c Release -o "$pp\bin" -v q -nologo; if ($LASTEXITCODE) { throw 'plugin build failed' }
 Add-Type -AssemblyName System.Drawing
 # The icon is the square of the logo in the usual sizes.
-$logo = [Drawing.Bitmap]::FromFile("$pp\art\img\logo.png"); $side = [int]($logo.Width * 222 / 800); $list = @()
+$logo = [Drawing.Bitmap]::FromFile("$root\FM27Theme\art\img\logo.png"); $side = [int]($logo.Width * 222 / 800); $list = @()
 foreach ($n in 16, 24, 32, 48, 64, 128, 256) { $b = New-Object Drawing.Bitmap $n, $n; $g = [Drawing.Graphics]::FromImage($b); $g.InterpolationMode = 'HighQualityBicubic'; $g.PixelOffsetMode = 'HighQuality'; $g.DrawImage($logo, (New-Object Drawing.Rectangle 0, 0, $n, $n), (New-Object Drawing.Rectangle 0, 3, $side, $side), 'Pixel'); $m = New-Object IO.MemoryStream; $b.Save($m, [Drawing.Imaging.ImageFormat]::Png); $list += , @($n, $m.ToArray()); $g.Dispose(); $b.Dispose() }
 $logo.Dispose(); $o = New-Object IO.MemoryStream; $w = New-Object IO.BinaryWriter $o; $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]$list.Count); $at = 6 + 16 * $list.Count
 foreach ($e in $list) { $s = [byte]($e[0] % 256); $w.Write($s); $w.Write($s); $w.Write([uint16]0); $w.Write([uint16]1); $w.Write([uint16]32); $w.Write([uint32]$e[1].Length); $w.Write([uint32]$at); $at += $e[1].Length }
 foreach ($e in $list) { $w.Write([byte[]]$e[1]) }; [IO.File]::WriteAllBytes("$here\setup.ico", $o.ToArray())
 $tmp = "$pp\obj\setup"; New-Item -ItemType Directory -Force $tmp | Out-Null; foreach ($f in 'Setup.cs', 'app.manifest') { [IO.File]::WriteAllText("$tmp\$f", [IO.File]::ReadAllText("$here\$f").Replace('@VERSION@', $v)) }
-$res = 'FM27Browser.dll', 'Pretendard-Medium.ttf', 'Pretendard-Bold.ttf', 'LICENSE.txt' | % { "/resource:$pp\bin\$_,$_" }
-& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 "/out:$To\FM-Windows-Setup-$v.exe" "/win32icon:$here\setup.ico" "/win32manifest:$tmp\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll $res "/resource:$pp\art\img\logo.png,logo.png" "$tmp\Setup.cs"
+$res = 'FM27Theme.dll', 'FM27Browser.dll', 'FM27Skin.dll', 'Pretendard-Medium.ttf', 'Pretendard-Bold.ttf', 'LICENSE.txt' | % { "/resource:$pp\bin\$_,$_" }
+& "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 "/out:$To\FM-Windows-Setup-$v.exe" "/win32icon:$here\setup.ico" "/win32manifest:$tmp\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll $res "/resource:$root\FM27Theme\art\img\logo.png,logo.png" "$tmp\Setup.cs"
 if ($LASTEXITCODE) { throw 'installer build failed' }

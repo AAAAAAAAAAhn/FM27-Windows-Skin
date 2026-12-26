@@ -3,14 +3,14 @@ using System.Collections.Generic;
 using System.Runtime.InteropServices;
 using UnityEngine;
 using UnityEngine.UIElements;
+using static FM27Browser.Ui;
 
 namespace FM27Browser
 {
     // Tab strip. It lives inside the game's main document (so fonts match), 30px above the game's own UI, which is moved down.
     public static class Bar
     {
-        static bool numbersFailed, contractFailed, boardsFailed;
-        public const float H = 30f;
+                public const float H = 30f;
 
 
 
@@ -23,20 +23,12 @@ namespace FM27Browser
 
         static Color Bg => Theme.C(new Color(0.03f, 0.08f, 0.19f, 1f)); static Color Tab_ => Theme.Light ? new Color(0.20f, 0.48f, 0.88f, 0.12f) : new Color(0.30f, 0.60f, 1f, 0.10f); static Color TabOn => Theme.Light ? new Color(0.98f, 0.99f, 1f, 1f) : Theme.C(new Color(0.12f, 0.30f, 0.62f, 1f));
 
-        public static VisualElement Box(Color c) { var e = new VisualElement(); e.style.backgroundColor = c; return e; }
-        public static Label Text(string t, float size)
-        {
-            var l = new Label(t); l.pickingMode = PickingMode.Ignore; var s = l.style;
-            s.color = Theme.C(new Color(0.92f, 0.93f, 0.96f, 1f)); s.fontSize = size; s.unityTextAlign = TextAnchor.MiddleLeft; s.whiteSpace = WhiteSpace.NoWrap; s.overflow = Overflow.Hidden; s.textOverflow = TextOverflow.Ellipsis;
-            s.marginLeft = 0; s.marginRight = 0; s.paddingLeft = 0; s.paddingRight = 0; s.flexShrink = 1;
-            return l;
-        }
         public static VisualElement Button(string t)
         {
             var b = new VisualElement(); b.style.width = 28; b.style.flexShrink = 0; b.style.justifyContent = Justify.Center; b.style.alignItems = Align.Center;
             hovers.Add(new Hover { E = b, C = t == "×" ? new Color(0.91f, 0.07f, 0.14f, 1f) : Theme.Light ? new Color(0.12f, 0.36f, 0.70f, 0.16f) : new Color(1f, 1f, 1f, 0.20f), Born = Time.realtimeSinceStartup });
             // Drawn, not written: a letter never sits exactly in the middle of its line.
-            if (t == "□") { var q = new VisualElement { pickingMode = PickingMode.Ignore }; q.style.width = 10; q.style.height = 10; Border(q, Ink); Desk.Radius(q, 1.5f); b.Add(q); return b; }
+            if (t == "□") { var q = new VisualElement { pickingMode = PickingMode.Ignore }; q.style.width = 10; q.style.height = 10; Border(q, Ink); Ui.Radius(q, 1.5f); b.Add(q); return b; }
             if (t == "–" || t == "×" || t == "+")
             {
                 var g = new VisualElement { pickingMode = PickingMode.Ignore }; g.style.width = 12; g.style.height = 12; g.style.flexShrink = 0; b.Add(g);
@@ -61,35 +53,7 @@ namespace FM27Browser
                 if (on != h.On) { h.On = on; h.E.style.backgroundColor = on ? h.C : Color.clear; }
             }
         }
-        public static void Border(VisualElement e, Color c)
-        {
-            var s = e.style; s.borderTopWidth = 1; s.borderBottomWidth = 1; s.borderLeftWidth = 1; s.borderRightWidth = 1;
-            s.borderTopColor = c; s.borderBottomColor = c; s.borderLeftColor = c; s.borderRightColor = c;
-        }
         public static void Dirty() => built = null;
-
-        // The document default font has no Hangul, so borrow the font of a game text that shows some.
-        static VisualElement fontSource;
-        public static void ApplyFont(VisualElement e)
-        {
-            if (Css.Apply(e)) return;
-            if (fontSource == null || fontSource.panel == null)
-            {
-                fontSource = null; VisualElement any = null;
-                UiFind.Walk(root, (x, _) =>
-                {
-                    if (fontSource != null) return;
-                    var te = x.TryCast<TextElement>(); if (te == null || string.IsNullOrWhiteSpace(te.text)) return;
-                    if (any == null) any = x;
-                    foreach (char ch in te.text) if (ch >= 0xAC00 && ch <= 0xD7A3) { fontSource = x; return; }
-                });
-                if (fontSource == null) fontSource = any;
-            }
-            if (fontSource == null) return;
-            var r = fontSource.resolvedStyle; var fd = r.unityFontDefinition;
-            if (fd is object && !fd.IsEmpty()) e.style.unityFontDefinition = new StyleFontDefinition(fd);
-            else if (r.unityFont != null) e.style.unityFont = new StyleFont(r.unityFont);
-        }
 
         static bool FindRoot()
         {
@@ -103,33 +67,41 @@ namespace FM27Browser
             return true;
         }
 
+        static float nextFit; static int fitW, fitH; static bool fitOn;
         public static void Tick()
         {
-            float now = Time.realtimeSinceStartup;
-            if (now > nextCheck)
+            float now = Time.realtimeSinceStartup; long t = Cost.Start;
+            if (Look.Turn(ref nextCheck, 0.4f))
             {
-                nextCheck = now + 0.4f;
-                if (!FindRoot()) return; Fit.Tick(Plugin.DeskEnabled.Value);
-                inGame = Tabs.Mgr != null && root.Q("OverviewTitleBar", (string)null) != null;
+                if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Look.Old || now > nextFit || Screen.width != fitW || Screen.height != fitH || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
+                inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null;
                 float full = root.panel.visualTree.layout.height;
-                bool want = Plugin.Enabled.Value && inGame && (!Plugin.DeskEnabled.Value || Desk.Shown);
-                InNav = Desk.Shown;
+                bool want = Core.Enabled.Value && inGame && (!Core.SkinOn || Shell.Now.Shown);
+                InNav = Shell.Now.Shown;
                 if (want && !InNav) { root.style.top = H; root.style.height = full - H; }
                 else if (shown || InNav) { root.style.top = 0; root.style.height = full; }
-                bar.style.backgroundColor = InNav ? Color.clear : Bg; bar.style.top = InNav ? 14 : -H; bar.style.height = InNav ? 39 : H; bar.style.left = InNav ? Desk.NavLeft : 0;
-                if (InNav) { bar.style.right = StyleKeyword.Auto; bar.style.width = Mathf.Max(200f, Desk.NavRight - Desk.NavLeft); } else { bar.style.right = 0; bar.style.width = StyleKeyword.Auto; }
-                Host.style.bottom = Desk.Height; Host.style.top = InNav ? 54 : 0; if (want && Windows.All.Exists(w => w.Max && !w.Min) && (MeasureRoom(false) || Room.Changed)) { Room.Changed = false; foreach (var w in Windows.All) if (w.Max) Windows.Apply(w); }
+                bar.style.backgroundColor = InNav ? Color.clear : Bg; bar.style.top = InNav ? 14 : -H; bar.style.height = InNav ? 39 : H; bar.style.left = InNav ? Shell.Now.NavLeft : 0;
+                if (InNav) { bar.style.right = StyleKeyword.Auto; bar.style.width = Mathf.Max(200f, Shell.Now.NavRight - Shell.Now.NavLeft); } else { bar.style.right = 0; bar.style.width = StyleKeyword.Auto; }
+                Host.style.bottom = Shell.Now.Height; Host.style.top = InNav ? 54 : 0; if (want && Windows.All.Exists(w => w.Max && !w.Min) && (MeasureRoom(false) || Room.Changed)) { Room.Changed = false; foreach (var w in Windows.All) if (w.Max) Windows.Apply(w); }
                 bar.style.display = Host.style.display = want ? DisplayStyle.Flex : DisplayStyle.None;
                 if (shown && !want) KeyGuard.Set(false);
                 shown = want;
-                if (shown || Desk.Shown) Desk.Order(Host, bar);
+                if (shown || Shell.Now.Shown) Order();
             }
-            if (inGame || (root != null && root.Q("MainMenu", (string)null) != null)) Splash.Ready();
-            Home.Tick(root, inGame);
-            Desk.Tick(root, inGame); Hovers(); if (bar != null && bar.panel != null && Host != null) Motion(); bool career = Tabs.Mgr != null && root != null && root.Q("MainMenu", (string)null) == null && Plugin.DeskEnabled.Value; Attr.Tick(root, career); try { Numbers.Tick(root, career && Plugin.ShowNumbers.Value); Faces.Tick(root, career); } catch (Exception e) { if (!numbersFailed) { numbersFailed = true; Plugin.L.LogWarning("numbers: " + e); } } Player.Tick(root, career); try { Contract.Tick(root, career); } catch (Exception e) { if (!contractFailed) { contractFailed = true; Plugin.L.LogWarning("contract: " + e); } } Cards.Tick(root, Plugin.DeskEnabled.Value); try { Boards.Tick(root, career); } catch (Exception e) { if (!boardsFailed) { boardsFailed = true; Plugin.L.LogWarning("boards: " + e); } } TeamNews.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value); MatchDay.Tick(root, Plugin.Enabled.Value && Plugin.DeskEnabled.Value);
+            t = Cost.Lap("Bar check", t);
+            Shell.Now.Tick(root, inGame); t = Cost.Lap("Skin (all)", t); Hovers(); if (bar != null && bar.panel != null && Host != null) Motion(); t = Cost.Lap("Motion", t);
             if (!shown || root == null || root.panel == null) return;
             string key = (InNav ? "N" : "") + Tabs.Active + "|" + string.Join("|", Tabs.All.ConvertAll(t => t.Title)) + "#" + string.Join("|", Windows.All.ConvertAll(w => w.Min ? "-" + w.Title : ""));
             if (key != built) { Build(); built = key; }
+        }
+
+        // Above the screens, below the game's own menus, tooltips and dialogs.
+        static void Order()
+        {
+            var o = Look.Up(root, "Overlay"); if (o == null) return; var strip = Shell.Now.Strip;
+            int i = root.hierarchy.IndexOf(o); var want = strip != null && strip.panel != null ? new[] { Host, bar, strip } : new[] { Host, bar };
+            bool ok = i >= want.Length; for (int k = 0; ok && k < want.Length; k++) ok = root.hierarchy[i - want.Length + k].Pointer == want[k].Pointer;
+            if (!ok) foreach (var e in want) e.PlaceBehind(o);
         }
 
         static void Build()
@@ -139,21 +111,20 @@ namespace FM27Browser
             {
                 bool on = i == Tabs.Active;
                 var t = Box(on ? TabOn : Tab_); var s = t.style; s.flexDirection = FlexDirection.Row; s.width = 190; s.flexShrink = 1; s.minWidth = 44; s.marginTop = 3; s.marginLeft = 3; s.paddingLeft = 9;
-                s.borderTopLeftRadius = 9; s.borderTopRightRadius = 9; if (on) s.backgroundImage = new StyleBackground(Desk.Tex("s_panel.png"));
+                s.borderTopLeftRadius = 9; s.borderTopRightRadius = 9; if (on) s.backgroundImage = new StyleBackground(Ui.Tex("s_panel.png"));
                 if (on) { s.borderTopWidth = 2; s.borderTopColor = Theme.Accent; }
                 var l = Text(Tabs.All[i].Title, 12.5f); l.style.flexGrow = 1; t.Add(l);
-                var x = Button("×"); x.style.width = 20; x.style.height = 20; x.style.alignSelf = Align.Center; x.style.marginRight = 5; Desk.Radius(x, 5); t.Add(x);
+                var x = Button("×"); x.style.width = 20; x.style.height = 20; x.style.alignSelf = Align.Center; x.style.marginRight = 5; Ui.Radius(x, 5); t.Add(x);
                 bar.Add(t); tabEls.Add(t); closeEls.Add(x);
             }
-            plus = Button("+"); plus.style.height = 26; plus.style.alignSelf = Align.Center; plus.style.marginLeft = 4; Desk.Radius(plus, 7); bar.Add(plus);
+            plus = Button("+"); plus.style.height = 26; plus.style.alignSelf = Align.Center; plus.style.marginLeft = 4; Ui.Radius(plus, 7); bar.Add(plus);
             var gap = new VisualElement(); gap.pickingMode = PickingMode.Ignore; gap.style.flexGrow = 1; bar.Add(gap);
             if (!InNav) foreach (var w in Windows.All) { var c = Box(TabOn); c.style.display = w.Min ? DisplayStyle.Flex : DisplayStyle.None; c.style.width = 130; c.style.marginTop = 4; c.style.marginBottom = 4; c.style.marginRight = 4; c.style.paddingLeft = 8; c.style.justifyContent = Justify.Center; c.Add(Text(w.Title, 12)); bar.Add(c); chipEls.Add(c); }
-            try { ApplyFont(bar); } catch (Exception e) { Plugin.L.LogWarning("font: " + e.Message); }
+            try { ApplyFont(bar); } catch (Exception e) { Core.L.LogWarning("font: " + e.Message); }
            
         }
 
         static bool In(VisualElement e, Vector2 p) { try { return e != null && e.panel != null && e.resolvedStyle.display != DisplayStyle.None && e.worldBound.Contains(p); } catch { return false; } }
-        public static Vector2 ToPanel(Vector2 screen) => RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(screen.x, Screen.height - screen.y));
 
 
         static float HostY => Host.worldBound.y;
