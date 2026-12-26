@@ -33,7 +33,44 @@ namespace FM27Browser
         {
             SI.Bindable.Bindings.Node hit = null; for (var q = At(SI.Bindable.BindingUtils.GetViewKey(at)); q != null && hit == null; q = q.Parent) for (var c = q.FirstChild; c != null; c = c.NextSibling) if (c.Name == node) hit = c;
             if (hit == null) { o.AppendLine("node not found"); return; } asked.Clear(); said.Clear(); var src = hit.Value; o.AppendLine("source " + Val(hit));
-            foreach (string n in names) { string nm = n; var cb = DelegateSupport.ConvertDelegate<SI.Bindable.Bindings.ValueChangedCallback>(new Action<SI.Bindable.Bindings.Key, SI.Core.TypedValue>((_, t) => { try { said[nm] = t == null || t.IsNull ? "null" : (t.DataType == null ? "?" : t.DataType.Name) + ":" + t.AsString(); } catch (Exception e) { said[nm] = "!" + e.Message; } })); keep.Add(cb); asked.Add((n, SI.Bindable.BindingUtils.Request(Net, src, n, at, cb))); }
+            foreach (string n in names) { string nm = n; var cb = DelegateSupport.ConvertDelegate<SI.Bindable.Bindings.ValueChangedCallback>(new Action<SI.Bindable.Bindings.Key, SI.Core.TypedValue>((_, t) => { try { said[nm] = t == null || t.IsNull ? "null" : (t.DataType == null ? "?" : t.DataType.Name) + ":" + Few(t); } catch (Exception e) { said[nm] = "!" + e.Message; } })); keep.Add(cb); asked.Add((n, SI.Bindable.BindingUtils.Request(Net, SI.Bindable.BindingUtils.GetViewKey(at), src, n, at, cb))); }
+        }
+        static string Few(SI.Core.TypedValue t)
+        {
+            var l = t.Get()?.TryCast<Il2CppSystem.Collections.Generic.List<SI.Core.TypedValue>>(); if (l == null) return t.AsString(); string w = l.Count + " items"; for (int i = 0; i < l.Count && i < 4; i++) w += " | " + l[i].DataType?.Name + ":" + l[i].AsString(); return w;
+        }
+        // What the parts above and below an element ask for.
+        public static void Paths(UnityEngine.UIElements.VisualElement at, System.Text.StringBuilder o)
+        {
+            int left = 500; void One(UnityEngine.UIElements.VisualElement e, int d)
+            {
+                string w = ""; try { var l = e.TryCast<SI.Bindable.StreamedListView>(); if (l != null) w += " list=" + l.m_binding?.m_direct?.Path.m_path; } catch (Exception x) { w += " !" + x.Message; }
+                try { var r = e.TryCast<SI.Bindable.BindingRemapper>(); if (r != null) foreach (var m in r.Mappings) w += " map " + m.from + "=" + m.to.m_path; } catch (Exception x) { w += " !" + x.Message; }
+                try { var b = e.TryCast<SI.Bindable.SIText>(); if (b != null) w += " text=" + b.text; } catch { }
+                if (w != "") o.AppendLine(new string(' ', d) + e.name + w);
+            }
+            void Down(UnityEngine.UIElements.VisualElement e, int d) { if (left-- <= 0) return; One(e, d); for (int i = 0; i < e.hierarchy.childCount; i++) Down(e.hierarchy[i], d + 1); }
+            for (var q = at.hierarchy.parent; q != null; q = q.hierarchy.parent) One(q, 0); o.AppendLine("--"); Down(at, 1);
+        }
+        // Which of the game's kinds of object know a value, with what it is and what it needs.
+        public static void Knows(string pattern, System.Text.StringBuilder o)
+        {
+            var rx = new System.Text.RegularExpressions.Regex(pattern); int n = 0; var want = new System.Collections.Generic.List<(string, uint)>(); foreach (var kv in SI.Bindable.Reference.Core.PropertyID.Invalid.GetIdentifierSet().m_idToInfo) if (rx.IsMatch(kv.Value.Name ?? "")) want.Add((kv.Value.Name, kv.Value.ID));
+            foreach (var asm in AppDomain.CurrentDomain.GetAssemblies())
+            {
+                string f = asm.GetName().Name; if (!f.StartsWith("FM.") && !f.StartsWith("SI.")) continue; Type[] all; try { all = asm.GetTypes(); } catch (System.Reflection.ReflectionTypeLoadException e) { all = e.Types; }
+                foreach (var t in all)
+                {
+                    if (t == null || t.IsGenericTypeDefinition || !t.Name.EndsWith("Reference")) continue; var m = t.GetMethod("AcceptsPropertyInternal", new[] { typeof(uint) }); if (m == null) continue;
+                    foreach (var w in want) try
+                        {
+                            if (!(bool)m.Invoke(null, new object[] { w.Item2 })) continue; string kind = t.GetMethod("GetPropertyTypeInternal")?.Invoke(null, new object[] { w.Item2 })?.ToString(), what = t.GetMethod("GetPropertyDescriptionInternal")?.Invoke(null, new object[] { w.Item2 }) as string, need = ""; var c = t.GetMethod("GetContextsInternal"); if (c != null) { var l = Activator.CreateInstance(c.GetParameters()[1].ParameterType); c.Invoke(null, new[] { (object)w.Item2, l }); int k = (int)l.GetType().GetProperty("Count").GetValue(l); for (int i = 0; i < k; i++) need += " " + l.GetType().GetProperty("Item").GetValue(l, new object[] { i }); }
+                            o.AppendLine(t.Name + "." + w.Item1 + " " + kind + (need == "" ? "" : " needs" + need) + " : " + what); if (++n > 200) return;
+                        }
+                        catch (Exception e) { o.AppendLine(t.Name + "." + w.Item1 + " !" + (e.InnerException ?? e).Message.Split((char)10)[0]); if (++n > 200) return; }
+                }
+            }
+            o.AppendLine("known by " + n);
         }
         public static void Got(System.Text.StringBuilder o) { foreach (var a in asked) try { o.AppendLine(a.Name + " -> " + (said.TryGetValue(a.Name, out var w) ? w : "no answer")); } catch (Exception e) { o.AppendLine(a.Name + " !" + e.Message); } }
         public static void Fields(string pattern, System.Text.StringBuilder o)

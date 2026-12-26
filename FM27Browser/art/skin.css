@@ -110,7 +110,7 @@
 #tile-pending-state #name { background-image: img(s_btn.png); color: #FFFFFF; border-radius: 8px; -unity-font-definition: font(Pretendard-Bold.ttf); }
 #tile-pending-state .stepper-step--selected { background-color: #7CCBFF; }
 
-/* ---- Player: hero band, then attributes with a value badge (bars are drawn by src/Attr.cs) ---- */
+/* ---- Player: hero band, then attributes with a value badge  ---- */
 .entity-background-header { background-image: img(s_hero.png); border-bottom-width: 1px; border-bottom-color: #7DB6FF66; }
 .thumbnails-alt-person-picture-player-report { background-image: img(s_photo.png); border-top-right-radius: 26px; overflow: hidden; }
 .data_display-player-report-header-squad-number-type-standard { background-image: img(s_btn.png); border-radius: 8px; }
@@ -143,23 +143,43 @@
 #LoadingScreen .unity-image.flex-grow-class { visibility: hidden; }
 #LoadingScreen .panel-load-game-style-bar { background-image: img(s_card.png); -unity-background-image-tint-color: #FFFFFF!; border-radius: 18px; }
 
-/* ---- Player hub: card on the left, attributes and chart, roles and facts on the right (places in src/Player.cs) ---- */
+/* ---- Player hub: large picture on the left, attributes and the season in the middle, chart, roles and facts on the right (places in src/Player.cs) ---- */
+.fmw-plate { background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-width: 1px; border-radius: 12px; }
+.fmw-player .frames-player-attributes-full-block-size-max-rows { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
+.fmw-player #Setpieces { margin-top: 9px; }
+.fmw-player #InfoBlockFrame > #Frame { flex-direction: row; flex-wrap: wrap; }
+.fmw-player #InfoBlockFrame > #Frame > VisualElement { width: 50%; }
+.fmw-player #PlayerReportFootednessBlock { margin-top: 4px; }
+.fmw-player #Outfielder > #Frame > SIVisible { margin-top: 9px; }
+.fmw-player #report-player-banner-max #data_display-cell-standard-regular-1 { height: auto; }
+.fmw-player #report-player-banner-max > #Frame #Frame > .align-self-stretch-class { flex-wrap: wrap; width: 284px; max-height: none; }
+/* The game has a smaller card for small screens; stacked the same way. */
+.fmw-player #report-player-banner-min { flex-direction: column; align-items: stretch; justify-content: flex-start; width: 316px; height: auto; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
+.fmw-player #report-player-banner-min #Frame { flex-direction: column; align-items: flex-start; justify-content: flex-start; width: 284px; height: auto; flex-grow: 0; flex-shrink: 0; margin-right: 0px; padding-right: 0px; }
+.fmw-player #report-player-banner-min #Frame > * { flex-shrink: 0; height: auto; max-height: none; }
+.fmw-player #report-player-banner-min #Frame > TemplateContainer > #layout-divider-solid-vertical { display: none; }
+.fmw-player #report-player-banner-min #PersonNameNumberFrame { width: 284px; flex-wrap: wrap; flex-shrink: 0; margin-bottom: 4px; }
+.fmw-player #report-player-banner-min > #Frame > #Frame { margin-bottom: 10px; }
+.fmw-player #report-player-banner-min #Frame > .row-direction-normal { width: 284px; margin-bottom: 4px; }
+.fmw-player #report-player-banner-min .body-md { width: auto; }
+.fmw-player #report-player-banner-min #FrameActions { width: 284px; margin-top: 4px; }
+.fmw-player #report-player-banner-min #FrameActions > * { width: 284px; }
 .fmw-player #ReportHeader { border-radius: 16px; overflow: hidden; border-width: 1px; border-color: #7DB6FF66; border-top-color: #B7D8FF; background-image: img(s_card.png); }
 .fmw-player #ReportHeader > TemplateContainer, .fmw-player #PlayerReportHeaderBindingExpect, .fmw-player #PlayerReportHeaderRemapper, .fmw-player #PlayerReportHeaderGradient, .fmw-player #PlayerReportHeaderSetter { height: 100%; width: 100%; background-image: none; }
 .fmw-player .entity-background-header { background-image: none; border-bottom-width: 0px; }
 .fmw-player #report-player-full-header-max { flex-direction: column; height: 100%; width: 100%; }
-.fmw-player #PersonPictureFrame { width: 100%; height: 186px; flex-shrink: 0; justify-content: center; align-items: center; background-image: img(s_photo.png); }
-.fmw-player .thumbnails-alt-person-picture-player-report { width: 162px; height: 162px; background-image: none; background-color: #0B2A66FF; overflow: hidden; border-radius: 24px; border-width: 2px; border-color: #D5E8FFB3; }
+.fmw-player #PersonPictureFrame { width: 100%; flex-shrink: 0; justify-content: center; align-items: center; background-image: img(s_photo.png); }
+.fmw-player .thumbnails-alt-person-picture-player-report { background-image: none; background-color: #FFFFFF00; overflow: hidden; border-radius: 0px; border-width: 0px; }
 .fmw-player #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }
 .fmw-player .player-attributes-block-min-width, .fmw-player .player-attributes-block-min-width #TemplateContainer, .fmw-player .player-attributes-block-min-width BindingExpect, .fmw-player #IsGoalkeeper, .fmw-player #Outfielder { min-width: 0px; max-width: 100%; }
 .fmw-player .player-attributes-block-min-width #TemplateContainer { width: 100%; }
 .fmw-player #report-player-full-header-max-body { width: 100%; flex-grow: 1; justify-content: flex-start; }
 .fmw-player #report-player-banner-max { flex-direction: column; align-items: stretch; width: 316px; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
 .fmw-player #report-player-banner-max > #Frame { flex-direction: column; align-items: stretch; margin-right: 0px; width: 284px; }
-.fmw-player #report-player-banner-max > #Frame > #Frame { width: 284px; margin-bottom: 0px; margin-right: 0px; flex-shrink: 0; }
+.fmw-player #report-player-banner-max > #Frame > #Frame { width: 284px; margin-bottom: 8px; margin-right: 0px; flex-shrink: 0; }
 .fmw-player #report-player-banner-max > *, .fmw-player #report-player-banner-max #Frame, .fmw-player #report-player-banner-max #Frame > *, .fmw-player #FrameActions { flex-shrink: 0; height: auto; }
 .fmw-player #report-player-banner-max { height: auto; justify-content: flex-start; }
-.fmw-player #report-player-banner-max > VisualElement, .fmw-player #report-player-banner-max > ComponentElement { margin-bottom: 7px; margin-right: 0px; }
+.fmw-player #report-player-banner-max > VisualElement, .fmw-player #report-player-banner-max > ComponentElement { margin-bottom: 10px; margin-right: 0px; }
 .fmw-player #layout-divider-solid-vertical-5, .fmw-player #layout-divider-solid-vertical-12 { display: none; }
 .fmw-player #data_display-cell-standard-regular-1 { width: 284px; flex-shrink: 0; }
 .fmw-player #main-frame { width: 100%; min-width: 0px; }
