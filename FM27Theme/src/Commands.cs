@@ -39,7 +39,7 @@ namespace FM27Browser
             {
                 case "upd": o.AppendLine(Updater.Debug(a)); break; case "mem": Memory(o); break; case "old": Look.Old = a == "1"; break; case "cost": o.Append(Cost.Run(a)); break; case "letters": Letters(o); break;
                 case "css": Theme.Reload(); break; case "theme": Core.ThemeMode.Value = a; break; case "colors": File.WriteAllText(Path.Combine(Dir, "colors.txt"), Theme.Usage()); break; case "skin": Features.SetSkin(a == "1"); break;
-                case "tidy": Tidy.Clean(GC.GetTotalMemory(false) / 1048576); break; case "gc": GC.Collect(); GC.WaitForPendingFinalizers(); Resources.UnloadUnusedAssets(); break; case "pal": o.AppendLine(Picker.Debug(a)); break;
+                case "swap": { var w = a.Split((char)32); int n = 0; Ui.Each(Ui.Root, e => { if (!e.ClassListContains(w[0])) return; e.RemoveFromClassList(w[0]); e.AddToClassList(w[1]); n++; }); o.AppendLine(n + " changed"); break; } case "tidy": Tidy.Clean(GC.GetTotalMemory(false) / 1048576); break; case "gc": GC.Collect(); GC.WaitForPendingFinalizers(); Resources.UnloadUnusedAssets(); break; case "pal": o.AppendLine(Picker.Debug(a)); break;
                 default: return false;
             }
             return true;

@@ -12,8 +12,8 @@ namespace FM27Browser
     // The little pitch only knows numbers. Who wears them is read from the line-up beside it; a number that is not in it stays a shirt.
     public static class Rivals
     {
-        class Man { public VisualElement Row; public string Name = ""; public long Id = -1; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound; }
-        class Shirt { public VisualElement Pin, Old, Box; public TextElement From; public SIImage Photo; public VisualElement Stand; public Label No, Name; public string Look = ""; public long Id = -1; public float Asked; public bool Fresh; }
+        class Man { public readonly Newgen.Flag Born = new Newgen.Flag(); public float Since; public VisualElement Row; public string Name = ""; public long Id = -1; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound; }
+        class Shirt { public bool Made; public VisualElement Pin, Old, Box; public TextElement From; public SIImage Photo; public VisualElement Stand; public Label No, Name; public string Look = ""; public long Id = -1; public float Asked; public bool Fresh; }
         static readonly Dictionary<IntPtr, Man> men = new Dictionary<IntPtr, Man>(); static readonly List<Shirt> shirts = new List<Shirt>(); static VisualElement field; static float next; const float Size = 34f;
 
         public static void Tick(VisualElement panel, bool on)
@@ -58,9 +58,9 @@ namespace FM27Browser
         static void Bind(Man m)
         {
             m.Call = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { m.Id = t != null && !t.IsNull && double.TryParse(t.AsString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (long)f : -1; } catch { m.Id = -1; } }));
-            var path = BindingPath.Create("Player.Player.UniqueId"); m.Key = BindingUtils.BindWithinScopeIfValid(m.Row, ref path, m.Row, m.Call); m.Bound = m.Key.IsValid();
+            var path = BindingPath.Create("Player.Player.UniqueId"); m.Key = BindingUtils.BindWithinScopeIfValid(m.Row, ref path, m.Row, m.Call); m.Bound = m.Key.IsValid(); m.Since = Time.realtimeSinceStartup; m.Born.Bind(m.Row, "Player.Player");
         }
-        static void Free(Man m) { try { if (m.Bound) { var k = m.Key; BindingUtils.UnbindIfValid(ref k, m.Call); } } catch { } m.Bound = false; }
+        static void Free(Man m) { m.Born.Free(); try { if (m.Bound) { var k = m.Key; BindingUtils.UnbindIfValid(ref k, m.Call); } } catch { } m.Bound = false; }
 
         // The family name, as on a shirt. Short names stay whole.
         static readonly HashSet<string> small = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "반", "판", "더", "데", "델", "디", "맥", "엘", "알", "르", "라", "산", "폰", "다", "두", "도스", "두스", "벤", "세인트", "van", "von", "der", "den", "de", "del", "di", "da", "do", "dos", "el", "al", "le", "la", "mac", "mc", "ben", "st.", "ten", "ter" };
@@ -85,11 +85,11 @@ namespace FM27Browser
             // A number of two digits broke into two lines on its shirt.
             if (!c.Fresh) { c.Fresh = true; c.From.style.whiteSpace = WhiteSpace.NoWrap; c.From.style.flexShrink = 0; }
             Man m = null; bool on = side != null && side.TryGetValue(c.From.text, out m) && m.Name != ""; string look = on ? c.From.text + m.Name : "-"; if (look != c.Look) { c.Look = look; c.Box.style.display = on ? DisplayStyle.Flex : DisplayStyle.None; c.Old.style.opacity = on ? 0f : StyleKeyword.Null; if (on) { c.No.text = c.From.text; c.Name.text = Short(m.Name); } }
-            if (!on) return; float now = Time.realtimeSinceStartup; if (m.Id > 0 && m.Id != c.Id && c.Photo.layout.width > 1f) { c.Id = m.Id; c.Asked = now; try { c.Photo.ClearImage(); } catch { } c.Photo.SetImage("person_" + m.Id, null); next = now + 0.1f; }
+            if (!on) return; float now = Time.realtimeSinceStartup; if (m.Id > 0 && (m.Id != c.Id || m.Born.Known && m.Born.Made != c.Made) && c.Photo.layout.width > 1f && (m.Born.Known || now - m.Since > 1f)) { c.Id = m.Id; c.Made = m.Born.Made; c.Asked = now; try { c.Photo.ClearImage(); } catch { } c.Photo.SetImage(Newgen.Picture(m.Id, c.Made), null); next = now + 0.1f; }
             var bg = c.Photo.resolvedStyle.backgroundImage; bool has = c.Photo.image != null && c.Photo.image.width > 8 || c.Photo.sprite != null || c.Photo.vectorImage != null || bg.texture != null || bg.sprite != null; c.Photo.style.opacity = has ? 1f : 0f; c.Stand.style.display = !has && now - c.Asked > 0.4f ? DisplayStyle.Flex : DisplayStyle.None;
         }
         static void Drop(Shirt c) { try { c.Photo.ClearImage(); } catch { } try { c.Box.RemoveFromHierarchy(); c.Old.style.opacity = StyleKeyword.Null; c.From.style.whiteSpace = StyleKeyword.Null; c.From.style.flexShrink = StyleKeyword.Null; } catch { } }
         static void Clear() { foreach (var s in shirts) Drop(s); shirts.Clear(); foreach (var m in men.Values) Free(m); men.Clear(); field = null; }
-        public static string Dump() { string t = "men " + men.Count; foreach (var s in shirts) t += "\n" + s.Pin.name + " " + s.From.text + " " + s.Look + " id=" + s.Id + " photo=" + (s.Photo.image != null || s.Photo.sprite != null) + " " + s.Pin.worldBound.ToString(); return t; }
+        public static string Dump() { string t = "men " + men.Count; foreach (var s in shirts) t += "\n" + s.Pin.name + " " + s.From.text + " " + s.Look + " id=" + s.Id + (s.Made ? " new" : "") + " photo=" + (s.Photo.image != null || s.Photo.sprite != null) + " " + s.Pin.worldBound.ToString(); return t; }
     }
 }

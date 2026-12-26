@@ -13,7 +13,7 @@ namespace FM27Browser
     // by an update or by leaving one of the plugins out.
     public static class Core
     {
-        public const string Version = "2.8.0";
+        public const string Version = "2.8.1";
         public static ManualLogSource L; public static ConfigFile File;
         public static ConfigEntry<bool> Enabled, HomeNew, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
         public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;
@@ -52,7 +52,7 @@ namespace FM27Browser
         // One step of what this plugin does by itself. With the browser plugin that one calls it, so the order of the parts is always the same.
         public static void Step()
         {
-            long t = Cost.Start; Cost.Frame(); Theme.Tick(DeskEnabled.Value); Cost.Lap("Theme", t); var r = Ui.Root; Toast.Tick(r); Updater.Tick(r); Picker.Tick(); Guests.Tick(DeskEnabled.Value); Tidy.Tick(Clean.Value); if (Debug.Value) Commands.Tick();
+            long t = Cost.Start; Cost.Frame(); Theme.Tick(DeskEnabled.Value); Cost.Lap("Theme", t); var r = Ui.Root; Toast.Tick(r); Updater.Tick(r); Picker.Tick(); Strip.Tick(); Guests.Tick(DeskEnabled.Value); Tidy.Tick(Clean.Value); if (Debug.Value) Commands.Tick();
         }
     }
 

@@ -123,7 +123,7 @@ namespace FM27Browser
     static class Squad
     {
         class Man { public SI.Core.TypedValue It; public readonly List<Asking.Q> Q = new List<Asking.Q>(); public float[] N; }
-        class Line { public VisualElement Box, Stand; public Label Title, Name, Value; public SIImage Photo; public Man Who; public List<Asking.Q> Q = new List<Asking.Q>(); public string Raw; public long Id = -1, Drawn = -1; public float Since; }
+        class Line { public VisualElement Box, Stand; public Label Title, Name, Value; public SIImage Photo; public Man Who; public List<Asking.Q> Q = new List<Asking.Q>(); public string Raw; public long Id = -1, Drawn = -1; public float Since; public bool Made; }
         static readonly (string Title, string Path, string Form)[] Kinds = { ("최고 평균 평점", "OverallAverageRating", "0.00"), ("최다 득점", "OverallGoals", "0"), ("최다 도움", "OverallAssists", "0"), ("최다 출전", "OverallAppearances", "0"), ("최다 기대 득점", "ExpectedGoals", "0.00"), ("최다 중요 패스", "KeyPasses", "0"), ("최다 드리블 성공", "DribblesMade", "0"), ("최고 패스 성공률", "PassCompletionPercentage", "0") };
         static VisualElement box; static readonly List<Line> lines = new List<Line>(); static readonly List<Man> men = new List<Man>(); static Asking.Q all; static float at; static int stage, turn, shown; static float tall; static string seen;
 
@@ -159,14 +159,14 @@ namespace FM27Browser
                 {
                     // A mean says little after one or two matches.
                     bool mean = i == 0 || i == 7; float need = mean ? Mathf.Max(1f, most * 0.3f) : 0f; Man best = null; foreach (var m in men) if (!float.IsNaN(m.N[i]) && m.N[i] > 0f && (!mean || m.N[3] >= need) && (best == null || m.N[i] > best.N[i] || m.N[i] == best.N[i] && m.N[0] > best.N[0])) best = m;
-                    var l = lines[i]; l.Who = best; l.Value.text = best == null ? "" : best.N[i].ToString(Kinds[i].Form, System.Globalization.CultureInfo.InvariantCulture) + (i == 7 ? "%" : ""); if (best == null) { l.Name.text = "–"; l.Raw = null; l.Id = -1; } else foreach (string p in new[] { "Name", "UniqueId" }) l.Q.Add(Asking.Ask(e, best.It, p));
+                    var l = lines[i]; l.Who = best; l.Value.text = best == null ? "" : best.N[i].ToString(Kinds[i].Form, System.Globalization.CultureInfo.InvariantCulture) + (i == 7 ? "%" : ""); if (best == null) { l.Name.text = "–"; l.Raw = null; l.Id = -1; } else foreach (string p in new[] { "Name", "UniqueId", "Regenerated" }) l.Q.Add(Asking.Ask(e, best.It, p));
                 }
                 stage = 4; at = now; return;
             }
             if (stage == 4)
             {
                 bool done = true; foreach (var l in lines) if (!Asking.All(l.Q)) done = false; if (!done && now - at < 2.5f) return;
-                foreach (var l in lines) if (l.Q.Count == 2) { l.Raw = l.Q[0].Text; l.Name.text = Finder.Plain(l.Raw); l.Id = double.TryParse(l.Q[1].Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (long)f : -1; }
+                foreach (var l in lines) if (l.Q.Count == 3) { l.Made = Newgen.Yes(l.Q[2].Text); l.Raw = l.Q[0].Text; l.Name.text = Finder.Plain(l.Raw); l.Id = double.TryParse(l.Q[1].Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) ? (long)f : -1; }
                 Forget(); stage = 0; at = now + 60f;
             }
         }
@@ -178,11 +178,11 @@ namespace FM27Browser
         }
         static void Pictures(float now)
         {
-            foreach (var l in lines) { if (l.Id != l.Drawn && l.Photo.layout.width > 1f) { l.Drawn = l.Id; l.Since = now; try { l.Photo.ClearImage(); } catch { } if (l.Id > 0) l.Photo.SetImage("person_" + l.Id, null); } bool has = l.Id > 0 && Asking.Drawn(l.Photo); float a = has ? 1f : 0f, b = !has && l.Id > 0 && now - l.Since > 0.5f ? 1f : 0f; if (l.Photo.style.opacity.value != a) l.Photo.style.opacity = a; if (l.Stand.style.opacity.value != b) l.Stand.style.opacity = b; }
+            foreach (var l in lines) { if (l.Id != l.Drawn && l.Photo.layout.width > 1f) { l.Drawn = l.Id; l.Since = now; try { l.Photo.ClearImage(); } catch { } if (l.Id > 0) l.Photo.SetImage(Newgen.Picture(l.Id, l.Made), null); } bool has = l.Id > 0 && Asking.Drawn(l.Photo); float a = has ? 1f : 0f, b = !has && l.Id > 0 && now - l.Since > 0.5f ? 1f : 0f; if (l.Photo.style.opacity.value != a) l.Photo.style.opacity = a; if (l.Stand.style.opacity.value != b) l.Stand.style.opacity = b; }
         }
         static void Forget() { foreach (var l in lines) Asking.Drop(l.Q); foreach (var m in men) Asking.Drop(m.Q); men.Clear(); Asking.Drop(all); all = null; }
         public static void Close() { Forget(); stage = 0; lines.Clear(); box = null; }
         public static bool Pressed(VisualElement hit) { foreach (var l in lines) if (l.Box.Pointer == hit.Pointer && !string.IsNullOrEmpty(l.Raw)) { Finder.Open(l.Raw, () => { }); return true; } return false; }
-        public static string Dump() { string w = "stage " + stage + " men " + men.Count + "\n"; foreach (var l in lines) w += l.Title.text + " = " + l.Name.text + " " + l.Value.text + " id " + l.Id + " drawn " + Asking.Drawn(l.Photo) + "\n"; return w + seen; }
+        public static string Dump() { string w = "stage " + stage + " men " + men.Count + "\n"; foreach (var l in lines) w += l.Title.text + " = " + l.Name.text + " " + l.Value.text + " id " + l.Id + (l.Made ? " new" : "") + " drawn " + Asking.Drawn(l.Photo) + "\n"; return w + seen; }
     }
 }

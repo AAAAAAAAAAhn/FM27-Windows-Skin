@@ -55,6 +55,14 @@ namespace FM27Browser
             var x = e.PropertyValue; if (x != null && x.PanelUID == uid && x.OpenEvent != null && !into.Exists(y => y.Uid == uid)) { string t = x.TranslationString; if (!string.IsNullOrWhiteSpace(t)) into.Add(new Place { Title = t.Trim(), Uid = uid, Event = x.OpenEvent, Sub = true }); }
             var c = e.ChildList; if (c != null) foreach (var k in c) Under(k, uid, into);
         }
+        // Development only: opens an entry of the game's menus by its title, "main title > entry" or the entry alone.
+        public static string OpenSub(string title)
+        {
+            var m = Module(); var map = m?.m_mainNavigationMap; if (map == null || map.m_map == null) return "no menu"; PanelSubtabInfo hit = null;
+            void In(SIDropdownElement<PanelSubtabInfo> e) { var x = e.PropertyValue; if (hit == null && x != null && x.OpenEvent != null && (x.TranslationString ?? "").Trim() == title) hit = x; var c = e.ChildList; if (c != null) foreach (var k in c) In(k); }
+            foreach (var t in map.m_map) { var l = t.PanelSubTabsList; if (l != null && l.SubMenus != null) foreach (var e in l.SubMenus) In(e); }
+            if (hit == null) return "no entry"; m.SendPanelOpenEvent(hit.OpenEvent); return "opened";
+        }
         public static string Dump()
         {
             next = 0; var sb = new System.Text.StringBuilder(); foreach (var p in All()) sb.AppendLine("B " + p.Uid + " [" + p.Title + "] " + p.Icon + " chosen=" + p.Chosen + " panel=" + p.Panel?.AssetGUID + " main=" + p.Main?.AssetGUID + " ev=" + (p.Event != null));

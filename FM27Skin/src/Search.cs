@@ -64,7 +64,7 @@ namespace FM27Browser
             int move = kb.downArrowKey.wasPressedThisFrame ? 1 : kb.upArrowKey.wasPressedThisFrame ? -1 : 0; if (move != 0) { sel = (sel + move + shown.Count) % shown.Count; Mark(); }
             if ((kb.enterKey.wasPressedThisFrame || kb.numpadEnterKey.wasPressedThisFrame) && sel < shown.Count) Run(shown[sel]);
         }
-        static void Run(Hit h) { var act = h.Act; Desk.Escape(); act(); }
+        static void Run(Hit h) { var act = h.Act; Desk.Escape(); if (h.Kind == "설정" || !Desk.Leave(act)) act(); }
 
         static int Score(Hit h, string q) { string t = Fold(h.Title); int i = t.IndexOf(q, StringComparison.Ordinal); if (i < 0) return -1; return (t == q ? 100 : i == 0 ? 60 : 30) + (h.Kind == "앱" ? 12 : h.Kind.EndsWith("화면") ? 6 : 3); }
         static void Fill(string q)
@@ -92,7 +92,7 @@ namespace FM27Browser
         static readonly List<Shot> photos = new List<Shot>();
         static VisualElement Photo(string id, float size)
         {
-            bool person = id.StartsWith("person_"); var b = new VisualElement { pickingMode = PickingMode.Ignore }; b.style.width = size; b.style.height = size; b.style.flexShrink = 0; if (person) { Ui.Radius(b, size / 2); b.style.overflow = Overflow.Hidden; b.style.backgroundColor = new Color(0.66f, 0.70f, 0.76f, 1f); }
+            bool person = !id.StartsWith("club_"); var b = new VisualElement { pickingMode = PickingMode.Ignore }; b.style.width = size; b.style.height = size; b.style.flexShrink = 0; if (person) { Ui.Radius(b, size / 2); b.style.overflow = Overflow.Hidden; b.style.backgroundColor = new Color(0.66f, 0.70f, 0.76f, 1f); }
             var x = new Shot { Since = Time.realtimeSinceStartup, Stand = new VisualElement { pickingMode = PickingMode.Ignore }, Img = new SIImage { pickingMode = PickingMode.Ignore } }; foreach (var e in new VisualElement[] { x.Stand, x.Img }) { var s = e.style; s.position = Position.Absolute; s.left = 0; s.right = 0; s.top = 0; s.bottom = 0; s.opacity = 0; b.Add(e); }
             x.Stand.style.backgroundImage = new StyleBackground(Ui.Raw(person ? "person.png" : "emblem.png")); if (person) x.Stand.style.unityBackgroundImageTintColor = new Color(0.07f, 0.07f, 0.08f, 1f); x.Img.scaleMode = person ? ScaleMode.ScaleAndCrop : ScaleMode.ScaleToFit; x.Img.SetImage(id, null); photos.Add(x); return b;
         }
@@ -102,7 +102,7 @@ namespace FM27Browser
         // ---- pages of a section ----
         static void Learn()
         {
-            if (!Desk.Shown || Tabs.Armed) return; string at = Tabs.ScreenOf(Tabs.Cur); if (at == null || !Desk.Apps.Exists(a => a.Screen == at && a.Act == null) || pages.ContainsKey(at)) return;
+            if (!Desk.Shown || Desk.Waiting || Tabs.Armed) return; string at = Tabs.ScreenOf(Tabs.Cur); if (at == null || !Desk.Apps.Exists(a => a.Screen == at && a.Act == null) || pages.ContainsKey(at)) return;
             var l = new List<string>(); foreach (var b in PageButtons()) { string t = UiFind.Text(b); if (!string.IsNullOrWhiteSpace(t) && !l.Contains(t.Trim())) l.Add(t.Trim()); }
             if (l.Count > 1) pages[at] = l;
         }

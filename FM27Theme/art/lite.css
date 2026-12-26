@@ -1,3 +1,3 @@
 /* FM Windows, light edition: read only when the theme is installed alone, without the taskbar and the tabs. */
 /* The strips in club colours lie under letters of the theme's colour. Without them the bar has a ground on which these can be read. */
-#OverviewTitleBar #Gradients, #OverviewTitleBar #EntityGradient { visibility: hidden; }
+#OverviewTitleBar #Gradients, #OverviewTitleBar #EntityGradient, #TeamSelectionTitleBar #Gradients, #TeamSelectionTitleBar #EntityGradient { visibility: hidden; }

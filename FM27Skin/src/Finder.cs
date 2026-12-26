@@ -14,7 +14,7 @@ namespace FM27Browser
     {
         public class Found { public string Name, Kind, Raw, Image, Type; }
         class Line { public SI.Core.TypedValue It; public readonly Dictionary<string, string> Said = new Dictionary<string, string>(); public readonly List<(Bindings.Key K, object F)> Asked = new List<(Bindings.Key, object)>(); public string More; public string this[string p] => Said.TryGetValue(p, out var v) ? v : null; }
-        const string Name = "Name", Kind = "SearchRecordTypeShort", Id = "RowData.UniqueId", Sex = "RowData.Gender";
+        const string Name = "Name", Kind = "SearchRecordTypeShort", Id = "RowData.UniqueId", Sex = "RowData.Gender", Born = "RowData.Regenerated";
         const int Most = 8;
         static VisualElement owner; static Bindings.Key word, list, done; static Bindings.ValueChangedCallback onWord, onList, onDone; static readonly List<Line> lines = new List<Line>();
         static string want = "", sent = ""; static float sendAt, readAt, sentAt; static bool finished, fresh; static int turn; static SI.Core.TypedValue got;
@@ -68,8 +68,8 @@ namespace FM27Browser
             if (lines.Count == 0) return; bool all = true;
             foreach (var l in lines)
             {
-                if (l.More == null && l[Kind] != null) { l.More = Club(l[Kind]) ? "RowData.DisplayNation.Name" : Person(l[Kind]) ? "RowData.Club.Name" : ""; if (l.More != "") Want(l, l.More); }
-                if (l[Name] == null || l[Kind] == null || l[Id] == null || l[Sex] == null || (l.More != "" && l[l.More] == null)) all = false;
+                if (l.More == null && l[Kind] != null) { l.More = Club(l[Kind]) ? "RowData.DisplayNation.Name" : Person(l[Kind]) ? "RowData.Club.Name" : ""; if (l.More != "") Want(l, l.More); if (Person(l[Kind])) Want(l, Born); }
+                if (l[Name] == null || l[Kind] == null || l[Id] == null || l[Sex] == null || (l.More != "" && l[l.More] == null) || (Person(l[Kind]) && l[Born] == null)) all = false;
             }
             if (!all && now < sentLines + 0.8f) return;
             Now.Clear();
@@ -77,7 +77,7 @@ namespace FM27Browser
             {
                 string n = Plain(l[Name]), kind = Plain(l[Kind]), more = l.More == null || l.More == "" ? "" : Plain(l[l.More]); if (n == "") continue; bool club = Club(kind), person = Person(kind); string sex = l[Sex] ?? "";
                 if (club && sex != "") kind = sex == "True" ? "여성팀" : "남성팀"; else if (kind == "남성" || kind == "여성") kind = (kind == "여성" ? "여자" : "남자") + " 대표팀"; else if (person && sex == "True") kind = "여자 " + kind; if (more != "" && more != "-") kind = more + " · " + kind;
-                string id = double.TryParse(l[Id], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) && f > 0 ? ((long)f).ToString() : null; Now.Add(new Found { Name = n, Kind = kind, Raw = l[Name], Type = Plain(l[Kind]), Image = id == null ? null : club ? "club_" + id : person ? "person_" + id : null });
+                string id = double.TryParse(l[Id], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f) && f > 0 ? ((long)f).ToString() : null; Now.Add(new Found { Name = n, Kind = kind, Raw = l[Name], Type = Plain(l[Kind]), Image = id == null ? null : club ? "club_" + id : person ? Newgen.Picture((long)f, Newgen.Yes(l[Born])) : null });
             }
             Lines(); Version++;
         }

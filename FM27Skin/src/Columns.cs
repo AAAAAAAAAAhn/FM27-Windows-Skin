@@ -12,7 +12,7 @@ namespace FM27Browser
         static VisualElement table, head; static readonly List<float> grow = new List<float>(), give = new List<float>(); static readonly List<float> known = new List<float>(); static float next;
         public static void Tick(VisualElement root, bool on)
         {
-            float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.25f; var tool = on ? Look.Up(root, "TacticalPlannerTool") : null;
+            float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.25f; var tool = on ? Look.Up(root, "TacticalPlannerTool") ?? Look.Up(root, "FullScreenTeamSelection") : null;
             if (table != null && (tool == null || table.panel == null || !(table.worldBound.width > 50f))) { Undo(); } if (tool == null) return;
             if (table == null) { var l = UQueryExtensions.Query(tool, (string)null, "tactics-visualiser-table").ToList(); for (int i = 0; i < l.Count; i++) if (l[i].worldBound.width > 300f && l[i].resolvedStyle.display != DisplayStyle.None) table = l[i]; head = table?.Q("column-headers", (string)null); if (head == null) { table = null; return; } }
             var panes = Across(head); int n = panes.Count; if (n < 4) return; if (grow.Count != n) { Undo(true); for (int i = 0; i < n; i++) { grow.Add(0); give.Add(0); known.Add(-1f); } }

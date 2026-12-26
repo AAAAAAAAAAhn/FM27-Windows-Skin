@@ -23,7 +23,7 @@ namespace FM27Browser
         static readonly string[] Screens = { "PortalScreen", "SquadScreen", "TacticalPlannerTool", "RecruitmentScreen", "TrainingScreen", "ClubScreen" };
 
         static VisualElement root, dock, pill, tray, tip, menu, start, wall; static Label tipText, clock, date1; static VisualElement clockBox;
-        static VisualElement menuBar, marks, day, nav, navGrad, subGrad, body; static bool parked;
+        static VisualElement menuBar, marks, day, nav, body; static bool parked;
         static readonly List<App> apps = new List<App>(); static readonly List<App> items = new List<App>();
         static readonly List<(VisualElement, Action)> hot = new List<(VisualElement, Action)>();
         static string built; static float next, hoverSince; static App hover, pressed; static bool pressedStart; static VisualElement startEl; static string wallUsed;
@@ -74,15 +74,16 @@ namespace FM27Browser
                 bool want = inGame && !match && Core.DeskEnabled.Value;
                 // While a career loads the game shows its own neon pitch behind everything, until the first screen is there.
                 var ls = Look.Up(root, "LoadingScreen"); if (ls != null) for (int i = 0; i < ls.hierarchy.childCount; i++) if (ls.hierarchy[i].name == "LoadingScreen") loading = true;
-                bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); if (day != matchDay) { matchDay = day; foreach (string n in new[] { "Gradients", "EntityGradient" }) { var e = Find(n); if (e != null && !want) Hide(e, day); } }
+                bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); bool off = matchDay && !day; matchDay = day; if (want || day) Strips(true); else if (off) Strips(false);
                 if (want || match || Home.Shown || day || Look.Up(root, "GameCreationBackground") != null) loading = false;
                 if (want) FindParts();
                 Wall(want ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : !inGame && Home.Shown ? "home.jpg" : day ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : loading && Core.DeskEnabled.Value ? "wallpaper.jpg" : null);
-                if (want != Shown || (want && !parked)) Show(want); else if (!want && Away()) { menuBar = null; FindParts(); Show(false); }
-                if (Shown) { Learn(); Collect(); if (built != null && blank == 0f && Stale()) { blank = now; tries = 0; } Clock(); try { Profile(); } catch (Exception e) { Core.L.LogWarning("profile: " + e.Message); stepUntil = 0; } }
+                Waiting = day && apps.Count > 0 && Back() != null; bool stand = want || Waiting; career = want;
+                if (stand != Shown || (want && !parked)) Show(stand); else if (!stand && Away()) { menuBar = null; FindParts(); Show(false); }
+                if (Waiting) Clock(); else if (Shown) { Learn(); Collect(); if (built != null && blank == 0f && Stale()) { blank = now; tries = 0; } Clock(); try { Profile(); } catch (Exception e) { Core.L.LogWarning("profile: " + e.Message); stepUntil = 0; } }
             }
             if (later != null && now > laterAt) { var x = later; later = null; x(); }
-            Search.Tick(); if (!Shown) return;
+            Going(now); Search.Tick(); if (!Shown) return;
             string key = (IsDock ? "D" : "T"); foreach (var a in apps) key += "|" + a.Title; key += "@" + Core.Pins.Value; key += "#"; foreach (var w in Windows.All) key += "|" + w.Ident + w.Title;
             if (key != built && start != null && pinsNow != Core.Pins.Value && built != "") { pinsNow = Core.Pins.Value; bool pad = IsDock; Build(); built = key; if (pad) Launchpad(); else OpenStart(); }
             else if (key != built && (start == null || built == null || built[0] != key[0])) { if (built == null || built[0] != key[0]) { Show(true); foreach (var w in Windows.All) Windows.Dress(w); } Build(); built = key; tries = 0; pinsNow = Core.Pins.Value; }
@@ -97,24 +98,45 @@ namespace FM27Browser
             if (Look.Up(root, "MainMenu") != null || Look.Up(root, "OverviewPrototype") != null || Look.Up(root, "TeamTalkPanel") != null) return false;
             return Look.Up(root, "TeamSelectionTitleBar") != null;
         }
+        // The way back to the career is open until the match begins, so the taskbar stands there too. The game has no menu on these pages:
+        // an app first presses the game's own back button, as often as it takes, and opens when the career is there again.
+        public static bool Waiting; static bool career; static Action go; static float goUntil, goNext;
+        static SIButton Back()
+        {
+            var l = UQueryExtensions.Query(Look.Up(root, "TeamSelectionTitleBar"), "BackButton", (string)null).ToList();
+            for (int i = 0; i < l.Count; i++) { var b = l[i].TryCast<SIButton>(); if (b != null && b.enabledInHierarchy && UiFind.Visible(b)) return b; }
+            return null;
+        }
+        public static bool Leave(Action then) { if (!Waiting) return false; go = then; goUntil = Time.realtimeSinceStartup + 9f; goNext = 0f; return true; }
+        static void Going(float now)
+        {
+            if (go == null) return; if (now > goUntil) { go = null; return; }
+            if (career) { var x = go; go = null; later = x; laterAt = now + 0.7f; }
+            else if (Waiting && now > goNext) { goNext = now + 1.5f; Back()?.SimulateButtonClick(false); }
+        }
         // The game can rebuild its menu while the skin goes off; what is still set aside then has to come back.
         static bool Away()
         {
             foreach (string n in new[] { "MenuBar", "BookmarksList" }) { var e = Look.Up(root, n); if (e != null && e.style.left.value.value < -5000f) return true; }
             return false;
         }
+        // The strips in club colours. While pages change the bar of the career and that of a match day are there together, each with its own.
+        static void Strips(bool hide)
+        {
+            foreach (string b in new[] { "OverviewTitleBar", "TeamSelectionTitleBar" }) { var bar = Look.Up(root, b); if (bar == null) continue; foreach (string n in new[] { "Gradients", "EntityGradient" }) { var e = bar.Q(n, (string)null); if (e != null && (e.style.display.keyword == StyleKeyword.Undefined && e.style.display.value == DisplayStyle.None) != hide) Hide(e, hide); } }
+        }
         static void FindParts()
         {
             if (menuBar != null && menuBar.panel != null && marks != null && marks.panel != null) return;
             menuBar = Find("MenuBar"); marks = Find("BookmarksList"); day = Find("CurrentDayTutorialAnchor"); nav = Find("MainNav");
-            navGrad = Find("Gradients"); subGrad = Find("EntityGradient"); body = Find("MenuBody"); parked = false;
+            body = Find("MenuBody"); parked = false;
         }
 
         static void Show(bool on)
         {
             Shown = on; parked = on;
             Park(menuBar, on); Park(marks, on); 
-            Hide(navGrad, on); Hide(subGrad, on);
+            Strips(on);
             if (nav != null) { if (on) nav.style.backgroundColor = new Color(0.04f, 0.12f, 0.30f, 0f); else nav.style.backgroundColor = StyleKeyword.Null; }
             foreach (string n in Bodies) { var e = Find(n); if (e != null) { if (on) e.style.marginBottom = Height; else e.style.marginBottom = StyleKeyword.Null; } }
             if (dock != null) dock.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
@@ -443,6 +465,7 @@ namespace FM27Browser
         static Action later; static float laterAt; static bool fromCard;
         public static void Launch(App a, int how)
         {
+            if (Leave(() => Launch(a, how))) return;
             if (a.Win != null) { Toggle(a.Win); return; }
             var live = apps.Find(x => a.Id != null ? x.Id == a.Id : x.Title == a.Title && x.Mark == a.Mark); var b = live != null ? live.Src : a.Src; if (a.Act == null && (b == null || b.panel == null)) return;
             if (how == 0 && a.Screen != null) { var w = Windows.All.Find(x => x.Screen == a.Screen); if (w != null) { w.Min = false; Windows.Front(w); Windows.Focus = w; Windows.Apply(w); return; } }
