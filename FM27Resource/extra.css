@@ -3,6 +3,9 @@
 /* the open screen in the main menu: the game's own line below the word is enough */
 #MenuBar .buttongroup__button--active { background-image: none; }
 
+/* the bar at the top in the colours of the skin, as with the plugin, not of the club */
+#OverviewTitleBar #Gradients, #OverviewTitleBar #EntityGradient, #TeamSelectionTitleBar #Gradients, #TeamSelectionTitleBar #EntityGradient { visibility: hidden; }
+
 /* Status of a player. The plugin tells the signs apart by their word (Tags.cs); here by the kind the game gives them. */
 .player-status.can-play { background-color: #46E08C2E; border-color: #46E08C73; border-left-color: #46E08C; }
 .player-status.can-play .item-text { color: #46E08C; }
@@ -38,3 +41,47 @@
 /* the picture of an instruction leaves the line at both sides free */
 #tile-pending-state .surfaces-card-tile-border { border-color: #7DB6FF73; }
 #tile-pending-state #IconArea { margin-left: 1.3px; margin-right: 1.3px; }
+
+/* ---- Loading a career or a match: the game's neon pitch is a picture on top of the ground. The game holds it visible itself
+   (display, opacity and visibility do nothing), but it can be moved: it goes off the screen. ---- */
+#MatchLoadingScreen, #LoadMatchProgressPanel { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadGameLoadingScreen .menu-tile-background, #MatchLoadingScreen .menu-tile-background, #LoadMatchProgressPanel .menu-tile-background, #GameCreationLoadingScreen .menu-tile-background { translate: -20000px 0; }
+/* A loading wallpaper plugin shows its own picture in the same place and gives it a name. */
+#LoadGameLoadingScreen #FM27Loading603_LoadGameLoadingScreen, #MatchLoadingScreen #FM27Loading603_MatchLoadingScreen, #LoadMatchProgressPanel #FM27Loading603_LoadMatchProgressPanel, #GameCreationLoadingScreen #FM27Loading603_GameCreationLoadingScreen { translate: 0 0; }
+/* The wallpaper is first asked for on the main menu, below its picture, so that it is there when loading begins; the colour is for the time before. */
+#IntroPanelBackground { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadGameLoadingScreen, #MatchLoadingScreen, #LoadMatchProgressPanel { background-color: #0A2560; }
+/* The ground of the window has a picture the game puts there itself, which no rule replaces: it is made clear, and the wallpaper lies on the panel around it. */
+#LoadGameLoadingScreen { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+#LoadGameLoadingScreen .modal-sheet-background { background-color: #00000000!; -unity-background-image-tint-color: #FFFFFF00!; }
+
+/* ---- A player's page: who he is on a card at the left, with a large photo, as with the plugin. The game chooses the arrangement of the areas beside it by the
+   size of the screen, not of the room, so they keep the width of the screen and are drawn smaller: right for every shape of screen. ---- */
+#PlayerReport.panel #GridSafeArea { flex-direction: row; align-items: stretch; }
+#PlayerReport.panel #ReportHeader { width: 20%; min-width: 300px; max-width: 352px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; }
+#PlayerReport.panel #content-container { flex-grow: 0; flex-shrink: 0; width: 100%; height: 128.2%; padding-top: 0px; scale: 0.78 0.78; transform-origin: left top; }
+#PlayerReport.panel #PersonPictureFrame { height: 304px; padding-left: 0px; padding-right: 0px; }
+#PlayerReport.panel #PersonPictureFrame #PersonPicture { width: 284px; height: 284px; }
+#PlayerReport.panel #report-player-banner-max, #PlayerReport.panel #report-player-banner-min { width: 300px; }
+#PlayerReport.panel #report-player-banner-max > *, #PlayerReport.panel #report-player-banner-max .sibutton { max-width: 268px; }
+/* The form of the card the game takes on a screen as tall as it is wide (4:3), stacked in the same way. */
+#PlayerReport.panel #report-player-banner-mid { flex-direction: column; align-items: stretch; justify-content: flex-start; width: 300px; height: auto; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
+#PlayerReport.panel #report-player-banner-mid #Frame { flex-shrink: 0; width: auto; height: auto; max-height: none; margin-right: 0px; justify-content: flex-start; }
+#PlayerReport.panel #report-player-banner-mid > #Frame { flex-direction: column; align-items: flex-start; width: 262px; margin-bottom: 10px; }
+#PlayerReport.panel #report-player-banner-mid > #Frame > #Frame, #PlayerReport.panel #report-player-banner-mid #FrameActions { margin-bottom: 10px; }
+#PlayerReport.panel #report-player-banner-mid #Frame > .row-direction-normal { width: 262px; flex-wrap: wrap; }
+#PlayerReport.panel #report-player-banner-mid #data_display-cell-standard-regular-1 { width: auto; max-width: 262px; }
+#PlayerReport.panel #report-player-banner-mid .layout-layout-divider-solid-vertical { display: none; }
+/* the narrowest card */
+#PlayerReport.panel #report-player-banner-min #Frame, #PlayerReport.panel #report-player-banner-min #PersonNameNumberFrame, #PlayerReport.panel #report-player-banner-min #Frame > .row-direction-normal, #PlayerReport.panel #report-player-banner-min #FrameActions, #PlayerReport.panel #report-player-banner-min #FrameActions > * { width: 262px; }
+#PlayerReport.panel #report-player-banner-min #Frame > .row-direction-normal { flex-wrap: wrap; }
+
+/* The large area has room to spare below its lists: its three parts are drawn at the game's own size again. Each does so inside its own box, whose width the
+   game goes by when it decides which of them there is room for. */
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows { background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
+#PlayerReport.panel #main-frame, #PlayerReport.panel #IsGoalkeeper, #PlayerReport.panel #InfoBlockFrame { width: 78%; height: 78%; min-width: 0px; max-width: 78%; flex-grow: 0; flex-shrink: 0; scale: 1.282 1.282; transform-origin: left top; }
+/* The box of the facts is as wide as they are; the margin keeps it at its old width. */
+#PlayerReport.panel #InfoBlockFrame { width: 243px; min-width: 243px; max-width: 243px; margin-right: 68px; }
+/* The list of a menu is as wide as its box: the box is at least as wide as the button it opens from, and the button on the card is a wide one. */
+#FloatingElement .floating-element > .cascading-menu { min-width: 100%; }
+#FloatingElement .floating-element > .cascading-menu > .cascading-menu__folder { flex-grow: 1; }

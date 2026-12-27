@@ -13,5 +13,9 @@ foreach ($e in $list) { $s = [byte]($e[0] % 256); $w.Write($s); $w.Write($s); $w
 foreach ($e in $list) { $w.Write([byte[]]$e[1]) }; [IO.File]::WriteAllBytes("$here\setup.ico", $o.ToArray())
 $tmp = "$pp\obj\setup"; New-Item -ItemType Directory -Force $tmp | Out-Null; foreach ($f in 'Setup.cs', 'app.manifest') { [IO.File]::WriteAllText("$tmp\$f", [IO.File]::ReadAllText("$here\$f").Replace('@VERSION@', $v)) }
 $res = 'FM27Theme.dll', 'FM27Browser.dll', 'FM27Skin.dll', 'Pretendard-Medium.ttf', 'Pretendard-Bold.ttf', 'LICENSE.txt' | % { "/resource:$pp\bin\$_,$_" }
+# The resource skins, file by file: "skin/FM Windows Blue/img/x.png"
+$py = @("$env:LOCALAPPDATA\Programs\Python\Python313\python.exe", 'python') | ? { Get-Command $_ -ErrorAction SilentlyContinue } | select -First 1
+& $py "$root\FM27Resource\build.py" Blue Dark; if ($LASTEXITCODE) { throw 'resource skin build failed' }
+$out = "$root\FM27Resource\out"; foreach ($n in 'FM Windows Blue', 'FM Windows Dark') { foreach ($f in Get-ChildItem "$out\$n" -Recurse -File) { $res += "/resource:$($f.FullName),skin/" + $f.FullName.Substring($out.Length + 1).Replace('\', '/') } }
 & "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319\csc.exe" /nologo /target:winexe /optimize+ /codepage:65001 "/out:$To\FM-Windows-Setup-$v.exe" "/win32icon:$here\setup.ico" "/win32manifest:$tmp\app.manifest" /r:System.Windows.Forms.dll /r:System.Drawing.dll $res "/resource:$root\FM27Theme\art\img\logo.png,logo.png" "$tmp\Setup.cs"
 if ($LASTEXITCODE) { throw 'installer build failed' }

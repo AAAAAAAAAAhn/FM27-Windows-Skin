@@ -1,7 +1,7 @@
 """Makes the resource skin: a folder the game reads by itself (Documents\\Sports Interactive\\Football Manager 27\\skins), no plugin needed.
 
     python FM27Resource/build.py            -> FM27Resource/out/FM Windows Blue and Dark (or only those named)
-    python FM27Resource/build.py nobar      leaves the game's main menu at the top
+    python FM27Resource/build.py bar        puts the game's main menu at the bottom like a taskbar (it stays at the top otherwise)
     python FM27Resource/build.py colours    first reads the game's own colours again from tools/out/sheets.txt
                                             (debug command "sheets" with the skin off), after an update of the game
 
@@ -165,7 +165,8 @@ def value(v, pics, name=''):
 def skin_part(pics, *files):
     text = re.sub(r'/\*.*?\*/', '', ''.join(open(f, encoding='utf-8').read() for f in files), flags=re.S); rules = []; left = 0
     for sels, body in re.findall(r'([^{}]+)\{([^{}]*)\}', text):
-        keep = [SCOPE + s.strip() for s in sels.split(',') if 'fmw-' not in s]; left += len(sels.split(',')) - len(keep)
+        sels = sels.replace('.fmw-player', '#PlayerReport.panel')  # the plugin's mark on the overview of a player; on his other pages something else has this name, without the class
+        keep = [SCOPE + s.strip() for s in sels.split(',') if 'fmw-' not in s and 'fm27-personal' not in s]; left += len(sels.split(',')) - len(keep)
         out = []; props = [tuple(x.strip() for x in l.split(':', 1)) for l in body.split(';') if ':' in l]; whole = dict(props).get('background-size') == 'auto 1050px'
         given = dict(props); a, b = given.get('border-color', ''), given.get('border-top-color', '')
         if len(a) == len(b) == 9 and a[7:] != '00' != b[7:]:  # a bright upper edge breaks off at the corners: one tone between the two all round
@@ -173,9 +174,9 @@ def skin_part(pics, *files):
             props = [(n, mid if n == 'border-color' else v) for n, v in props if n != 'border-top-color']
         for n, v in props:
             if v.startswith('font('): continue
-            if whole:  # the plugin measures the screen; here the picture covers the page, and a report starts 85px below its top (16:9)
-                if 'top' in v: v = 'top -85px'; out[-2:] = ['  background-size: auto 945px;', out[-1]]
-                elif n == 'background-size': v = 'cover'
+            if whole:  # the plugin measures the screen; here the picture covers whatever it lies on, for every shape of screen
+                if n == 'background-size': v = 'cover'
+                elif 'top' in v: v = 'center'
             v = value(v, pics, n); out += ['  %s: %s;' % (p, v) for p in expand(n)]
         if keep and out: rules.append((',\n'.join(keep), out))
     return rules, left
@@ -199,7 +200,7 @@ def main():
     global THEME
     args = sys.argv[1:]
     if 'colours' in args: read_colours()
-    for THEME in [t for t in THEMES if t in args] or ['Blue', 'Dark']: make('nobar' not in args)
+    for THEME in [t for t in THEMES if t in args] or ['Blue', 'Dark']: make('bar' in args)
 
 
 main()
