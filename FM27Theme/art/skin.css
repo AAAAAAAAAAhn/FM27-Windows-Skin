@@ -462,3 +462,12 @@
 #Left-part .mentality-text { margin-right: 5px; }
 #Left-part #shouts-label, #Left-part #disabled-shouts-label { margin-right: 2px; }
 #Left-part #tweaks-label { margin-right: -1px; }
+/* The empty stretch between the menus and the buttons on the right shows nothing. The scoreboard plugin (WhiteRose) took it for something in its way and kept its league board hidden. */
+#ScoreBug #Spacer { height: 0px; }
+
+/* A player's page: the signs of the four small areas stood right below the line of their title, and the rating right below the bars. */
+.fmw-player #PlayerForm #states-templates-tile-content, .fmw-player #PlayerTrainingOverview #states-templates-tile-content, .fmw-player #Happiness #states-templates-tile-content, .fmw-player #FItness #states-templates-tile-content { padding-top: 8px; }
+.fmw-player #PlayerForm #Expect { margin-top: 7px; margin-bottom: 3px; }
+/* Lists: the rating beside the bars of the last five matches. */
+.streamed-table__cell .min-width-48 > .padding-left-global-padding-small { padding-left: 0px; }
+.streamed-table__cell #RatingValue { margin-left: 5px; }

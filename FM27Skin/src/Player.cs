@@ -49,7 +49,7 @@ namespace FM27Browser
                 var panels = new List<VisualElement>(); var l = Look.Up(root, "ReportBody"); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); foreach (var w in Windows.All) panels.Add(w.P);
                 foreach (var p in panels) if (p.name == "PlayerReport" && !views.Exists(v => v.Panel.Pointer == p.Pointer)) try { Adopt(p); } catch (Exception e) { Core.L.LogWarning("player: " + e.Message); }
             }
-            foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); Deals(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }
+            foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); Deals(v); Beside(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }
         }
 
         static bool Whole(View v) { if (v.Block.panel == null || v.Attrs.panel == null || v.Roles.panel == null || v.Info.panel == null) return false; foreach (var t in v.Tiles) if (t.E.panel == null) return false; return true; }
@@ -225,7 +225,7 @@ namespace FM27Browser
         }
         static VisualElement NameRow(View v) { var mine = v.Places == null || v.Places.hierarchy.parent == null ? null : v.Places.hierarchy.parent.hierarchy.parent; var col = mine == null ? null : mine.hierarchy.parent; int at = col == null ? 0 : col.hierarchy.IndexOf(mine); return at > 0 ? col.hierarchy[at - 1] : null; }
         static void NoPlaces(View v) { if (v.Places == null) return; if (v.Places.hierarchy.parent != null && v.Places.hierarchy.parent.hierarchy.parent != null) v.Places.hierarchy.parent.hierarchy.parent.style.marginTop = StyleKeyword.Null; var cell = v.Places.hierarchy.parent; v.Places.RemoveFromHierarchy(); if (cell != null && cell.hierarchy.childCount > 0) cell.hierarchy[0].style.display = StyleKeyword.Null; v.Places = null; v.Where = null; }
-        static void Bare(View v) { NoReport(v); NoDeal(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
+        static void Bare(View v) { NoReport(v); NoDeal(v); NoFigures(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
 
         // A player without a photo gets the head-and-shoulders picture.
         static void Photo(View v)

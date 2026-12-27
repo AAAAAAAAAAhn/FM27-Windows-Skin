@@ -11,7 +11,7 @@ namespace FM27Browser
     // and at the foot his condition, sharpness and fatigue as signs with numbers.
     public static partial class Player
     {
-        class Deal { public VisualElement Box, Row, State, Trend, Value; public Label Term, Moved; public float MovedAt; public readonly VisualElement[] Pic = new VisualElement[3]; public readonly Label[] Num = new Label[3]; public readonly string[] Cls = new string[3]; public readonly List<Asking.Q> Q = new List<Asking.Q>(); public string For, Look; public float Since, Next; public DateTime? From, To; public bool Waiting; public readonly float[] Got = { float.NaN, float.NaN, float.NaN }; }
+        class Deal { public VisualElement Box, Row, State, Trend, Value; public Label Term, Moved; public float MovedAt; public readonly VisualElement[] Pic = new VisualElement[3]; public readonly Label[] Num = new Label[3]; public readonly string[] Cls = new string[3]; public readonly List<Asking.Q> Q = new List<Asking.Q>(); public string For, Look; public float Since, Next; public DateTime? From, To; public bool Waiting; public float Morale = float.NaN; public readonly float[] Got = { float.NaN, float.NaN, float.NaN }; }
         static readonly Dictionary<IntPtr, Deal> deals = new Dictionary<IntPtr, Deal>();
         const float DealH = 38f;
 
@@ -24,12 +24,12 @@ namespace FM27Browser
             {
                 if (v.Seen != null && (d.For != v.Seen || now - d.Since > 15f))
                 {
-                    if (d.For != v.Seen) { d.From = d.To = null; for (int i = 0; i < 3; i++) d.Got[i] = float.NaN; Written(v, d); } d.For = v.Seen; d.Since = now; var src = Who(v); if (src == null || src.IsNull) { d.For = null; return; }
-                    foreach (string p in new[] { "Condition", "Sharpness", "Fatigue", "FullContract.StartDate", "FullContract.EndDate" }) d.Q.Add(Asking.Ask(v.Block, src, p)); d.Waiting = true;
+                    if (d.For != v.Seen) { d.From = d.To = null; for (int i = 0; i < 3; i++) d.Got[i] = float.NaN; d.Morale = float.NaN; Written(v, d); } d.For = v.Seen; d.Since = now; var src = Who(v); if (src == null || src.IsNull) { d.For = null; return; }
+                    foreach (string p in new[] { "Condition", "Sharpness", "Fatigue", "FullContract.StartDate", "FullContract.EndDate", "Morale" }) d.Q.Add(Asking.Ask(v.Block, src, p)); d.Waiting = true;
                 }
                 else Written(v, d); return;
             }
-            if (!Asking.All(d.Q) && now - d.Since < 2.5f) return; for (int i = 0; i < 3; i++) d.Got[i] = d.Q[i].N; d.From = Asking.Day(d.Q[3]); d.To = Asking.Day(d.Q[4]); Asking.Drop(d.Q); d.Waiting = false; Written(v, d);
+            if (!Asking.All(d.Q) && now - d.Since < 2.5f) return; for (int i = 0; i < 3; i++) d.Got[i] = d.Q[i].N; d.From = Asking.Day(d.Q[3]); d.To = Asking.Day(d.Q[4]); d.Morale = d.Q[5].N; Asking.Drop(d.Q); d.Waiting = false; Written(v, d);
         }
         static void Written(View v, Deal d)
         {
