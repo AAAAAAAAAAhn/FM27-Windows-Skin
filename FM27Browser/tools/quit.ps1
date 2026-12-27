@@ -1,7 +1,8 @@
 ﻿# Closes the game WITHOUT saving. Progress since the last save is lost, so it asks for -NoSave: only after the player has agreed.
 param([switch]$NoSave)
 . "$PSScriptRoot\common.ps1"
-$f = Get-Process fm -ErrorAction SilentlyContinue; if (-not $f) { 'not running'; exit 0 }
+# A second start leaves a small "Another instance is already running" box, a process of its own: the game is the largest one.
+$f = Get-Process fm -ErrorAction SilentlyContinue | Sort-Object WorkingSet64 -Descending | Select-Object -First 1; if (-not $f) { 'not running'; exit 0 }
 if (-not $NoSave) { 'The game is running. Ask the player to save first, then use -NoSave.'; exit 1 }
 if (-not ('FmWin' -as [type])) { Add-Type 'using System;using System.Runtime.InteropServices;public class FmWin{[DllImport("user32.dll",CharSet=CharSet.Unicode)]public static extern IntPtr FindWindow(string c,string t);[DllImport("user32.dll")]public static extern bool PostMessage(IntPtr h,int m,IntPtr w,IntPtr l);}' }
 [void][FmWin]::PostMessage([FmWin]::FindWindow('UnityWndClass', 'Football Manager 27'), 0x10, [IntPtr]::Zero, [IntPtr]::Zero); Start-Sleep 1

@@ -75,7 +75,7 @@ public static class Art {
     Grad(dir + "\\t_0.png", 128, 64, 30, "1AA3FFF2", "0A6BF0F2", "0B3FC4F2"); Grad(dir + "\\t_1.png", 64, 64, 45, "0A84FFEE", "0A5BD8EE"); Grad(dir + "\\t_2.png", 64, 64, 45, "00A3E0EE", "0077C2EE");
     Grad(dir + "\\t_3.png", 64, 64, 45, "3568F0EE", "1E3FB8EE"); Grad(dir + "\\t_4.png", 64, 64, 45, "12AFCBEE", "0B7BA8EE"); Grad(dir + "\\t_5.png", 64, 64, 45, "1C4FA8F2", "0B2A66F2");
     Grad(dir + "\\s_grass.png", 32, 128, 80, "0E8A5CFF", "076244FF", "044230FF"); Grad(dir + "\\s_green.png", 128, 32, 25, "2FD08AFF", "12A064FF", "0C7D4EFF"); Grad(dir + "\\s_inst.png", 64, 64, 55, "1F55ABF5", "12377CF5", "0B2454F5");
-    Grad(dir + "\\s_hero.png", 256, 8, 0, "1C62D6E6", "123F94CC", "0B296899", "0A225499"); Grad(dir + "\\s_photo.png", 8, 128, 90, "38A6FFFF", "0F4FC4FF", "0B2C74FF"); Grad(dir + "\\s_key.png", 256, 8, 0, "25D07C66", "25D07C24", "25D07C0A"); Grad(dir + "\\s_pref.png", 256, 8, 0, "3D94FF66", "3D94FF24", "3D94FF0A");
+    Grad(dir + "\\s_hero.png", 256, 8, 0, "1C62D6E6", "123F94CC", "0B296899", "0A225499"); Grad(dir + "\\s_photo.png", 8, 128, 90, "38A6FFFF", "0F4FC4FF", "0B2C74FF"); Grad(dir + "\\s_key.png", 256, 8, 0, "25D07C66", "25D07C22", "25D07C00"); Grad(dir + "\\s_pref.png", 256, 8, 0, "3D94FF66", "3D94FF22", "3D94FF00"); Grad(dir + "\\s_focus.png", 256, 8, 0, "F5A20766", "F5A20722", "F5A20700");
     // Stand-in for a player without a photo: head and shoulders.
     using (var b = new Bitmap(512, 512)) using (var g = Graphics.FromImage(b)) {
       g.SmoothingMode = SmoothingMode.AntiAlias; using (var v = new LinearGradientBrush(new Rectangle(0, 0, 512, 512), Color.FromArgb(255, 168, 200, 246), Color.FromArgb(255, 74, 118, 196), 90f)) using (var p = new GraphicsPath(FillMode.Winding)) {

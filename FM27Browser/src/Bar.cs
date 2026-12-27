@@ -67,13 +67,14 @@ namespace FM27Browser
             return true;
         }
 
-        static float nextFit; static int fitW, fitH; static bool fitOn;
+        // After the window has changed its size the game goes on laying out for a moment, so the fit is looked at often until it has settled.
+        static float nextFit, settle; static int fitW, fitH; static bool fitOn;
         public static void Tick()
         {
             float now = Time.realtimeSinceStartup; long t = Cost.Start;
             if (Look.Turn(ref nextCheck, 0.4f))
             {
-                if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Look.Old || now > nextFit || Screen.width != fitW || Screen.height != fitH || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
+                if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Screen.width != fitW || Screen.height != fitH) settle = now + 5f; if (Look.Old || now > nextFit || now < settle || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
                 // A career begun with the advanced setup has the title bar already while the club and the manager are still being chosen; the buttons of those pages are at the foot.
                 var making = Look.Up(root, "GameCreationBackground");
                 inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null && (making == null || !UiFind.Visible(making));
@@ -101,9 +102,13 @@ namespace FM27Browser
         static void Order()
         {
             var o = Look.Up(root, "Overlay"); if (o == null) return; var strip = Shell.Now.Strip;
-            int i = root.hierarchy.IndexOf(o); var want = strip != null && strip.panel != null ? new[] { Host, bar, strip } : new[] { Host, bar };
-            bool ok = i >= want.Length; for (int k = 0; ok && k < want.Length; k++) ok = root.hierarchy[i - want.Length + k].Pointer == want[k].Pointer;
+            // The cards of the game (choosing a role, for one) lie in a layer among the screens; while one is open the windows step below it.
+            var cards = Windows.All.Count == 0 ? null : Look.Up(root, "CardBody"); if (cards != null && (cards.hierarchy.parent == null || cards.hierarchy.parent.Pointer != root.Pointer)) cards = null;
+            bool card = false; for (int k = 0; cards != null && !card && k < cards.hierarchy.childCount; k++) card = UiFind.Visible(cards.hierarchy[k]);
+            var want = new List<VisualElement>(); if (!card) want.Add(Host); want.Add(bar); if (strip != null && strip.panel != null) want.Add(strip);
+            int i = root.hierarchy.IndexOf(o); bool ok = i >= want.Count; for (int k = 0; ok && k < want.Count; k++) ok = root.hierarchy[i - want.Count + k].Pointer == want[k].Pointer;
             if (!ok) foreach (var e in want) e.PlaceBehind(o);
+            if (card) { int c = root.hierarchy.IndexOf(cards); if (c < 1 || root.hierarchy[c - 1].Pointer != Host.Pointer) Host.PlaceBehind(cards); }
         }
 
         static void Build()

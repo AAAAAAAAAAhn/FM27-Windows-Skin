@@ -8,6 +8,16 @@ namespace FM27Browser
 {
     public static class UiFind
     {
+        // For tests: the pointer comes to rest on a place, without the real mouse.
+        public static string Hover(string xy)
+        {
+            var q = xy.Split((char)32); var at = new Vector2(float.Parse(q[0]), float.Parse(q[1])); var t = Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement.panel.Pick(at); if (t == null) return "nothing there";
+            for (var p = t; p != null; p = p.hierarchy.parent)
+            {
+                SI.Bindable.Tooltip tip = null; Ui.Each(p, e => { tip ??= e.TryCast<SI.Bindable.Tooltip>(); }); if (tip == null) continue; if (tip.m_manipulator == null) return "no manipulator"; tip.m_manipulator.Show(); return "shown for " + t.name;
+            }
+            return "no preview here";
+        }
         public static List<UIDocument> Docs()
         {
             var r = new List<UIDocument>();

@@ -136,7 +136,7 @@ namespace FM27Browser
                 var f = new VisualElement { pickingMode = PickingMode.Ignore }; f.style.width = 58; f.style.height = 58; f.style.marginRight = 12; f.style.flexShrink = 0; b.Add(f); l.Stand = new VisualElement { pickingMode = PickingMode.Ignore }; Fill(l.Stand); l.Stand.style.backgroundImage = new StyleBackground(Ui.Raw("person.png")); l.Stand.style.unityBackgroundImageTintColor = new Color(0.07f, 0.07f, 0.08f, 1f); l.Stand.style.opacity = 0; f.Add(l.Stand);
                 l.Photo = new SIImage { pickingMode = PickingMode.Ignore }; Fill(l.Photo); l.Photo.scaleMode = ScaleMode.ScaleToFit; l.Photo.style.opacity = 0; f.Add(l.Photo);
                 var m = new VisualElement { pickingMode = PickingMode.Ignore }; m.style.flexGrow = 1; m.style.flexBasis = 0; b.Add(m); l.Title = Ui.Text(Kinds[i].Title, 12.5f); Bare(l.Title); l.Title.style.color = grey; m.Add(l.Title); Css.Apply(l.Title); l.Name = Ui.Text("…", 15.5f); Bare(l.Name); l.Name.style.marginTop = 3; m.Add(l.Name); Css.Apply(l.Name, true);
-                l.Value = Ui.Text("", 20); Bare(l.Value); l.Value.style.color = Theme.Accent; l.Value.style.flexShrink = 0; b.Add(l.Value); Css.Apply(l.Value, true); lines.Add(l);
+                l.Value = Ui.Text("", 20); Bare(l.Value); l.Value.style.color = Theme.Light ? new Color(0.08f, 0.33f, 0.62f, 1f) : Theme.Accent; l.Value.style.flexShrink = 0; b.Add(l.Value); Css.Apply(l.Value, true); lines.Add(l);
             }
             stage = 0; at = 0; shown = 0; tall = 0f; return box;
         }

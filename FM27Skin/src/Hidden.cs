@@ -81,7 +81,9 @@ namespace FM27Browser
         }
         static void Drop(Page g) { foreach (var t in g.Stats) { if (Ready(t.K)) try { var q = t.K; if (Net.Exists(ref q)) Net.Remove(ref q); } catch { } t.K = default; } foreach (var l in g.Lines) { foreach (var k in new[] { l.Min, l.Max }) if (Ready(k)) try { var q = k; if (Net.Exists(ref q)) Net.Remove(ref q); } catch { } l.Min = default; l.Max = default; } }
 
-        static Color Shade(float good) => good >= 14.5f ? Up : good >= 9.5f ? Theme.Accent : good >= 6.5f ? Down : Theme.C(new Color(1f, 0.42f, 0.42f, 1f));
+        // The bright accent is too pale for thin figures on a light ground.
+        static Color Blue => Theme.Light ? new Color(0.08f, 0.33f, 0.62f, 1f) : Theme.Accent;
+        static Color Shade(float good) => good >= 14.5f ? Up : good >= 9.5f ? Blue : good >= 6.5f ? Down : Theme.C(new Color(1f, 0.42f, 0.42f, 1f));
         static float GoodOf(Line l) { float m = (l.A + l.B) / 2f; return l.Low ? 21f - m : m; }
         static void Show(Line l)
         {
@@ -93,7 +95,7 @@ namespace FM27Browser
         {
             var g = new Page(); g.Tabs = new VisualElement { name = "FMWindowsTabs", pickingMode = PickingMode.Ignore }; g.Tabs.style.flexDirection = FlexDirection.Row;
             for (int i = 0; i < 2; i++) { var b = new VisualElement { name = "FMWindowsTab" + i, pickingMode = PickingMode.Position }; b.style.flexGrow = 1; b.style.flexBasis = 0; if (i == 0) b.style.marginRight = 6; b.style.alignItems = Align.Center; b.style.justifyContent = Justify.Center; Ui.Radius(b, 8); var t = Ui.Text(i == 0 ? "능력 그래프" : "히든 능력치", 14); b.Add(t); Css.Apply(t, true); g.Tab[i] = b; g.Tabs.Add(b); }
-            var body = g.Body = Flat(); body.name = "FMWindowsHidden"; var top = Flat(true); top.style.marginBottom = 8; body.Add(top); Big(g, top, "현재 능력", "PlayerCurrentAbility", Theme.Accent, true); Big(g, top, "잠재 능력", "PlayerPotentialAbility", Up, false);
+            var body = g.Body = Flat(); body.name = "FMWindowsHidden"; var top = Flat(true); top.style.marginBottom = 8; body.Add(top); Big(g, top, "현재 능력", "PlayerCurrentAbility", Blue, true); Big(g, top, "잠재 능력", "PlayerPotentialAbility", Up, false);
             var cols = Flat(true); cols.style.alignItems = Align.FlexStart; body.Add(cols); var all = new List<(string Id, string Name, bool Low)>(Play); all.AddRange(Mind); int half = (all.Count + 1) / 2;
             for (int k = 0; k < 2; k++) { var col = Flat(); col.style.flexGrow = 1; col.style.flexBasis = 0; if (k == 0) col.style.marginRight = 14; cols.Add(col); for (int i = k * half; i < Mathf.Min(all.Count, (k + 1) * half); i++) Row(g, col, all[i]); }
             frame.Add(g.Tabs); frame.Add(body); return g;

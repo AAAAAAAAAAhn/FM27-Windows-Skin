@@ -150,11 +150,14 @@ namespace FM27Browser
             foreach (int k in new[] { 0xA300DB, 0x6E0FD7, 0x8B3FDF, 0x882DF0, 0x641EAA, 0x570DA8, 0xA40FC7 }) m[k] = deep;
             foreach (int k in new[] { 0xC20FFF, 0xC7005A, 0xFA0070, 0xE50F51, 0x8959C5, 0x7871F7 }) m[k] = a;
             foreach (int k in new[] { 0xDA71FE, 0xAF78FF, 0xC299FF, 0xEB85FF, 0xD493F5, 0xF23670 }) m[k] = light;
+            // The game keeps a green of its own for everything about tactics: here its buttons and lines take the accent, its grounds (below) those of the skin.
+            m[0x126658] = deep; m[0x188B78] = a; m[0x1DA68F] = light;
             m[0xF2CCFF] = pale; brand.Clear(); foreach (int k in m.Keys) brand.Add(k); m[0xE6E6FA] = Hex(0xE6EDF7); m[0xD2C8F5] = Hex(0xC9D6E8);
             m[0x6F5282] = Color.Lerp(deep, Hex(0x3A4454), 0.55f);
             m[0x321450] = Hex(0x14366F); m[0x190A28] = Hex(0x0C2350); m[0x0F1025] = Hex(0x0A1D45); m[0x15122C] = Hex(0x102A5C);
             m[0x0A0F1E] = Hex(0x0A1A3C); m[0x232735] = Hex(0x1D3F7A); m[0x16181D] = Hex(0x0E2350); m[0x0D0E11] = Hex(0x081735); m[0x1C202F] = Hex(0x15336A);
             m[0x0E1219] = Hex(0x0A1A3C); m[0x1E2129] = Hex(0x11295A); m[0x2E3138] = Hex(0x1B3D78); m[0x252931] = Hex(0x17356C);
+            m[0x0C433A] = Hex(0x11295A); m[0x072722] = Hex(0x0C2350); m[0x051A16] = Hex(0x0A1A3C); m[0x0E4740] = Hex(0x17356C); m[0x32755D] = Hex(0x3D6199);
             return m;
         }
 

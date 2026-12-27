@@ -60,7 +60,13 @@ namespace FM27Browser
         // The list beside the tactics board: the photo with the number of the shirt in place of the shirt.
         static void Table(VisualElement root)
         {
-            var tool = Look.Up(root, "TacticalPlannerTool") ?? Look.Up(root, "MatchTactics") ?? Look.Up(root, "FullScreenTeamSelection"); if (tool == null) return; var rows = UQueryExtensions.Query(tool, (string)null, "streamed-table__row").ToList(); for (int i = 0; i < rows.Count; i++) { var h = rows[i].Q("Shirt", (string)null); if (h == null || cards.ContainsKey(h.Pointer)) continue; Shirts(rows[i], false); if (cards.TryGetValue(h.Pointer, out var c)) { c.List = true; c.Cell = h; for (int k = 0; k < 8 && c.Cell != null && !c.Cell.ClassListContains("streamed-table__cell"); k++) c.Cell = c.Cell.hierarchy.parent; } }
+            var tool = Look.Up(root, "TacticalPlannerTool") ?? Look.Up(root, "MatchTactics") ?? Look.Up(root, "FullScreenTeamSelection"); if (tool == null) return; Rows(tool);
+            // Torn off, the same screen stands in the tab once more; the one in the tab comes first in the tree.
+            foreach (var w in Windows.All) if (w.P != null && w.P.panel != null && w.P.name == tool.name) { if (w.P.Pointer != tool.Pointer) Rows(w.P); else { var tab = root.Q(tool.name, (string)null); if (tab != null && tab.Pointer != tool.Pointer) Rows(tab); } }
+        }
+        static void Rows(VisualElement tool)
+        {
+            var rows = UQueryExtensions.Query(tool, (string)null, "streamed-table__row").ToList(); for (int i = 0; i < rows.Count; i++) { var h = rows[i].Q("Shirt", (string)null); if (h == null || cards.ContainsKey(h.Pointer)) continue; Shirts(rows[i], false); if (cards.TryGetValue(h.Pointer, out var c)) { c.List = true; c.Cell = h; for (int k = 0; k < 8 && c.Cell != null && !c.Cell.ClassListContains("streamed-table__cell"); k++) c.Cell = c.Cell.hierarchy.parent; } }
         }
         static bool Other(Card c, float now)
         {

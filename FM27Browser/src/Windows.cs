@@ -47,6 +47,17 @@ namespace FM27Browser
             return null;
         }
 
+        // Taking an element out of its parent makes the game let go of its data, and not everything is taken up again: buttons in a group and the
+        // position lists of the squad stay dead. So the screen never leaves the panel on its way: the "no panel" between the two parents is held back.
+        static IntPtr moving; static bool patched;
+        static bool KeepPanel(VisualElement __instance, BaseVisualElementPanel p) => moving == IntPtr.Zero || p != null || __instance.Pointer != moving;
+        static void Move(VisualElement e, VisualElement to)
+        {
+            if (!patched) { patched = true; try { new HarmonyLib.Harmony(Plugin.Guid + ".move").Patch(HarmonyLib.AccessTools.Method(typeof(VisualElement), "SetPanel"), prefix: new HarmonyLib.HarmonyMethod(typeof(Windows), nameof(KeepPanel))); } catch (Exception x) { Core.L.LogWarning("window move: " + x.Message); } }
+            moving = e.panel != null && to.panel != null && e.panel.Pointer == to.panel.Pointer ? e.Pointer : IntPtr.Zero;
+            try { to.Add(e); } finally { moving = IntPtr.Zero; }
+        }
+
         public static bool Adopt(uint ident, string title, Tab tab = null, Vector2? at = null)
         {
             var p = Find(ident) ?? (tab == null ? null : FindByName(Tabs.ScreenOf(tab))); if (p == null) { Core.L.LogWarning("window: panel " + ident + " not found"); return false; }
@@ -66,9 +77,9 @@ namespace FM27Browser
             w.Bar = Ui.Box(Color.clear); w.Bar.style.height = TitleH; w.Bar.style.flexDirection = FlexDirection.Row; w.Bar.style.flexShrink = 0;
             w.Text = Ui.Text(title, 12); w.Text.style.flexGrow = 1; w.Text.style.marginLeft = 8; w.Bar.Add(w.Text);
             w.BMin = Bar.Button("–"); w.BMax = Bar.Button("□"); w.BClose = Bar.Button("×"); Dress(w);
-            try { Ui.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); w.Frame.Add(p);
+            try { Ui.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); Bar.Host.Add(w.Frame); Move(p, w.Frame);
             w.Grip = Ui.Box(new Color(0.24f, 0.63f, 1f, 0.9f)); w.Grip.style.position = Position.Absolute; w.Grip.style.right = 0; w.Grip.style.bottom = 0; w.Grip.style.width = 12; w.Grip.style.height = 12; w.Frame.Add(w.Grip);
-            Bar.Host.Add(w.Frame); All.Add(w); Focus = w; Apply(w); Bar.Dirty(); Bar.Pop(w);
+            All.Add(w); Focus = w; Apply(w); Bar.Dirty(); Bar.Pop(w);
             Core.L.LogInfo("Window opened: " + title);
             return true;
         }

@@ -43,6 +43,9 @@
 .siscrollview--dragger:hover { background-color: #9CCBFF; }
 
 /* ---- Pop-ups ---- */
+/* the list of actions on the player screen: only the list itself is seen (Menu.cs) */
+.floating-element.fmw-menu { background-image: none; background-color: #00000000!; border-color: #00000000!; overflow: visible; }
+.fmw-menu > .cascading-menu { flex-shrink: 0; align-self: flex-start; background-color: #0E1D3C; border-width: 1px; border-color: #7DB6FF73; border-radius: 8px; padding-top: 4px; padding-bottom: 4px; }
 .floating-element, .sitooltip { background-image: img(s_panel.png); border-color: #7DB6FF73; border-radius: 10px; }
 .sub-dropdown-content-container:hover { background-image: img(s_row.png); }
 
@@ -112,12 +115,24 @@
 
 /* ---- Player: hero band, then attributes with a value badge  ---- */
 .entity-background-header { background-image: img(s_hero.png); border-bottom-width: 1px; border-bottom-color: #7DB6FF66; }
-.thumbnails-alt-person-picture-player-report { background-image: img(s_photo.png); border-top-right-radius: 26px; overflow: hidden; }
+.thumbnails-alt-person-picture-player-report { background-image: img(s_photo.png); border-radius: 22px; overflow: hidden; }
+/* A picture with a background of its own (src/Photos.cs). */
+.thumbnails-alt-person-picture-player-report.fmw-whole { background-image: none; background-color: #FFFFFF00; }
+.thumbnails-alt-person-picture-player-report.fmw-square { border-radius: 16px; }
+.thumbnails-alt-person-picture-player-report.fmw-whole #PersonImage, .thumbnails-alt-person-picture-player-report.fmw-square #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }
 .data_display-player-report-header-squad-number-type-standard { background-image: img(s_btn.png); border-radius: 8px; }
+/* Two figures side by side: the game leaves them a gap at each side, and the letters of the skin are wider than its own. It also leaves a gap above them, which the margin below makes up for. */
+.data_display-player-report-header-squad-number-type-standard .sitext { white-space: nowrap; margin-left: 0px; margin-right: 0px; margin-top: 0px; margin-bottom: 4px; padding: 0px; flex-shrink: 0; font-size: 16px; letter-spacing: 0px; -unity-text-align: middle-center; }
 .frames-player-attributes-full-block-size-max-rows { background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 14px; }
 .frames-player-attributes-full-block-size-max-rows .condensed-xs-regular { color: #8CCBFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
 .attributes-row-number-key { background-color: #FFFFFF00; background-image: img(s_key.png); border-left-width: 3px; border-left-color: #35E08A; }
 .attributes-row-number-preference { background-color: #FFFFFF00; background-image: img(s_pref.png); border-left-width: 3px; border-left-color: #3DA0FF; }
+.attributes-row-number-training-focus { background-color: #FFFFFF00; background-image: img(s_focus.png); }
+/* The progress report has the figure in a cell of its own beside the name, painted flat: a square at the end of a line that fades out. */
+.attributes-row-number-key-no-border, .attributes-row-number-preference-no-border, .attributes-row-number-training-focus-no-border { background-color: #FFFFFF00; }
+#AttributeHighlightFrame .flex-grow-class { justify-content: center; }
+/* The line of totals under a table: its words stood at the lower edge, its rating in the middle. */
+#column-footers .streamed-table__cell { justify-content: center; }
 .attributes-row-number .data_display-string-thematic-accent { background-color: #05153CE6; border-radius: 7px; }
 .attributes-key-key { background-color: #25B873; border-radius: 4px; }
 .attributes-key-preferable { background-color: #2E8BFF; border-radius: 4px; }
@@ -159,6 +174,8 @@
 #GameCreationLoadingScreen .sibutton.continue-button > VisualElement, #GameCreationLoadingScreen .sibutton.continue-button .sigradient { opacity: 0; }
 #GameCreationLoadingScreen .sibutton.continue-button > .align-items-start, #GameCreationLoadingScreen .sibutton.continue-button > .ui-concepts-skip_medium { opacity: 1; }
 #LoadingScreen .panel-load-game-style-bar { background-image: img(s_card.png); -unity-background-image-tint-color: #FFFFFF!; border-radius: 18px; }
+/* A loading wallpaper plugin shows the player's own picture or film in the image it marks with this class. It stops while that image is hidden, so the rules above leave it alone. */
+.modal-sheet-background > .unity-image.fm27-personal-loading-603, #LoadingScreen .unity-image.fm27-personal-loading-603 { display: flex; visibility: visible; opacity: 1; }
 
 /* ---- Player hub: large picture on the left, attributes and the season in the middle, chart, roles and facts on the right (places in src/Player.cs) ---- */
 .fmw-plate { background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-width: 1px; border-radius: 12px; }
@@ -186,8 +203,11 @@
 .fmw-player #ReportHeader > TemplateContainer, .fmw-player #PlayerReportHeaderBindingExpect, .fmw-player #PlayerReportHeaderRemapper, .fmw-player #PlayerReportHeaderGradient, .fmw-player #PlayerReportHeaderSetter { height: 100%; width: 100%; background-image: none; }
 .fmw-player .entity-background-header { background-image: none; border-bottom-width: 0px; }
 .fmw-player #report-player-full-header-max { flex-direction: column; height: 100%; width: 100%; }
-.fmw-player #PersonPictureFrame { width: 100%; flex-shrink: 0; justify-content: center; align-items: center; background-image: img(s_photo.png); }
+.fmw-player #PersonPictureFrame { width: 100%; flex-shrink: 0; justify-content: center; align-items: center; }
+/* The ground of the photo (seen behind pictures without one of their own) is a tile with round corners, a little inside the card. */
+.fmw-player #PersonPictureFrame #PersonPicture { background-image: img(s_photo.png); border-radius: 32px; overflow: hidden; }
 .fmw-player .thumbnails-alt-person-picture-player-report { background-image: none; background-color: #FFFFFF00; overflow: hidden; border-radius: 0px; border-width: 0px; }
+.fmw-player #PersonPictureFrame #PersonPicture.fmw-whole { background-image: none; background-color: #FFFFFF00; border-radius: 32px; }
 .fmw-player #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }
 .fmw-player .player-attributes-block-min-width, .fmw-player .player-attributes-block-min-width #TemplateContainer, .fmw-player .player-attributes-block-min-width BindingExpect, .fmw-player #IsGoalkeeper, .fmw-player #Outfielder { min-width: 0px; max-width: 100%; }
 .fmw-player .player-attributes-block-min-width #TemplateContainer { width: 100%; }
@@ -204,9 +224,8 @@
 
 .fmw-player #Outfielder > VisualElement, .fmw-player #Outfielder > * { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; min-width: 0px; width: auto; margin-right: 10px; }
 
-/* ---- Tactics room: cards for the squad on the left, a large lit board on the right ---- */
-ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
-#TacticalPlannerTool #PitchesWidthStyleSetter { width: 510px; margin-right: 0px; margin-left: 12px; }
+/* ---- Tactics room: a large lit board on the left as in the game itself, cards for the squad beside it ---- */
+#TacticalPlannerTool #PitchesWidthStyleSetter { width: 510px; margin-right: 12px; margin-left: 0px; }
 .frame-tactics-nav-menu { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
 .tactics-nav-primary-actions-property-1-base { background-image: none; background-color: #FFFFFF00; border-width: 0px; }
 .tactics-nav-secondary-actions-property-1-team-shape { background-color: #0A2354; background-image: img(s_ribbon.png); border-top-width: 1px; border-top-color: #7DB6FF59; border-bottom-left-radius: 12px; border-bottom-right-radius: 12px; }
@@ -223,7 +242,7 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 .tactics-collapsable-pitch-container, .tactics-subs-block, .tactics-collapsable-pitch-expanded { width: 100%; max-width: none; }
 
 /* ---- Match day: team selection ---- */
-#PitchesWidthStyleSetter { width: 510px; flex-grow: 0; flex-shrink: 0; margin-right: 0px; margin-left: 12px; }
+#PitchesWidthStyleSetter { width: 510px; flex-grow: 0; flex-shrink: 0; margin-right: 12px; margin-left: 0px; }
 .components-frames-team-selection-table { flex-grow: 1; }
 .tactics-nav-primary-actions-property-1-base { background-image: img(s_ribbon.png); background-color: #0A2354; border-top-left-radius: 12px; border-top-right-radius: 12px; }
 
@@ -352,6 +371,9 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 #ModalDialog .buttons-button-primary-default #label, #ModalDialog .buttons-button-secondary-default #label { -unity-text-align: middle-center; }
 
 .continue-button { border-color: #7DB6FF; }
+/* before a match: room between the instant result, the settings and the button that goes on */
+#TeamSelectionTitleBar #InstantResultEnabled { margin-right: 10px; }
+#TeamSelectionTitleBar #ShowFMMenuDropdownSwitch { margin-right: 10px; }
 /* a wide screen makes the game unfold the bench beside the team; the switch in the first card does that job */
 #OverviewPrototype #Squad_Expanded { justify-content: center; }
 #OverviewPrototype #Squad_Expanded #ExpandableContainer { width: 100%; max-width: 1400px; justify-content: center; align-self: center; margin-left: auto; margin-right: auto; }
@@ -365,6 +387,8 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 /* The lower half of the card: name, stars, roles. */
 .tactics-collapsable-pitch-container .tactics-position-details-layout { background-color: #060F24F2; border-radius: 0px; border-bottom-left-radius: 9px; border-bottom-right-radius: 9px; overflow: hidden; }
 .tactics-collapsable-pitch-container .tactics-position__draggable .layout-tile-interaction_border_tactics { border-color: #FFFFFF00; }
+/* A folded board leaves its room to the list. The class comes from src/Boards.cs. */
+#PitchesWidthStyleSetter.fmw-folded, #TacticalPlannerTool #PitchesWidthStyleSetter.fmw-folded { width: 230px; }
 /* Both formations at once need room for two boards. */
 #PitchesWidthStyleSetter.fmc-left-content, #TacticalPlannerTool #PitchesWidthStyleSetter.fmc-left-content { width: 960px; }
 .tactics-collapsable-pitch-container .tactics-visualiser-player-bottom { padding-bottom: 3px; }
@@ -400,5 +424,34 @@ ToggleRestrictedFocusContentContainer { flex-direction: row-reverse; }
 /* Messages: the sender stands above the list, so the head of the message needs no picture. */
 .fmw-inbox #SenderArea { min-height: 60px; }
 .fmw-inbox #SenderArea > .margin-right-global-gap-regular { min-width: 0px; min-height: 0px; width: 0px; height: 0px; margin-right: 6px; margin-bottom: 0px; overflow: hidden; }
-.fmw-inbox #SenderArea #PersonPicture { opacity: 0; position: absolute; left: 0px; top: 0px; width: 168px; height: 168px; min-width: 168px; min-height: 168px; max-width: 168px; max-height: 168px; }
-.fmw-inbox #SenderArea #PersonPicture #hasImage, .fmw-inbox #SenderArea #PersonPicture #PersonRatioFitter, .fmw-inbox #SenderArea #PersonPicture #PersonImage { width: 168px; height: 168px; min-width: 168px; min-height: 168px; max-width: 168px; max-height: 168px; }
+.fmw-inbox #SenderArea #PersonPicture { opacity: 0; position: absolute; left: 0px; top: 0px; width: 260px; height: 260px; min-width: 260px; min-height: 260px; max-width: 260px; max-height: 260px; }
+.fmw-inbox #SenderArea #PersonPicture #hasImage, .fmw-inbox #SenderArea #PersonPicture #PersonRatioFitter, .fmw-inbox #SenderArea #PersonPicture #PersonImage { width: 260px; height: 260px; min-width: 260px; min-height: 260px; max-width: 260px; max-height: 260px; }
+#StartingXI { font-size: 11px; white-space: nowrap; letter-spacing: 0px; }
+.dark_green { color: #3DBE5B!; }
+.input-dropdown-picked-position-default--type-defenders .sitext, .input-dropdown-picked-position-default--type-defensive-midfielders .sitext, .input-dropdown-picked-position-default--type-midfielders .sitext, .input-dropdown-picked-position-default--type-attacking-midfielders .sitext, .input-dropdown-picked-position-default--type-strikers .sitext, .input-dropdown-picked-position-default--type-goalkeeper .sitext { font-size: 11.5px; letter-spacing: 0px; }
+
+/* Contract talks: the colour of a bonus row runs through its whole width and height, and the bin stands in the middle of its place */
+#add-on-list #LeftFrame { align-self: stretch; align-items: center; }
+#add-on-list #LeftFrame > #fill-frame-visible { align-self: stretch; }
+#add-on-list #MainFrame { border-radius: 0px; }
+#add-on-list #remove-button-enabled { align-self: stretch; justify-content: center; align-items: center; flex-shrink: 0; width: 40px; }
+#add-on-list #remove-button-enabled > VisualElement { margin-left: 0px; margin-right: 0px; }
+.contract-negotiation-status-rejected { background-color: #5E2A30!; }
+.contract-negotiation-status-rejected #fill-frame { background-color: #FF6B6B!; }
+.contract-negotiation-status-rejected .ui-concepts-cross_small { -unity-background-image-tint-color: #FF8A8A!; }
+
+/* ---- Date and time at the top right: both lines in the middle of their box, the time in the middle of its own ---- */
+#CurrentDayWidget #TopRow { justify-content: center; margin-top: 0px; }
+#CurrentDayWidget #BottomRow { justify-content: center; align-items: center; }
+#CurrentDayWidget #BottomRow #name { margin-bottom: 0px; }
+#CurrentDayWidget #Time { padding-top: 0px; -unity-text-align: middle-center; }
+
+/* ---- Status of a player: a quiet tag with a bright edge in place of a filled box ---- */
+.player-status { border-radius: 5px; border-width: 1px; border-left-width: 3px; }
+.player-status #ThemeBorderInside { border-width: 0px; }
+.player-status-preview { border-width: 0px; border-radius: 2px; }
+/* The grade of a scout: a tile in place of the ring. The colours of both come from src/Tags.cs. */
+.scaling-icons-grades-circle-large-style-outline, .scaling-icons-grades-circle-regular-style-outline { border-radius: 7px; border-width: 1px; }
+
+/* The chosen role: the accent colour in place of the green line of the game. With own colours lines have a colour of their own, so the ground says it too. */
+.list-item-radio-button-style.unity-radio-button-group__child-active { background-color: #1E8BFF38; border-color: #4FA3FF; }

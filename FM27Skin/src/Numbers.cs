@@ -14,7 +14,18 @@ namespace FM27Browser
         class Sign { public VisualElement Icon; public Label Text; public int Kind; public float Value = float.NaN; public string Shown; public Bindings.Key Key; public Bindings.ValueChangedCallback Call; public bool Bound; public bool Row; public string Player; public int Tries, Way; public float Since; public VisualElement Cell; public float Off = -1f; public List<TextElement> Names; public string Name; public float Again; public VisualElement From; }
         static readonly Dictionary<IntPtr, Sign> signs = new Dictionary<IntPtr, Sign>(); static float next, scan;
         static readonly string[] Classes = { "scaling-icons-condition-level-", "scaling-icons-sharpness-sharpness-", "scaling-icons-form-morale-", "game-concepts-fatigue-" }; static readonly int[] Top = { 5, 7, 20, 5 };
-        static readonly Color[] Ramp = { new Color(1f, 0.36f, 0.36f, 1f), new Color(1f, 0.58f, 0.26f, 1f), new Color(1f, 0.79f, 0.30f, 1f), new Color(0.70f, 0.86f, 0.30f, 1f), new Color(0.18f, 0.86f, 0.48f, 1f) };
+        // From worst to best, a set for each theme: always from red to the colour of the theme, so good and bad are told apart in all of them. A set for own colours, or for a preset with another accent,
+        // ends in that accent, light enough to read on a dark ground; an accent that looks like a warning itself (red to yellow) gives way to green.
+        static readonly string[][] Sets = { new[] { "#FF6F91", "#FF9E6D", "#FFD76A", "#5FE0C8", "#45C4FF" }, new[] { "#FF5C5C", "#FF8F3F", "#F0C23C", "#A6DB5A", "#4F9DFF" }, new[] { "#C62828", "#B8500A", "#8A6A00", "#1E7A4C", "#0B5BC4" } };
+        static readonly Color[] Ramp = new Color[5]; static string ramped;
+        static void Tune()
+        {
+            string ask = Theme.Seal + ColorUtility.ToHtmlStringRGB(Theme.Accent); if (ramped == ask) return; ramped = ask; bool light = Theme.Light; var set = Sets[light ? 2 : Theme.Gray || Theme.Own ? 1 : 0];
+            for (int i = 0; i < 5; i++) ColorUtility.TryParseHtmlString(set[i], out Ramp[i]);
+            if (!Theme.Own && ColorUtility.ToHtmlStringRGB(Theme.Accent) == "1E8BFF") return;
+            var a = Theme.Accent; Theme.Hsl(a, out float h, out float s, out _); bool cool = s > 0.25f && h > 75f && h < 320f; var best = cool ? a : new Color(0.18f, 0.86f, 0.48f, 1f);
+            if (!light) for (int i = 0; i < 20 && Palette.Light(best) < 0.32f; i++) best = Color.Lerp(best, Color.white, 0.08f); Ramp[4] = light ? Attr.Deep(best) : best; if (!light) Ramp[3] = cool ? Color.Lerp(new Color(0.42f, 0.84f, 0.62f, 1f), best, 0.25f) : new Color(0.70f, 0.86f, 0.30f, 1f);
+        }
         static BindingSubsystem Net => SI.Core.GameSubsystems.Get<BindingSubsystem>();
 
         public static void Tick(VisualElement root, bool on)
@@ -43,7 +54,7 @@ namespace FM27Browser
         static int Level(VisualElement e, out int kind)
         {
             kind = 0; var l = e.GetClassesForIteration(); if (l == null) return -1;
-            for (int i = 0; i < l.Count; i++) { string c = l[i]; if (c.StartsWith(Classes[3], StringComparison.Ordinal)) { kind = 3; string w = c.Substring(Classes[3].Length); return w.StartsWith("fresh") ? 5 : w.StartsWith("low") ? 4 : w.StartsWith("med") || w.StartsWith("mod") ? 3 : w.StartsWith("high") ? 2 : 1; } if (!c.StartsWith("scaling-icons-", StringComparison.Ordinal)) continue; for (int k = 0; k < 3; k++) if (c.StartsWith(Classes[k], StringComparison.Ordinal)) { int n = 0, at = Classes[k].Length; if (at >= c.Length || !char.IsDigit(c[at])) continue; for (; at < c.Length && char.IsDigit(c[at]); at++) n = n * 10 + c[at] - '0'; kind = k; return n; } }
+            for (int i = 0; i < l.Count; i++) { string c = l[i]; if (c.StartsWith(Classes[3], StringComparison.Ordinal)) { kind = 3; string w = c.Substring(Classes[3].Length); return w.StartsWith("fresh") ? 5 : w.StartsWith("low") ? 4 : w.StartsWith("becoming") ? 3 : w.StartsWith("fatigued") ? 2 : 1; } if (!c.StartsWith("scaling-icons-", StringComparison.Ordinal)) continue; for (int k = 0; k < 3; k++) if (c.StartsWith(Classes[k], StringComparison.Ordinal)) { int n = 0, at = Classes[k].Length; if (at >= c.Length || !char.IsDigit(c[at])) continue; for (; at < c.Length && char.IsDigit(c[at]); at++) n = n * 10 + c[at] - '0'; kind = k; return n; } }
             return -1;
         }
         static void Show(Sign s)
@@ -86,7 +97,7 @@ namespace FM27Browser
         }
         // The game counts fatigue from below nothing (rested) to about a thousand (worn out); here it is 0 to 100.
         public static float Tired(float raw) => Mathf.Clamp((raw + 500f) / 15f, 0f, 100f);
-        public static Color Shade(int top, int step) { float r = Mathf.Clamp01((step - 1f) / (top - 1f)) * (Ramp.Length - 1); int a = Mathf.Min((int)r, Ramp.Length - 2); var c = Color.Lerp(Ramp[a], Ramp[a + 1], r - a); return Theme.Light ? Attr.Deep(c) : c; }
+        public static Color Shade(int top, int step) { Tune(); float r = Mathf.Clamp01((step - 1f) / (top - 1f)) * (Ramp.Length - 1); int a = Mathf.Min((int)r, Ramp.Length - 2); return Color.Lerp(Ramp[a], Ramp[a + 1], r - a); }
         // Names, as seen from an element, under which the game keeps its player: during a match the player of the match, then the person.
         public static List<string> Who(VisualElement e)
         {

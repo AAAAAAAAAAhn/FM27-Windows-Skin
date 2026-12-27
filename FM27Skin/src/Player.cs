@@ -206,7 +206,9 @@ namespace FM27Browser
             if (v.PicFrame == null || v.PicFrame.panel == null || v.Pic == null || v.Pic.panel == null) { v.PicFrame = v.Header.Q("PersonPictureFrame", (string)null); v.Pic = v.Header.Q("PersonPicture", (string)null); } var f = v.PicFrame; var p = v.Pic; if (f == null || p == null) return; float side = Mathf.Clamp(h - 500f, 150f, Side - 2f);
             // What the card says below the photo comes first: the photo gives way so that the row at the foot stays free.
             if (v.Banner != null && v.Banner.layout.height > 200f) side = Mathf.Clamp(Mathf.Round(h - v.Banner.layout.height - DealH - 24f), 180f, side); if (Mathf.Abs(side - f.style.height.value.value) < 3f) side = f.style.height.value.value;
-            if (Off(f.style.height, side)) f.style.height = side; if (Off(p.style.width, side)) p.style.width = side; if (Off(p.style.height, side)) p.style.height = side;
+            // The game writes a margin inside the frame on the element itself; it would push the photo to the right, past the edge of the card.
+            if (Off(f.style.paddingLeft, 0f)) { f.style.paddingLeft = 0f; f.style.paddingRight = 0f; }
+            if (Off(f.style.height, side)) f.style.height = side; float pic = side - 16f; if (Off(p.style.width, pic)) p.style.width = pic; if (Off(p.style.height, pic)) p.style.height = pic;
         }
         // The game cuts a long list of positions off; the same words are shown here on as many lines as they need.
         static void Places(View v)
@@ -290,7 +292,7 @@ namespace FM27Browser
                 Forget(v); Others(v, false); v.Panel.RemoveFromClassList(Mark); Bare(v); v.Scale = 1f; Natural(v.Area); v.Layer.RemoveFromHierarchy(); if (v.Stand != null) v.Stand.RemoveFromHierarchy(); var n = StyleKeyword.Null;
                 var gk = v.Attrs.Q("IsGoalkeeper", (string)null); if (gk != null) { void Free(VisualElement e, int d) { var s = e.style; s.width = n; s.minWidth = n; s.maxWidth = n; if (d == 0) { s.marginRight = n; s.marginLeft = n; s.flexGrow = n; s.flexShrink = n; s.flexBasis = n; } else for (int i = 0; i < e.hierarchy.childCount; i++) Free(e.hierarchy[i], d - 1); } Free(gk, 2); for (var e = gk.hierarchy.parent; e != null && e.Pointer != v.Attrs.Pointer; e = e.hierarchy.parent) { e.style.width = n; e.style.minWidth = n; e.style.maxWidth = n; } }
                 foreach (var e in new[] { v.Header, v.Attrs, v.Roles, v.Info }) { var s = e.style; s.position = n; s.left = n; s.top = n; s.width = n; s.height = n; s.minWidth = n; s.maxWidth = n; s.visibility = n; s.opacity = n; }
-                foreach (var name in new[] { "PersonPictureFrame", "PersonPicture" }) { var e = v.Header.Q(name, (string)null); if (e != null) { e.style.width = n; e.style.height = n; } } NoPlaces(v);
+                foreach (var name in new[] { "PersonPictureFrame", "PersonPicture" }) { var e = v.Header.Q(name, (string)null); if (e != null) { e.style.width = n; e.style.height = n; e.style.paddingLeft = n; e.style.paddingRight = n; } } NoPlaces(v);
                 foreach (var t in v.Tiles) { var s = t.E.style; s.visibility = n; s.opacity = n; s.left = t.Was.x; s.top = t.Was.y; s.width = t.Was.width; s.height = t.Was.height; }
                 v.Area.hierarchy.Remove(v.Header); v.Area.hierarchy.Insert(v.HeaderAt, v.Header);
             }

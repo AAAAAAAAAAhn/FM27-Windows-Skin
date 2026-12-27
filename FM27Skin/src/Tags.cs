@@ -1,0 +1,55 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.UIElements;
+using Digits = FM27Browser.Numbers;
+
+namespace FM27Browser
+{
+    // Two signs of the lists in the look of the skin: the status of a player (a quiet tag with a bright edge) and the grade a scout gives (a tinted tile).
+    // Shape and lines stand in skin.css. The colours are set here: the game paints a loan and the interest of other clubs alike, so those are told
+    // apart by what the tag says, and the grades take the same steps from good to bad as the figures for condition.
+    public static class Tags
+    {
+        class Tag { public VisualElement Box; public TextElement Word; public string Look; public bool Grade, Wide; }
+        static readonly Dictionary<IntPtr, Tag> tags = new Dictionary<IntPtr, Tag>(); static float next, scan;
+        static readonly Color Amber = new Color(1f, 0.60f, 0.24f, 1f), Yellow = new Color(0.98f, 0.88f, 0.30f, 1f), Aqua = new Color(0.36f, 0.86f, 0.90f, 1f), Slate = new Color(0.70f, 0.76f, 0.85f, 1f), Clay = new Color(0.82f, 0.62f, 0.55f, 1f), Lime = new Color(0.68f, 0.88f, 0.34f, 1f), Red = new Color(1f, 0.42f, 0.42f, 1f), Violet = new Color(0.72f, 0.58f, 1f, 1f), Green = new Color(0.27f, 0.85f, 0.62f, 1f), Pink = new Color(0.98f, 0.56f, 0.78f, 1f);
+        static readonly Dictionary<string, Color> words = new Dictionary<string, Color> { ["임대"] = Violet, ["정착"] = Green, ["언어"] = Pink, ["불만"] = Yellow, ["이적"] = Lime, ["휴식"] = Aqua, ["체력"] = Aqua };
+        // Pink made dark for the light theme came out next to the red of an injury.
+        static readonly Color Orchid = new Color(0.74f, 0.18f, 0.74f, 1f);
+        // The game knows two kinds of injury: with one the player can still be picked (shouldnt-play), with the other not (cannot-play). Red is for those who cannot play; who is only not registered or not allowed (cannot-play-low) has a tone of its own.
+
+        public static void Tick(VisualElement root, bool on)
+        {
+            float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.15f; if (!on || root == null || root.panel == null) { if (tags.Count > 0) Clear(); return; }
+            if (Look.Turn(ref scan, 0.6f)) Scan(root);
+            foreach (var t in tags.Values) if (t.Box.panel != null) Show(t);
+        }
+        static void Scan(VisualElement root)
+        {
+            List<IntPtr> gone = null; foreach (var k in tags) if (k.Value.Box.panel == null) (gone ??= new List<IntPtr>()).Add(k.Key); if (gone != null) foreach (var k in gone) { Bare(tags[k]); tags.Remove(k); }
+            foreach (string c in new[] { "player-status", "player-status-preview" }) { var l = UQueryExtensions.Query(root, (string)null, c).ToList(); for (int i = 0; i < l.Count; i++) if (!tags.ContainsKey(l[i].Pointer)) tags[l[i].Pointer] = new Tag { Box = l[i], Word = l[i].Q((string)null, "item-text")?.TryCast<TextElement>() }; }
+            var g = UQueryExtensions.Query(root, "circle", (string)null).ToList();
+            for (int i = 0; i < g.Count; i++) { if (tags.ContainsKey(g[i].Pointer)) continue; bool mine = false; var l = g[i].GetClassesForIteration(); for (int k = 0; k < l.Count && !mine; k++) mine = l[k].StartsWith("scaling-icon-grades-circle-outline"); if (!mine) continue; TextElement word = null; var up = g[i].hierarchy.parent; for (int k = 0; up != null && k < up.hierarchy.childCount && word == null; k++) word = up.hierarchy[k].TryCast<TextElement>(); tags[g[i].Pointer] = new Tag { Box = g[i], Word = word, Grade = true }; }
+        }
+        static void Show(Tag t)
+        {
+            string kind = "", word = t.Word?.text ?? ""; var l = t.Box.GetClassesForIteration();
+            for (int i = 0; i < l.Count; i++) { string c = l[i]; if (t.Grade ? c.StartsWith("scaling-icon-grades-circle") : c.StartsWith("advisory") || c.EndsWith("-play") || c.Contains("-play-") || c.StartsWith("unavailable")) { kind = c; break; } }
+            string look = kind + "/" + word + "/" + Theme.Seal; if (look == t.Look) return; t.Look = look; Color tone;
+            if (t.Grade)
+            {
+                char g = kind.Length > 0 && kind[kind.Length - 2] == '-' ? kind[kind.Length - 1] : ' '; int step = g == 'a' ? 5 : g == 'b' ? 4 : g == 'c' ? 3 : g == 'd' ? 2 : g >= 'e' && g <= 'g' ? 1 : 0; if (step == 0) { Bare(t); return; } tone = Digits.Shade(5, step);
+            }
+            else { if (kind == "" && word == "") { Bare(t); return; } tone = kind == "cannot-play-low" && word != "부상" ? Clay : kind.StartsWith("cannot") || kind.StartsWith("unavailable") ? Red : words.TryGetValue(word, out var own) ? own : kind.StartsWith("shouldnt") ? Amber : kind == "advisory-high" ? Yellow : word == "관심" || kind == "can-play" ? Digits.Shade(5, 5) : Slate; if (Theme.Light && word == "언어") tone = Orchid; else if (Theme.Light) { Theme.Hsl(tone, out float h, out float v, out _); tone = Theme.Rgb(h, Mathf.Min(v, 0.75f), h > 40f && h < 190f ? 0.27f : 0.38f); } }
+            var s = t.Box.style; bool sliver = !t.Grade && t.Word == null; var ground = tone; ground.a = sliver ? 1f : t.Grade ? 0.16f : 0.18f; var line = tone; line.a = t.Grade ? 0.75f : 0.45f;
+            s.backgroundColor = ground; if (sliver) { Apart(t.Box, 7f); return; } s.borderTopColor = s.borderRightColor = s.borderBottomColor = line; s.borderLeftColor = t.Grade ? line : tone; if (t.Word != null) t.Word.style.color = tone;
+            // The tag has a set width that holds two letters; with the bright edge a third one was cut.
+            bool wide = !t.Grade && word.Length > 2 && word[0] > 0x1100; if (wide == t.Wide) return; t.Wide = wide; if (wide) { s.width = StyleKeyword.Auto; s.maxWidth = StyleKeyword.None; s.paddingLeft = s.paddingRight = 2; t.Word.style.flexShrink = 0f; t.Word.style.minWidth = Mathf.Ceil(t.Word.MeasureTextSize(word, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x) + 2f; } else { s.width = s.maxWidth = s.paddingLeft = s.paddingRight = StyleKeyword.Null; t.Word.style.flexShrink = StyleKeyword.Null; t.Word.style.minWidth = StyleKeyword.Null; }
+        }
+        // A second sign shows only as a bar behind the first one, and stood right against it.
+        static void Apart(VisualElement bar, float gap) { var p = bar; for (int k = 0; k < 6 && p.hierarchy.parent != null && p.hierarchy.parent.hierarchy.childCount == 1; k++) p = p.hierarchy.parent; var up = p.hierarchy.parent; int at = up == null ? 0 : up.hierarchy.IndexOf(p); if (gap > 0f && at > 0 && up.hierarchy[at - 1].Q((string)null, "player-status-preview") != null) gap = 2.5f; p.style.marginLeft = gap > 0f ? gap : StyleKeyword.Null; }
+        static void Bare(Tag t) { try { var s = t.Box.style; if (!t.Grade && t.Word == null) Apart(t.Box, 0f); s.backgroundColor = s.borderTopColor = s.borderRightColor = s.borderBottomColor = s.borderLeftColor = StyleKeyword.Null; if (t.Wide) { t.Wide = false; s.width = s.maxWidth = s.paddingLeft = s.paddingRight = StyleKeyword.Null; t.Word.style.flexShrink = StyleKeyword.Null; t.Word.style.minWidth = StyleKeyword.Null; } if (t.Word != null) t.Word.style.color = StyleKeyword.Null; } catch { } }
+        static void Clear() { foreach (var t in tags.Values) Bare(t); tags.Clear(); }
+    }
+}

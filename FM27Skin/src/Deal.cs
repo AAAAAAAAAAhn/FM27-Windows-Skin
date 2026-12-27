@@ -48,7 +48,7 @@ namespace FM27Browser
             for (int i = 0; i < 3; i++)
             {
                 float n = d.Got[i]; string cls = "", text = "–"; Color c = Theme.C(new Color(0.66f, 0.74f, 0.86f, 1f));
-                if (!float.IsNaN(n)) { any = true; int step; if (i == 2) { float t = Digits.Tired(n); text = Mathf.RoundToInt(t).ToString(); step = t < 40f ? 5 : t < 55f ? 4 : t < 70f ? 3 : t < 85f ? 2 : 1; c = Digits.Shade(5, step); cls = "game-concepts-fatigue-" + (step == 5 ? "fresh" : step == 4 ? "low" : step == 3 ? "medium" : "high") + "_small"; } else { text = Mathf.RoundToInt(n).ToString(); int top = i == 0 ? 5 : 7; step = Mathf.Clamp(Mathf.CeilToInt((n - 50f) / 50f * top), 1, top); c = Digits.Shade(top, step); cls = (i == 0 ? "scaling-icons-condition-level-" : "scaling-icons-sharpness-sharpness-") + step + "-size-small-16px"; } }
+                if (!float.IsNaN(n)) { any = true; int step; if (i == 2) { float t = Digits.Tired(n); text = Mathf.RoundToInt(t).ToString(); step = t < 40f ? 5 : t < 55f ? 4 : t < 70f ? 3 : t < 85f ? 2 : 1; c = Digits.Shade(5, step); cls = "game-concepts-fatigue-" + (step == 5 ? "fresh" : step == 4 ? "low" : step == 3 ? "becoming-fatigued" : step == 2 ? "fatigued" : "exhuasted") + "_small"; } else { text = Mathf.RoundToInt(n).ToString(); int top = i == 0 ? 5 : 7; step = Mathf.Clamp(Mathf.CeilToInt((n - 50f) / 50f * top), 1, top); c = Digits.Shade(top, step); cls = (i == 0 ? "scaling-icons-condition-level-" : "scaling-icons-sharpness-sharpness-") + step + "-size-small-16px"; } }
                 if (d.Num[i].text != text) d.Num[i].text = text; d.Num[i].style.color = c;
                 if (d.Cls[i] != cls) { if (!string.IsNullOrEmpty(d.Cls[i])) d.Pic[i].RemoveFromClassList(d.Cls[i]); if (cls != "") d.Pic[i].AddToClassList(cls); d.Cls[i] = cls; }
             }
@@ -62,7 +62,7 @@ namespace FM27Browser
         {
             var t = d.Trend; if (t == null || t.panel == null) { d.Value = null; t = d.Trend = v.Header.Q("FM27TransferValueTrend-Badge", (string)null); }
             float now = Time.realtimeSinceStartup; bool there = t != null && t.resolvedStyle.display != DisplayStyle.None && t.layout.height > 4f, said = there && t.resolvedStyle.opacity > 0.5f; var text = t?.TryCast<TextElement>()?.text ?? "";
-            if (said && text.Length > 1) { d.MovedAt = now; if (d.Moved.text != text) d.Moved.text = text; d.Moved.style.color = t.resolvedStyle.color; d.Moved.style.backgroundColor = t.resolvedStyle.backgroundColor; }
+            if (said && text.Length > 1) { d.MovedAt = now; if (d.Moved.text != text) d.Moved.text = text; d.Moved.style.color = Theme.Light ? Theme.Letter(t.resolvedStyle.color) : t.resolvedStyle.color; d.Moved.style.backgroundColor = t.resolvedStyle.backgroundColor; }
             bool on = false; var row = t?.hierarchy.parent; if (row != null && (d.Value == null || d.Value.panel == null)) { var i = row.Q("game-concepts-transfer-value_small", (string)null); d.Value = i?.hierarchy.parent; }
             if (d.Value != null && d.MovedAt > 0f && now - d.MovedAt < 1.5f && d.Value.layout.width > 20f)
             {

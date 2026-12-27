@@ -103,15 +103,15 @@
 .portal-messages-item-message-text-read { color: #16263CB8~; }
 #CurrentDayWidget #Time { color: #FFFFFF!; }
 .team-report-segmented-bar-chart-segment-container-element.navigation-tab-default-default--active-true .sitext { color: #FFFFFF!; }
-#InvalidRating .sitext { color: #1E3351~; }
+#InvalidRating .sitext, #InvalidRating .unity-label { color: #1E3351~; }
 /* What cannot be pressed is half see-through, which on pale ground is hardly there: a little more of it stays */
 .unity-disabled { opacity: 0.72; }
 #Training_TrainingSessionBindingExpect .unity-disabled { opacity: 0.8; }
 
 /* ---- Television graphics of the Premier League and others: their white parts, purple letters and white numbers stay as they are ---- */
 .background-white { background-color: #FFFFFF!; }
-.license-text-premier-league-purple { color: #37003C!; }
-.pl-licensed-scoreboard-score, #Time.pl-licensed-bold { color: #FFFFFF!; }
+.license-text-premier-league-purple, .league-table-epl { color: #37003C!; }
+.pl-licensed-scoreboard-score, #Time.pl-licensed-bold, #PlaybackTime.pl-licensed-bold { color: #FFFFFF!; }
 /* ---- Match: the minute beside "bench", and the pressed tactics button ---- */
 .title-text-secondary { color: #14559F~; }
 #BindingExpect_TopBarTacticsButtonGroup .buttongroup__button--active .sitext { color: #FFFFFF!; }
@@ -123,3 +123,33 @@
 /* When the size of the screen changes, the game leaves such a button both chosen and not chosen, and draws it as not chosen. */
 .buttons-segmented-button-row-active-regular-placement-leading.buttons-segmented-button-row-inactive-regular-placement-leading .sitext, .buttons-segmented-button-row-active-regular-placement-middle.buttons-segmented-button-row-inactive-regular-placement-middle .sitext, .buttons-segmented-button-row-active-regular-placement-center.buttons-segmented-button-row-inactive-regular-placement-center .sitext, .buttons-segmented-button-row-active-regular-placement-trailing.buttons-segmented-button-row-inactive-regular-placement-trailing .sitext, .buttons-segmented-button-row-active-small-placement-leading.buttons-segmented-button-row-inactive-small-placement-leading .sitext, .buttons-segmented-button-row-active-small-placement-middle.buttons-segmented-button-row-inactive-small-placement-middle .sitext, .buttons-segmented-button-row-active-small-placement-center.buttons-segmented-button-row-inactive-small-placement-center .sitext, .buttons-segmented-button-row-active-small-placement-trailing.buttons-segmented-button-row-inactive-small-placement-trailing .sitext, .buttons-segmented-button-row-active-large-placement-leading.buttons-segmented-button-row-inactive-large-placement-leading .sitext, .buttons-segmented-button-row-active-large-placement-middle.buttons-segmented-button-row-inactive-large-placement-middle .sitext, .buttons-segmented-button-row-active-large-placement-center.buttons-segmented-button-row-inactive-large-placement-center .sitext, .buttons-segmented-button-row-active-large-placement-trailing.buttons-segmented-button-row-inactive-large-placement-trailing .sitext { color: #10294D~; }
 .buttons-segmented-button-row-active-regular-placement-leading.buttons-segmented-button-row-inactive-regular-placement-leading *, .buttons-segmented-button-row-active-regular-placement-middle.buttons-segmented-button-row-inactive-regular-placement-middle *, .buttons-segmented-button-row-active-regular-placement-center.buttons-segmented-button-row-inactive-regular-placement-center *, .buttons-segmented-button-row-active-regular-placement-trailing.buttons-segmented-button-row-inactive-regular-placement-trailing *, .buttons-segmented-button-row-active-small-placement-leading.buttons-segmented-button-row-inactive-small-placement-leading *, .buttons-segmented-button-row-active-small-placement-middle.buttons-segmented-button-row-inactive-small-placement-middle *, .buttons-segmented-button-row-active-small-placement-center.buttons-segmented-button-row-inactive-small-placement-center *, .buttons-segmented-button-row-active-small-placement-trailing.buttons-segmented-button-row-inactive-small-placement-trailing *, .buttons-segmented-button-row-active-large-placement-leading.buttons-segmented-button-row-inactive-large-placement-leading *, .buttons-segmented-button-row-active-large-placement-middle.buttons-segmented-button-row-inactive-large-placement-middle *, .buttons-segmented-button-row-active-large-placement-center.buttons-segmented-button-row-inactive-large-placement-center *, .buttons-segmented-button-row-active-large-placement-trailing.buttons-segmented-button-row-inactive-large-placement-trailing * { -unity-background-image-tint-color: #16263C!; }
+.dark_green { color: #0B7200!; }
+.game-concepts-attributes-medium { -unity-background-image-tint-color: #2A4A78!; }
+.navigation-tab-default-default--active-false .sitext, .navigation-tab-small-default--active-false .sitext { color: #2E4E7C~; }
+.navigation-tab-default-default--active-false.buttongroup__button--active .sitext, .navigation-tab-small-default--active-false.buttongroup__button--active .sitext { color: #10294D~; }
+#transfer-room-logo, .transfer-room-logos-tr-long { -unity-background-image-tint-color: #2A4A78!; }
+#BindableSwitchElement_HasFocusItems .unity-radio-button-group__child-active .sitext { color: #FFFFFF!; }
+#BindableSwitchElement_HasFocusItems .unity-radio-button-group__child-active * { -unity-background-image-tint-color: #FFFFFF!; }
+#BindableSwitchElement_HasFocusItems .unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF!; }
+#BindableSwitchElement_HasFocusItems .unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF!; border-color: #FFFFFF!; }
+#input-squad-planner-data-point-regular #PositionText { color: #10294D~; }
+.input-squad-planner-data-point-regular-type-ability-mode-mixed-active-true #Frame #PositionText { color: #FFFFFF!; }
+.frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .sitext, .inputs-combobox-default-default-primary #SelectionField .sitext { color: #FFFFFF!; }
+.frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active *, .inputs-combobox-default-default-primary #SelectionField * { -unity-background-image-tint-color: #FFFFFF!; }
+.frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF!; }
+.frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF!; border-color: #FFFFFF!; }
+.buttons-dropdown-icon-base-responsibilities-primary #SelectionField { background-color: #BAD6F7~; }
+.injury-risk-background-colour-very-high .sitext, #BindingExpect_NewsMatchPreview_Hero #static_text { color: #FFFFFF!; }
+.scaling-icons-condition-level-1-size-large-32px, .scaling-icons-condition-level-2-size-large-32px, .scaling-icons-condition-level-3-size-large-32px, .scaling-icons-condition-level-1-size-small-16px, .scaling-icons-condition-level-2-size-small-16px, .scaling-icons-condition-level-3-size-small-16px { -unity-background-image-tint-color: #93A5BE!; }
+/* Talking about a contract: the blue buttons at the foot, the terms agreed on, the empty circles of the games to be played */
+.speakto-button-interaction-button-choices-primary .sitext { color: #FFFFFF!; }
+.speakto-button-interaction-button-choices-primary * { -unity-background-image-tint-color: #FFFFFF!; }
+.contract-negotiation-status-accepted { background-color: #BFE3CB!; }
+.contract-negotiation-status-rejected { background-color: #F3C3C6!; }
+.contract-negotiation-status-rejected #fill-frame { background-color: #C7292E!; }
+.contract-negotiation-status-rejected .ui-concepts-cross_small { -unity-background-image-tint-color: #C7292E!; }
+.game-concepts-layered-stepper-value-unmet { -unity-background-image-tint-color: #6F86A3!; }
+.game-concepts-contract-full-time_small { -unity-background-image-tint-color: #3D5675!; }
+.cascading-menu .indicator { -unity-background-image-tint-color: #3D5675!; }
+/* the tick lies on a box as dark as the letters */
+.sicheckbox .unity-toggle__checkmark { -unity-background-image-tint-color: #FFFFFF!; }

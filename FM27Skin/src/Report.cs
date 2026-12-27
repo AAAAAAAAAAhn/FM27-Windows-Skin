@@ -12,10 +12,10 @@ namespace FM27Browser
     // how good each foot is as a number, and what his club asks for him. The price stays covered until it is pressed, for every player anew.
     public static partial class Player
     {
-        class Asked { public string Path; public Bindings.Key K; public Bindings.ValueChangedCallback On; public bool Come; public float N = float.NaN; public string Text; public SI.Core.TypedValue Raw; }
+        class Asked { public string Path; public Bindings.Key K; public Bindings.ValueChangedCallback On; public bool Come, Club; public float N = float.NaN; public string Text; public SI.Core.TypedValue Raw; }
         class Report
         {
-            public VisualElement Foot, Box, View, Inner, Bar; public Label Left, Right, Home, Price, Note; public readonly List<Asked> Trained = new List<Asked>(); public readonly List<VisualElement> Rows = new List<VisualElement>(); public readonly VisualElement[] Tab = new VisualElement[2]; public VisualElement Cover, Game;
+            public VisualElement Foot, Box, View, Inner, Bar; public Label Left, Right, Home, Club, Price, Note; public readonly List<Asked> Trained = new List<Asked>(); public readonly List<VisualElement> Rows = new List<VisualElement>(); public readonly VisualElement[] Tab = new VisualElement[2]; public VisualElement Cover, Game;
             public readonly Dictionary<string, Asked> Q = new Dictionary<string, Asked>(); public readonly List<Asked>[] Say = { new List<Asked>(), new List<Asked>() }; public readonly List<string>[] Lines = { new List<string>(), new List<string>() };
             public string For, Look, Id = ""; public int Turn, Stage, Side; public float Since, Next, At, From; public bool Open, Has; public string Money = ""; public Vector2 Feet;
         }
@@ -33,7 +33,7 @@ namespace FM27Browser
             if (r.Stage == 1)
             {
                 bool all = true; foreach (var q in r.Q.Values) if (!q.Come) all = false; if (!all && now - r.Since < 2.5f) return;
-                Values(r); string from = Count(r, Own) > 0 ? Own : Scout; Items(v, r, 0, from + "ProsList"); Items(v, r, 1, from + "ConsList"); foreach (string w in new[] { "Nations", "Clubs" }) { var l = ListOf(r, Rule + w); if (l != null && l.Count > 0 && l[0] != null && !l[0].IsNull) r.Trained.Add(Want(v, r, l[0], "Name")); } r.Stage = 2; r.From = now; return;
+                Values(r); string from = Count(r, Own) > 0 ? Own : Scout; Items(v, r, 0, from + "ProsList"); Items(v, r, 1, from + "ConsList"); foreach (string w in new[] { "Nations", "Clubs" }) { var l = ListOf(r, Rule + w); if (l != null) for (int i = 0; i < l.Count && i < 8; i++) if (l[i] != null && !l[i].IsNull) { var q = Want(v, r, l[i], "Name"); q.Club = w == "Clubs"; r.Trained.Add(q); } } r.Stage = 2; r.From = now; return;
             }
             bool said = true; foreach (var s in r.Say) foreach (var q in s) if (!q.Come) said = false; foreach (var q in r.Trained) if (!q.Come) said = false; if (!said && now - r.From < 2.5f) return;
             for (int k = 0; k < 2; k++) { r.Lines[k].Clear(); foreach (var q in r.Say[k]) if (!string.IsNullOrWhiteSpace(q.Text)) r.Lines[k].Add(tags.Replace(q.Text, "").Replace("\n", " ").Trim()); }
@@ -67,8 +67,13 @@ namespace FM27Browser
             // What the club has set itself, otherwise what the game reckons it would ask before anyone shows interest.
             float set = N(Wanted[3]), usual = N(Wanted[4]), m = set > 0f ? set : usual; r.Money = "–"; if (m > 0f) try { r.Money = FM.UI.ChartCurrencyVisualFunctionLibrary.TranslateCurrencyValue(m); } catch (Exception e) { Core.L.LogWarning("price: " + e.Message); } Covered(r);
         }
-        // Where he was trained: the country and the club the game counts for the homegrown rules.
-        static void Grown(Report r) { string w = ""; foreach (var q in r.Trained) { string n = tags.Replace(q.Text ?? "", "").Trim(); if (n != "" && n != "-") w += (w == "" ? "" : " / ") + n; } r.Home.text = w == "" ? "–" : w; }
+        // Where he was trained: the countries and the clubs the game counts for the homegrown rules. Some players have more than one of them.
+        static void Grown(Report r)
+        {
+            var land = new List<string>(); var club = new List<string>(); foreach (var q in r.Trained) { string n = tags.Replace(q.Text ?? "", "").Trim(); var l = q.Club ? club : land; if (n != "" && n != "-" && !l.Contains(n)) l.Add(n); }
+            Trained(r.Home, land); Trained(r.Club, club);
+        }
+        static void Trained(Label x, List<string> l) { x.text = l.Count == 0 ? "–" : string.Join("  |  ", l); x.style.fontSize = l.Count > 2 ? 11.5f : 13f; }
         static void Covered(Report r) { r.Price.text = r.Open ? r.Money : "눌러서 보기"; r.Price.style.color = r.Open ? Up : Theme.C(new Color(0.80f, 0.87f, 0.97f, 1f)); r.Cover.style.backgroundColor = r.Open ? new Color(0.30f, 0.60f, 1f, 0.10f) : new Color(0.30f, 0.60f, 1f, 0.22f); }
 
         // The numbers lie where the game shows its bars, which are put away as long as there are numbers to show.
@@ -76,19 +81,19 @@ namespace FM27Browser
         {
             if (r.Game == null || r.Game.panel == null) r.Game = v.Attrs.Q("PlayerReportFootednessBlock", (string)null); var g = r.Game; bool known = g != null && r.Feet.x >= 1f && r.Feet.y >= 1f && !float.IsNaN(g.layout.width) && g.layout.width > 60f;
             var want = known ? DisplayStyle.Flex : DisplayStyle.None; if (r.Foot.style.display.keyword != StyleKeyword.Undefined || r.Foot.style.display.value != want) r.Foot.style.display = want; if (g != null) Veil(g, known); if (!known) return;
-            var b = g.worldBound; var a = v.Layer.worldBound; float sc = a.width / v.Layer.layout.width; if (!(sc > 0.05f)) return; float y = (b.y - a.y) / sc, room = Edge + 12f + List + 6f - y; bool tight = room < 106f; Put(r.Foot, (b.x - a.x) / sc, y, b.width / sc, 104f); float line = tight ? 20f : 28f; foreach (var w in r.Rows) if (Off(w.style.height, line)) w.style.height = line;
+            var b = g.worldBound; var a = v.Layer.worldBound; float sc = a.width / v.Layer.layout.width; if (!(sc > 0.05f)) return; float y = (b.y - a.y) / sc, room = Edge + 12f + List + 6f - y; bool tight = room < 106f; if (tight) { y -= 4f; room += 4f; } Put(r.Foot, (b.x - a.x) / sc, y, b.width / sc, tight ? Mathf.Max(60f, room) : 104f); float line = tight ? Mathf.Clamp((room - 24f) / 3f, 14f, 20f) : 22f; foreach (var w in r.Rows) if (Off(w.style.height, line)) w.style.height = line;
             // A goalkeeper's column is fuller; the row of the price is lower there.
-            float high = tight ? 22f : 34f, gap = tight ? 1f : 8f; if (Off(r.Cover.style.height, high)) r.Cover.style.height = high; if (Off(r.Cover.style.marginTop, gap)) r.Cover.style.marginTop = gap;
+            float high = tight ? 19f : 32f, gap = tight ? 1f : 6f; if (Off(r.Cover.style.height, high)) r.Cover.style.height = high; if (Off(r.Cover.style.marginTop, gap)) r.Cover.style.marginTop = gap;
         }
 
         static Report Build(View v)
         {
             var r = new Report { Look = Theme.Seal }; var grey = Theme.C(new Color(0.66f, 0.74f, 0.86f, 1f));
-            var f = r.Foot = Flat(); f.name = "FMWindowsFoot"; f.style.display = DisplayStyle.None; string[] names = { "왼발", "오른발", "홈그로운" }; VisualElement row = null;
-            for (int i = 0; i < 3; i++)
+            var f = r.Foot = Flat(); f.name = "FMWindowsFoot"; f.style.display = DisplayStyle.None; string[] names = { "왼발", "오른발", "국가 홈그로운", "클럽 홈그로운" }; VisualElement row = null;
+            for (int i = 0; i < 4; i++)
             {
-                if (i % 2 == 0) { row = Flat(true); r.Rows.Add(row); f.Add(row); } var c = Flat(true); c.style.flexGrow = 1; c.style.flexBasis = 0; if (i == 0) c.style.marginRight = 14; row.Add(c); var n = Ui.Text(names[i], 13.5f); Tight(n); n.style.flexGrow = 1; c.Add(n); Css.Apply(n);
-                var x = Ui.Text("–", i < 2 ? 15 : 13.5f); Tight(x); x.style.flexShrink = 0; x.style.unityTextAlign = TextAnchor.MiddleRight; c.Add(x); Css.Apply(x, true); if (i == 0) r.Left = x; else if (i == 1) r.Right = x; else r.Home = x;
+                if (i != 1) { row = Flat(true); r.Rows.Add(row); f.Add(row); } var c = Flat(true); c.style.flexGrow = 1; c.style.flexBasis = 0; if (i == 0) c.style.marginRight = 14; row.Add(c); var n = Ui.Text(names[i], 13.5f); Tight(n); n.style.flexGrow = 1; n.style.flexShrink = 0; c.Add(n); Css.Apply(n);
+                var x = Ui.Text("–", i < 2 ? 15 : 13.5f); Tight(x); x.style.flexShrink = i < 2 ? 0 : 1; if (i > 1) { x.style.marginLeft = 10; x.style.overflow = Overflow.Hidden; x.style.textOverflow = TextOverflow.Ellipsis; } x.style.unityTextAlign = TextAnchor.MiddleRight; c.Add(x); Css.Apply(x, true); if (i == 0) r.Left = x; else if (i == 1) r.Right = x; else if (i == 2) r.Home = x; else r.Club = x;
             }
             var p = r.Cover = Flat(true); p.name = "FMWindowsPrice"; p.pickingMode = PickingMode.Position; p.style.height = 34; p.style.marginTop = 8; p.style.paddingLeft = 10; p.style.paddingRight = 10; Ui.Radius(p, 6); f.Add(p);
             var h = Ui.Text("이적 시 요구 금액", 13); Tight(h); h.style.flexGrow = 1; h.style.color = grey; p.Add(h); Css.Apply(h); r.Price = Ui.Text("", 14); Tight(r.Price); r.Price.style.flexShrink = 0; p.Add(r.Price); Css.Apply(r.Price, true); v.Layer.hierarchy.Add(f);
@@ -99,7 +104,7 @@ namespace FM27Browser
             r.Bar = Flat(); r.Bar.style.position = Position.Absolute; r.Bar.style.right = 0; r.Bar.style.width = 3; r.Bar.style.backgroundColor = Theme.Accent; Ui.Radius(r.Bar, 2); w.Add(r.Bar); v.Points.Add(o); r.Note = Ui.Text("보고서를 받지 못해 능력치로 대신 표시합니다", 12); r.Note.name = "FMWindowsNote"; Tight(r.Note); r.Note.style.height = 18; r.Note.style.flexShrink = 0; r.Note.style.color = grey; r.Note.style.display = DisplayStyle.None; v.Points.Add(r.Note); Css.Apply(r.Note); Covered(r); return r;
         }
         // Nothing of the player before is left to be seen while the answers about the next one are on their way.
-        static void Wait(View v, Report r) { r.Price.text = r.Home.text = "…"; for (int i = 0; i < v.Points.hierarchy.childCount; i++) v.Points.hierarchy[i].style.display = DisplayStyle.None; }
+        static void Wait(View v, Report r) { r.Price.text = r.Home.text = r.Club.text = "…"; for (int i = 0; i < v.Points.hierarchy.childCount; i++) v.Points.hierarchy[i].style.display = DisplayStyle.None; }
         // Without a report (a player nobody has scouted) the highest and lowest attributes stay.
         static void Words(View v, Report r)
         {
