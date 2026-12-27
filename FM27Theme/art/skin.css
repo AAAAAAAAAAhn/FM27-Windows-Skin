@@ -455,3 +455,10 @@
 
 /* The chosen role: the accent colour in place of the green line of the game. With own colours lines have a colour of their own, so the ground says it too. */
 .list-item-radio-button-style.unity-radio-button-group__child-active { background-color: #1E8BFF38; border-color: #4FA3FF; }
+
+/* ---- During a match: the row of menus is as wide as the game's own (its letters are narrower), so that it stays clear of scoreboards ---- */
+#Left-part .centre-avoid-collapsible, #Left-part .mentality-text { font-size: 13px; }
+#Left-part #mentality-tweaked-state .centre-avoid-collapsible { margin-right: -2px; }
+#Left-part .mentality-text { margin-right: 5px; }
+#Left-part #shouts-label, #Left-part #disabled-shouts-label { margin-right: 2px; }
+#Left-part #tweaks-label { margin-right: -1px; }
