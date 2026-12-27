@@ -99,11 +99,13 @@ namespace FM27Browser
                 case "detach": Tabs.Detach(int.Parse(a), new Vector2(300, 200)); break;
                 case "attach": Tabs.Attach(Windows.All[0], int.Parse(a)); break;
                 case "docdump": foreach (var d in UiFind.Docs()) { if (d.gameObject.name == "MainUIDocument" || d.gameObject.name.Contains("Navigation")) continue; o.AppendLine("=== " + d.gameObject.name); Commands.Dump(d.rootVisualElement, 0, 40, o); } break;
+                case "drop":  // opens the list of a dropdown by the name of what holds it: drop SquadButton
+                    { SIDropdown dl = null; var dh = UiFind.Main().rootVisualElement.Q(a, (string)null); if (dh != null) UiFind.Walk(dh, (e, _) => { if (dl == null) dl = e.TryCast<SIDropdown>(); }); if (dl == null) o.AppendLine("no dropdown"); else dl.ShowDropdown(); break; }
                 case "inline":
                     {
                         // The sizes the game has written into an element itself, for it, what holds it and what stands beside it.
                         string L(StyleLength l) => l.keyword != StyleKeyword.Undefined ? l.keyword.ToString() : l.value.value.ToString("0.#") + (l.value.unit == LengthUnit.Percent ? "%" : "px");
-                        void Say(string head, VisualElement e) { var s = e.style; var r = e.layout; o.AppendLine(head + e.name + " layout " + r.x.ToString("0") + "," + r.y.ToString("0") + " " + r.width.ToString("0") + "x" + r.height.ToString("0") + " | top " + L(s.top) + " bottom " + L(s.bottom) + " height " + L(s.height) + " width " + L(s.width) + " min " + L(s.minHeight) + " max " + L(s.maxHeight)); }
+                        void Say(string head, VisualElement e) { var s = e.style; var r = e.layout; o.AppendLine(head + e.name + " layout " + r.x.ToString("0") + "," + r.y.ToString("0") + " " + r.width.ToString("0") + "x" + r.height.ToString("0") + " | top " + L(s.top) + " bottom " + L(s.bottom) + " height " + L(s.height) + " width " + L(s.width) + " min " + L(s.minHeight) + " max " + L(s.maxHeight) + " | left " + L(s.left) + " right " + L(s.right) + " min " + L(s.minWidth) + " max " + L(s.maxWidth) + " | in use: left " + e.resolvedStyle.left.ToString("0") + " right " + e.resolvedStyle.right.ToString("0") + " width " + e.resolvedStyle.width.ToString("0") + " min " + e.resolvedStyle.minWidth.value.ToString("0") + " max " + e.resolvedStyle.maxWidth.value.ToString("0") + " grow " + e.resolvedStyle.flexGrow); }
                         var ie = UiFind.Main().rootVisualElement.Q(a, (string)null); if (ie == null) { o.AppendLine("none"); break; }
                         for (var u = ie.hierarchy.parent; u != null; u = u.hierarchy.parent) Say("above ", u);
                         var ip = ie.hierarchy.parent; for (int i = 0; i < ip.hierarchy.childCount; i++) Say("beside ", ip.hierarchy[i]); break;

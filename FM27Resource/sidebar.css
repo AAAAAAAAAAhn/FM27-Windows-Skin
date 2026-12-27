@@ -1,0 +1,90 @@
+/* The game's main menu as a bar at the left, for the skin without the plugin (with the plugin its taskbar does this work, and Aside.cs takes these sheets off).
+   The bar hangs from the title bar, whose layer lies under the page; the page leaves the room at its left free. */
+
+/* ---- the bar itself: it begins at the top of the window, with the club at its head, and goes on below the screen's lower edge ---- */
+#MenuTitle { height: 100%; max-height: 100%; }
+#MenuTitle > .panel { height: 85.3px; }
+#MenuTitle > #OverviewTitleBar { height: 100%; }
+/* The game cuts off what goes beyond the title bar, so its box is as high as the screen; the two rows bring their ground along. */
+#OverviewTitleBar .main-navigation-overview-container { flex-grow: 1; background-color: #00000000; background-image: none; border-bottom-width: 0px; padding-left: 76px; }
+#OverviewTitleBar #NavBarBindingSetter { flex-grow: 1; }
+#OverviewTitleBar #PrimaryNavigationBar, #OverviewTitleBar #SecondaryNavigationBar { flex-grow: 0; background-color: #081735FF; background-image: img(s_nav.png); }
+#MenuBar { position: absolute; left: -168px; top: 82px; width: 76px; height: 3000px; padding-top: 6px; flex-grow: 0; justify-content: flex-start; align-items: stretch; background-color: #0B1F49FF; border-right-width: 1px; border-right-color: #7DB6FF40; }
+/* The parts to the left of the menu differ (no club, no way back): with one width for all of them the bar is always in the same place. */
+#MainNav > .row-direction-normal > .row-direction-normal.align-items-center { width: 92px; max-width: 92px; flex-shrink: 0; }
+#MainNav #BindingSetter_NavHistoryIcon { position: absolute; left: -76px; top: -3px; width: 76px; height: 86px; margin: 0px; align-items: center; justify-content: center; background-color: #0B1F49FF; border-right-width: 1px; border-right-color: #7DB6FF40; }
+#OverviewTitleBar #RightAlignedContainer { flex-grow: 1; }
+#OverviewTitleBar #PrimaryNavigationBarClubColours, #OverviewTitleBar #IsEmployedDivider { display: none; }
+
+#MenuBar > * { flex-grow: 0; flex-shrink: 0; }
+
+/* ---- its items: our picture, the word below it, the way to the pages of the screen at the edge ---- */
+#MenuBar .buttongroup { flex-direction: column; align-items: stretch; justify-content: flex-start; flex-grow: 0; }
+#MenuBar #buttons-button-navigation-default { width: 67px; height: 54px; margin-left: 4px; margin-right: 4px; margin-bottom: 1px; padding: 0px; border-radius: 10px; border-width: 1px; border-color: #00000000; }
+#MenuBar #buttons-button-navigation-default:hover { background-color: #FFFFFF14!; }
+#MenuBar #buttons-button-navigation-default.buttongroup__button--active { background-color: #1E8BFF3D; border-color: #7DB6FF59; }
+#MenuBar #MainFrame { flex-direction: column; align-items: center; justify-content: flex-end; width: 65px; height: 52px; padding: 0px; padding-bottom: 3px; background-size: 28px 28px; background-position-x: center; background-position-y: top 5px; background-repeat: no-repeat; }
+#MenuBar #TextVisible { flex-grow: 0; }
+#MenuBar .portal-text { font-size: 12.5px; margin-left: 0px; margin-right: 0px; -unity-text-align: middle-center; }
+#MenuBar #DropdownVisible { position: absolute; right: -1px; top: 8px; }
+#MenuBar #NavigationChip, #MenuBar #Icon { display: none; }
+#PortalButton #MainFrame { background-image: img(app0.png); }
+#SquadButton #MainFrame { background-image: img(app1.png); }
+#ClubTacticsButton #MainFrame { background-image: img(app2.png); }
+#RecruitmentButton #MainFrame { background-image: img(app3.png); }
+#TrainingButton #MainFrame { background-image: img(app4.png); }
+#MenuBar #ClubButton #MainFrame { background-image: img(app5.png); }
+
+/* ---- below them the game's own bookmarks, which stand at the upper right without the skin. The player chooses them and their order with the arrow above them:
+   youth, staff, finances and some thirty more. The game reckons with the width of the list when it decides how many to make, so the list stays wide and lies under the page. ---- */
+#SecondaryNavigationBar > * > .align-items-center > SIVisible { position: absolute; left: -76px; top: 369px; width: 1500px; height: 3000px; }
+#SecondaryNavigationBar SIVisible > #Bookmarks { position: absolute; left: 0px; top: 0px; width: 1500px; height: 3000px; flex-direction: column; align-items: flex-start; justify-content: flex-start; margin: 0px; padding: 0px; border-left-width: 0px; }
+#Bookmarks > * { align-self: flex-start; }
+#BookmarksList { margin-top: 24px; width: 1500px; min-width: 0px; max-width: none; height: auto; max-height: none; }
+#BookmarksList * { max-height: none; }
+#BookmarksList .unity-scroll-view, #BookmarksList #unity-content-and-vertical-scroll-container, #BookmarksList #unity-content-viewport { width: 1500px; height: auto; }
+#BookmarksList #unity-content-container, #BookmarksList #View { flex-direction: column; width: 75px; height: auto; }
+#BookmarksList .virtualised-list__item { width: 75px; height: 49px; }
+#BookmarksList .bookmarks-button-container, #BookmarksList .bookmark-reorder-base { width: 75px; height: 49px; margin: 0px; padding: 0px; }
+#BookmarksList #BookmarkButton { width: 67px; min-width: 67px; height: 48px; min-height: 48px; margin: 0px; margin-left: 4px; padding: 0px; border-radius: 10px; border-width: 0px; background-color: #00000000; background-image: none; align-items: center; justify-content: center; }
+#BookmarksList #BookmarkButton:hover { background-color: #FFFFFF14!; }
+#BookmarksList #BookmarkButton > VisualElement { width: 67px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; }
+#BookmarksList #BookmarkImage { margin: 0px; flex-shrink: 0; }
+#BookmarksList #IndicatorVisible { position: absolute; right: 2px; top: 0px; margin: 0px; }
+#Bookmarks #BookmarksPopupWidget { position: absolute; left: 28px; top: 3px; margin: 0px; }
+#BookmarkImage.ui-concepts-speech-bubble_medium, #BookmarkImage.game-concepts-player_medium, #BookmarkImage.ui-concepts-player-search_medium, #BookmarkImage.game-concepts-transfer_medium, #BookmarkImage.game-concepts-trophy_medium, #BookmarkImage.game-concepts-club-badge_medium, #BookmarkImage.game-concepts-spider-graph_medium, #BookmarkImage.ui-concepts-calendar_medium, #BookmarkImage.ui-concepts-globe_medium, #BookmarkImage.game-concepts-shortlist_medium, #BookmarkImage.game-concepts-staff_size_medium, #BookmarkImage.game-concepts-training-general_medium, #BookmarkImage.game-concepts-youth-squad_medium, #BookmarkImage.game-concepts-squad-planner_small, #BookmarkImage.game-concepts-focus_small, #BookmarkImage.game-concepts-scouting-recommendations, #BookmarkImage.game-concepts-staff_size_small, #BookmarkImage.game-concepts-training-set-pieces_small, #BookmarkImage.game-concepts-adverts-club-ads_small, #BookmarkImage.game-concepts-pitch-club-ads-small, #BookmarkImage.game-concepts-transfer-window-new, #BookmarkImage.game-concepts-staff-roles_small, #BookmarkImage.game-concepts-staff-transfer-acitivity, #BookmarkImage.game-concepts-recruitment-budgets, #BookmarkImage.game-concepts-jobs-white-var, #BookmarkImage.game-concepts-coins_small { width: 67px; min-width: 67px; max-width: 67px; height: 48px; min-height: 48px; background-size: 67px 48px; -unity-background-image-tint-color: #FFFFFFFF!; }
+#BookmarkImage.ui-concepts-speech-bubble_medium { background-image: img(m_msg.png); }
+#BookmarkImage.game-concepts-player_medium { background-image: img(m_first.png); }
+#BookmarkImage.ui-concepts-player-search_medium { background-image: img(m_players.png); }
+#BookmarkImage.game-concepts-transfer_medium { background-image: img(m_transfers.png); }
+#BookmarkImage.game-concepts-trophy_medium { background-image: img(m_competitions.png); }
+#BookmarkImage.game-concepts-club-badge_medium { background-image: img(m_site.png); }
+#BookmarkImage.game-concepts-spider-graph_medium { background-image: img(m_data.png); }
+#BookmarkImage.ui-concepts-calendar_medium { background-image: img(m_cal.png); }
+#BookmarkImage.ui-concepts-globe_medium { background-image: img(m_news.png); }
+#BookmarkImage.game-concepts-shortlist_medium { background-image: img(m_shortlist.png); }
+#BookmarkImage.game-concepts-staff_size_medium { background-image: img(m_staffsearch.png); }
+#BookmarkImage.game-concepts-training-general_medium { background-image: img(m_training.png); }
+#BookmarkImage.game-concepts-youth-squad_medium { background-image: img(m_youth.png); }
+#BookmarkImage.game-concepts-squad-planner_small { background-image: img(m_planner.png); }
+#BookmarkImage.game-concepts-focus_small { background-image: img(m_focus.png); }
+#BookmarkImage.game-concepts-scouting-recommendations { background-image: img(m_scout.png); }
+#BookmarkImage.game-concepts-staff_size_small { background-image: img(m_staff.png); }
+#BookmarkImage.game-concepts-training-set-pieces_small { background-image: img(m_setpiece.png); }
+#BookmarkImage.game-concepts-adverts-club-ads_small { background-image: img(m_trin.png); }
+#BookmarkImage.game-concepts-pitch-club-ads-small { background-image: img(m_trout.png); }
+#BookmarkImage.game-concepts-transfer-window-new { background-image: img(m_window.png); }
+#BookmarkImage.game-concepts-staff-roles_small { background-image: img(m_tasks.png); }
+#BookmarkImage.game-concepts-staff-transfer-acitivity { background-image: img(m_stafftransfers.png); }
+#BookmarkImage.game-concepts-recruitment-budgets { background-image: img(m_budget.png); }
+#BookmarkImage.game-concepts-jobs-white-var { background-image: img(m_jobs.png); }
+#BookmarkImage.game-concepts-coins_small { background-image: img(m_finances.png); }
+
+/* The game opens the list of all bookmarks below the arrow, where the screen is too short for it: beside the bar and higher up there is room. */
+.bookmark-edit-panel-floating-element > * { translate: 78px -365px; }
+
+/* ---- the page beside it. The game reckons with the width of the screen when it lays out its tiles, not with the room: the page keeps that width and is drawn
+   a little smaller, which fits for every shape of screen. ---- */
+#MenuBody > .panel, #ReportBody > .panel { margin-left: 76px; width: 100%; height: 105.27%; scale: 0.95 0.95; transform-origin: left top; }
+/* a match has title bars of its own, without the menu, and its pages keep the whole width */
+#MenuBody > #MatchTactics, #MenuBody > #MatchSetPiecesTool, #MenuBody > #MatchPenaltiesTool, #MenuBody > #MatchOppositionInstructionsTool, #MenuBody > #MatchPlayerReport, #ReportBody > #MatchTactics, #ReportBody > #MatchSetPiecesTool, #ReportBody > #MatchPenaltiesTool, #ReportBody > #MatchOppositionInstructionsTool, #ReportBody > #MatchPlayerReport { margin-left: 0px; height: 100%; scale: 1 1; }

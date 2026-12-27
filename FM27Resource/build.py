@@ -1,12 +1,12 @@
 """Makes the resource skin: a folder the game reads by itself (Documents\\Sports Interactive\\Football Manager 27\\skins), no plugin needed.
 
     python FM27Resource/build.py            -> FM27Resource/out/FM Windows Blue and Dark (or only those named)
-    python FM27Resource/build.py bar        puts the game's main menu at the bottom like a taskbar (it stays at the top otherwise)
     python FM27Resource/build.py colours    first reads the game's own colours again from tools/out/sheets.txt
                                             (debug command "sheets" with the skin off), after an update of the game
 
 The looks come from the same source as the plugin, FM27Theme/art/skin.css. Left out: rules for things only the plugin draws
-(classes fmw-...) and the fonts, which the game does not load safely from a skin folder.
+(classes fmw-...) and the fonts. With the word "font" they come along and look as with the plugin, but then the GAME CRASHES when the
+player goes straight from one skin with fonts to another (Blue to Dark, or to a skin of somebody else); by way of "no skin" it works.
 Light is made only when named, for trying: the game writes the names of players and clubs with a white of its own (text style
 EmbeddedDataStyleSheet), which a skin folder cannot change, so without the plugin they cannot be read on pale ground.
 """
@@ -131,6 +131,7 @@ def game_part():
 
 def picture(p, to):
     """Ui.Tex() of the plugin: the light theme has pictures of its own, the dark one takes the blue out of the drawn grounds."""
+    if p.startswith('m_'): shutil.copy(os.path.join(HERE, 'img', p), to); return  # the bookmarks in the sidebar, make-marks.py
     src = os.path.join(ART, 'img', p)
     if THEME == 'Light':
         own = 'l_wallpaper.jpg' if p == 'wallpaper.jpg' else 'l_' + p[2:] if p.startswith('s_') else p
@@ -146,7 +147,7 @@ SIDES = ('top', 'right', 'bottom', 'left'); CORNERS = ('top-left', 'top-right', 
 def expand(n):
     if n == 'border-radius': return ['border-%s-radius' % c for c in CORNERS]
     if n in ('border-width', 'border-color'): return ['border-%s-%s' % (s, n[7:]) for s in SIDES]
-    if n == 'padding': return ['padding-' + s for s in SIDES]
+    if n in ('padding', 'margin'): return [n + '-' + s for s in SIDES]
     return [n]
 
 
@@ -162,6 +163,7 @@ def value(v, pics, name=''):
     return v
 
 
+FONT = False; fonts = set()
 def skin_part(pics, *files):
     text = re.sub(r'/\*.*?\*/', '', ''.join(open(f, encoding='utf-8').read() for f in files), flags=re.S); rules = []; left = 0
     for sels, body in re.findall(r'([^{}]+)\{([^{}]*)\}', text):
@@ -173,7 +175,9 @@ def skin_part(pics, *files):
             x, y = int(a[1:], 16), int(b[1:], 16); mid = '#' + ''.join('%02X' % (((x >> k & 255) + (y >> k & 255)) // 2) for k in (24, 16, 8, 0))
             props = [(n, mid if n == 'border-color' else v) for n, v in props if n != 'border-top-color']
         for n, v in props:
-            if v.startswith('font('): continue
+            if v.startswith('font('):  # a font read from a folder works only with the older way of setting text
+                if not FONT: continue
+                fonts.add(v[5:-1]); out += ['  %s: var(--fm-windows-%s);' % (n, v[5:-5].lower()), '  -unity-text-generator: standard;']; continue
             if whole:  # the plugin measures the screen; here the picture covers whatever it lies on, for every shape of screen
                 if n == 'background-size': v = 'cover'
                 elif 'top' in v: v = 'center'
@@ -182,25 +186,27 @@ def skin_part(pics, *files):
     return rules, left
 
 
-def make(bar):
+def make():
     pics = set(); game = game_part(); light = [os.path.join(ART, 'light.css')] * (THEME == 'Light')
-    skin, left = skin_part(pics, os.path.join(ART, 'skin.css'), *light, os.path.join(HERE, 'extra.css')); to = os.path.join(OUT, 'FM Windows ' + THEME)
+    skin, left = skin_part(pics, os.path.join(ART, 'skin.css'), *light, os.path.join(HERE, 'extra.css'), os.path.join(HERE, 'sidebar.css')); to = os.path.join(OUT, 'FM Windows ' + THEME)
     if os.path.isdir(to): shutil.rmtree(to)
     os.makedirs(os.path.join(to, 'img'))
-    def write(name, rules):  # the first rule is the mark by which the plugin knows our sheets (Aside.cs)
-        with open(os.path.join(to, name), 'w', encoding='utf-8', newline='\n') as f: f.write('/* FM Windows: made by FM27Resource/build.py, do not edit */\n.fm-windows-skin {\n  --fm-windows: 1;\n}\n' + '\n'.join('%s {\n%s\n}' % (s, '\n'.join(b)) for s, b in rules) + '\n')
-    write('colours.uss', game); write('skin.uss', skin)
-    if bar: write('bar.uss', skin_part(pics, os.path.join(HERE, 'bar.css'))[0])
-    json.dump({'Name': 'FM Windows ' + THEMES[THEME], 'Sheets': ['colours.uss', 'skin.uss'] + ['bar.uss'] * bar}, open(os.path.join(to, 'skin.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    def write(name, rules, head=''):  # the first rule is the mark by which the plugin knows our sheets (Aside.cs)
+        with open(os.path.join(to, name), 'w', encoding='utf-8', newline='\n') as f: f.write('/* FM Windows: made by FM27Resource/build.py, do not edit */\n.fm-windows-skin {\n  --fm-windows: 1;\n}\n' + head + '\n'.join('%s {\n%s\n}' % (s, '\n'.join(b)) for s, b in rules) + '\n')
+    write('colours.uss', game); write('skin.uss', skin, ':root {\n%s}\n' % ''.join('  --fm-windows-%s: url("fonts/%s");\n' % (f[:-4].lower(), f) for f in sorted(fonts)) if fonts else '')  # named once: the game makes a font anew for every place that names the file
+    json.dump({'Name': 'FM Windows ' + THEMES[THEME], 'Sheets': ['colours.uss', 'skin.uss']}, open(os.path.join(to, 'skin.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     for p in pics: picture(p, os.path.join(to, 'img', p))
+    if fonts: os.makedirs(os.path.join(to, 'fonts'))
+    for f in sorted(fonts) + ['LICENSE.txt'] * bool(fonts): shutil.copy(os.path.join(ART, 'font', f), os.path.join(to, 'fonts', f))
     print('%s: %d + %d rules, %d pictures, %d selectors left to the plugin' % (THEME, len(game), len(skin), len(pics), left))
 
 
 def main():
-    global THEME
+    global THEME, FONT
     args = sys.argv[1:]
     if 'colours' in args: read_colours()
-    for THEME in [t for t in THEMES if t in args] or ['Blue', 'Dark']: make('bar' in args)
+    FONT = 'font' in args
+    for THEME in [t for t in THEMES if t in args] or ['Blue', 'Dark']: make()
 
 
 main()
