@@ -114,11 +114,18 @@ namespace FM27Browser
             if (career) { var x = go; go = null; later = x; laterAt = now + 0.7f; }
             else if (Waiting && now > goNext) { goNext = now + 1.5f; Back()?.SimulateButtonClick(false); }
         }
-        // The game can rebuild its menu while the skin goes off; what is still set aside then has to come back.
+        // The game can rebuild its menu while the skin goes off, and there can be two of them for a while; whatever is still set aside then has to come back.
+        // Looked for anew each time, but only in the layer of the title bar: what Look remembers may be the other one.
+        static readonly string[] Aside = { "MenuBar", "BookmarksList" };
         static bool Away()
         {
-            foreach (string n in new[] { "MenuBar", "BookmarksList" }) { var e = Look.Up(root, n); if (e != null && e.style.left.value.value < -5000f) return true; }
-            return false;
+            var bar = Look.Up(root, "MenuTitle"); if (bar == null) return false; bool any = false;
+            foreach (string n in Aside)
+            {
+                var l = UQueryExtensions.Query(bar, n, (string)null).ToList();
+                for (int i = 0; i < l.Count; i++) if (l[i].style.left.value.value < -5000f) { Park(l[i], false); any = true; }
+            }
+            return any;
         }
         // The strips in club colours. While pages change the bar of the career and that of a match day are there together, each with its own.
         static void Strips(bool hide)

@@ -66,11 +66,12 @@ namespace FM27Browser
         static StyleValueHandle Value(StyleSheet s, string v, string name)
         {
             int i; StyleValueType t;
-            // A colour with ! stays as written in every theme, one with ~ only in the presets, one with ^ is what can be read on the accent colour.
+            // A colour with ! stays as written in every theme, one with ~ only in the presets, one with ^ is what can be read on the accent colour,
+            // and one with * marks attributes, which have three own colours.
             if (v[0] == '#')
             {
-                char mark = v[v.Length - 1]; if (!ColorUtility.TryParseHtmlString(v.TrimEnd('!', '~', '^'), out var c)) throw new FormatException("colour"); bool line = name.StartsWith("border"), word = name == "color";
-                if (mark == '^') c = Palette.OnAccent;
+                char mark = v[v.Length - 1]; if (!ColorUtility.TryParseHtmlString(v.TrimEnd('!', '~', '^', '*'), out var c)) throw new FormatException("colour"); bool line = name.StartsWith("border"), word = name == "color";
+                if (mark == '^') c = Palette.OnAccent; else if (mark == '*' && Theme.Own) c = Palette.Marked(c);
                 else if (Theme.Own && mark != '!') { var kind = line ? Palette.Kind.Line : word || name.EndsWith("tint-color") ? Palette.Kind.Letter : Palette.Kind.Ground; c = mark == '~' ? Palette.FromLight(c, kind) : Palette.Map(c, kind); }
                 else if (Theme.Light && mark != '!' && mark != '~') c = line ? Theme.Edge(c) : word ? Theme.Letter(c) : Theme.Flip(c);
                 else if (Theme.Gray && mark != '!') c = Theme.Ash(c);

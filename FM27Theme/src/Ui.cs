@@ -20,8 +20,8 @@ namespace FM27Browser
         public static Texture2D Tex(string name)
         {
             string asked = name; if (Theme.Light) { string l = name.StartsWith("s_") ? "l_" + name.Substring(2) : name == "wallpaper.jpg" ? "l_wallpaper.jpg" : null; if (l != null && Has(l)) name = l; }
-            if (Theme.Own && (asked.StartsWith("s_") || asked == "wallpaper.jpg") && !(asked == "s_green.png" || asked == "s_grass.png" || asked == "s_key.png" || asked == "s_focus.png" || asked == "s_scene.png")) return Mine(name);
-            if (Theme.Gray && (name.StartsWith("s_") || name == "wallpaper.jpg") && !(name.StartsWith("s_btn") || name == "s_green.png" || name == "s_grass.png")) return Gray(name);
+            if (Theme.Own && (asked.StartsWith("s_") || asked == "wallpaper.jpg") && !(asked == "s_green.png" || asked == "s_grass.png" || asked == "s_scene.png")) return Mine(name);
+            if (Theme.Gray && (name.StartsWith("s_") || name == "wallpaper.jpg") && !(name.StartsWith("s_btn") || name == "s_pref.png" || name == "s_green.png" || name == "s_grass.png")) return Gray(name);
             if (name.StartsWith("t_") && (Theme.Light || Theme.Gray || Theme.Own)) return Tile(name);
             return Raw(name);
         }

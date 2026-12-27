@@ -24,3 +24,12 @@
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active *, .inputs-combobox-default-default-primary #SelectionField * { -unity-background-image-tint-color: #FFFFFF^; }
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF^; }
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF^; border-color: #FFFFFF^; }
+
+/* The marked attributes have three colours of their own (*), the same with and without the ball. */
+.attributes-row-number-key-oop { background-color: #FFFFFF00; background-image: img(s_key.png); border-left-width: 3px; border-left-color: #35E08A*; }
+.attributes-row-number-preference-oop { background-color: #FFFFFF00; background-image: img(s_pref.png); border-left-width: 3px; border-left-color: #3DA0FF*; }
+.attributes-row-number-training-focus { border-left-width: 3px; border-left-color: #F5A207*; }
+.attributes-key-key-oop { background-color: #25B873*; border-radius: 4px; }
+.attributes-key-preferable-oop { background-color: #2E8BFF*; border-radius: 4px; }
+.attributes-key-training-focus { background-color: #F5A207*; border-radius: 4px; }
+.attributes-key-swatch { border-left-width: 0px; }

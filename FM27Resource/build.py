@@ -135,7 +135,7 @@ def picture(p, to):
     if THEME == 'Light':
         own = 'l_wallpaper.jpg' if p == 'wallpaper.jpg' else 'l_' + p[2:] if p.startswith('s_') else p
         if os.path.exists(os.path.join(ART, 'img', own)): src = os.path.join(ART, 'img', own)
-    if THEME != 'Dark' or not (p.startswith('s_') or p == 'wallpaper.jpg') or p.startswith('s_btn') or p in ('s_green.png', 's_grass.png'): shutil.copy(src, to); return
+    if THEME != 'Dark' or not (p.startswith('s_') or p == 'wallpaper.jpg') or p.startswith('s_btn') or p in ('s_pref.png', 's_green.png', 's_grass.png'): shutil.copy(src, to); return
     im = Image.open(src); q = np.asarray(im.convert('RGBA')).astype(float); rgb_ = q[..., :3]; hi, lo = rgb_.max(-1), rgb_.min(-1); l = (hi + lo) / 510
     k = np.where(l > .55, 1, .52 + .48 * np.clip((l - .25) / .30, 0, 1)); v = (.03 * (1 - l) + l * k) * 255
     out = np.where((q[..., 2] >= hi)[..., None], np.minimum(255, v[..., None] * (.95, .98, 1.06)), rgb_); q[..., :3] = out
@@ -152,7 +152,7 @@ def expand(n):
 
 def value(v, pics, name=''):
     if v.startswith('#'):
-        mark = v[-1]; c = one(v.rstrip('!~^')[1:])  # ! stays as written, ~ too in our own themes, ^ is what can be read on the accent
+        mark = v[-1]; c = one(v.rstrip('!~^*')[1:])  # ! stays as written, ~ too in our own themes, ^ is what can be read on the accent
         if mark == '^': c = (1., 1., 1., 1.)
         elif THEME == 'Light' and mark not in '!~': c = (edge if name.startswith('border') else letter if name == 'color' else flip)(c)
         elif THEME == 'Dark' and mark != '!': c = ash(c)

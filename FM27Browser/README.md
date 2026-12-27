@@ -1,4 +1,4 @@
-# FM Browser Plugin 2.8.3
+# FM Browser Plugin 2.8.4
 
 Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입니다. 화면을 탭과 창으로 여는 **브라우저 기능**과, 게임 전체를 다시 디자인한 **FM Windows 스킨**이 함께 들어 있습니다.
 
@@ -42,7 +42,7 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 시작 메뉴의 `색상` 탭에서 고릅니다. Dock과 저사양 구성에서는 **Ctrl+Shift+U**로 색상 창이 열립니다.
 
 - `블루`, `라이트`, `다크`는 기본 테마이고, `내 색상`은 직접 만드는 테마입니다.
-- 내 색상은 메인, 창·카드, 막대, 강조, 글자, 테두리 여섯 가지입니다. 색 상자와 색상 띠를 끌거나 `#FF0000`처럼 값을 적습니다.
+- 내 색상은 메인, 창·카드, 막대, 강조, 글자, 테두리와 능력치 표시 색(중요, 선호, 훈련) 아홉 가지입니다. 능력치 표시 색은 강조 색을 따라가지 않고 따로 정합니다. 색 상자와 색상 띠를 끌거나 `#FF0000`처럼 값을 적습니다.
 - 평점과 포지션처럼 뜻이 있는 색은 바뀌지 않습니다. 컨디션·경기력·피로도·사기 숫자는 테마마다 색 조합이 다르고, 나쁘면 빨강 계열, 좋으면 테마 색입니다.
 - 글자 색이 바탕과 비슷하면 안내가 나옵니다. 색상 창은 어떤 색을 골라도 읽을 수 있습니다.
 - 기본 테마를 누르면 바로 돌아가고, 만든 색은 남아 있습니다.
@@ -130,7 +130,7 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 - `[Desktop] Pinned`: 고정한 아이콘과 순서. 비우면 처음 배치
 - `[Desktop] Style`: `Taskbar` 또는 `Dock`
 - `[Desktop] Theme`: `Blue`, `Light`, `Dark`, `Custom`(내 색상)
-- `[Colours] Main`, `Panel`, `Bar`, `Accent`, `Font`, `Line`: 내 색상 (예: `#FF0000`)
+- `[Colours] Main`, `Panel`, `Bar`, `Accent`, `Font`, `Line`, `Vital`, `Prefer`, `Training`: 내 색상 (예: `#FF0000`)
 - `[Colours] Key`: 색상 창 단축키
 - `[Memory] Clean`: `false`면 다 쓴 메모리를 대신 비우지 않습니다
 - `[Desktop] Numbers`: `false`면 선수 목록에 숫자 대신 게임 아이콘이 나옵니다

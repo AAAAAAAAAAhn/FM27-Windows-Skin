@@ -17,12 +17,15 @@ namespace FM27Browser
             var l = UQueryExtensions.Query(root, (string)null, Frame).ToList(); if (l.Count > 0) Names(root, on);
             for (int i = 0; i < l.Count; i++)
             {
-                Tile(l[i], on); var p = l[i].Q("PersonImage", (string)null)?.TryCast<Image>(); if (p == null) continue; Texture t = p.image; if (t == null || t.width < 9) { if (on) continue; t = null; }
+                Tile(l[i], on && !Placed(l[i])); var p = l[i].Q("PersonImage", (string)null)?.TryCast<Image>(); if (p == null) continue; Texture t = p.image; if (t == null || t.width < 9) { if (on) continue; t = null; }
                 bool whole = on && t != null && Fills(t); if (whole == l[i].ClassListContains(Whole)) continue; if (whole) l[i].AddToClassList(Whole); else l[i].RemoveFromClassList(Whole);
             }
         }
         // In the preview the frame is higher than wide, which no picture is. Cut-outs and photos get the same square: in the middle of the height and as
         // far from the left edge as from the upper one.
+        // Not on the player screen: FM27Skin gives the photo its place there. While that screen opens the frame can be high for a moment, and the margins
+        // from then stayed and pushed the photo to the right.
+        static bool Placed(VisualElement e) { for (; e != null; e = e.hierarchy.parent) if (e.ClassListContains("fmw-player")) return true; return false; }
         const string Square = "fmw-square";
         static void Tile(VisualElement frame, bool on)
         {

@@ -14,9 +14,10 @@ namespace FM27Browser
         {
             new Slot { Key = "Main", Name = "메인", Note = "화면 바탕" }, new Slot { Key = "Panel", Name = "창·카드", Note = "목록과 정보가 놓이는 곳" }, new Slot { Key = "Bar", Name = "막대", Note = "작업 표시줄과 위쪽 제목" },
             new Slot { Key = "Accent", Name = "강조", Note = "단추와 고른 항목" }, new Slot { Key = "Font", Name = "글자", Note = "제목과 본문" }, new Slot { Key = "Line", Name = "테두리", Note = "칸을 나누는 선" },
+            new Slot { Key = "Vital", Name = "중요", Note = "역할에 중요한 능력치" }, new Slot { Key = "Prefer", Name = "선호", Note = "역할이 선호하는 능력치" }, new Slot { Key = "Training", Name = "훈련", Note = "집중 훈련 중인 능력치" },
         };
         public static readonly string[] Presets = { "Blue", "Light", "Dark" }; public static readonly string[] Titles = { "블루", "라이트", "다크" };
-        static readonly string[][] seeds = { new[] { "#0A1A3C", "#15336A", "#0C2350", "", "#F4F8FF", "#5FA4FF" }, new[] { "#E4EEFA", "#F1F7FE", "#D6E6F8", "", "#10294D", "#7FAEE6" }, new[] { "#15171B", "#24272D", "#1B1D22", "", "#F2F4F7", "#5A616D" } };
+        static readonly string[][] seeds = { new[] { "#0A1A3C", "#15336A", "#0C2350", "", "#F4F8FF", "#5FA4FF", "#25D07C", "#3D94FF", "#F5A207" }, new[] { "#E4EEFA", "#F1F7FE", "#D6E6F8", "", "#10294D", "#7FAEE6", "#25D07C", "#3D94FF", "#F5A207" }, new[] { "#15171B", "#24272D", "#1B1D22", "", "#F2F4F7", "#5A616D", "#25D07C", "#3D94FF", "#F5A207" } };
 
         public static void Bind(ConfigFile c) { for (int i = 0; i < Slots.Length; i++) Slots[i].Entry = c.Bind("Colours", Slots[i].Key, "", "내 색상: " + Slots[i].Name + " (" + Slots[i].Note + ", #RRGGBB)"); }
         public static string Seed(int preset, int slot) => slot == 3 ? Core.AccentHex.Value : seeds[preset][slot];
@@ -30,6 +31,9 @@ namespace FM27Browser
         public static void Start(int preset) { for (int i = 0; i < Slots.Length; i++) Slots[i].Entry.Value = Parse(Seed(preset, i), out var c) ? Hex(c) : "#1E8BFF"; }
 
         public static Color Main => Slots[0].Now; public static Color Panel => Slots[1].Now; public static Color Bar => Slots[2].Now; public static Color Accent => Slots[3].Now; public static Color Font => Slots[4].Now; public static Color Line => Slots[5].Now;
+        // The marked attributes: colours with a meaning, so they do not follow the accent. In the style sheet they are the green, the blue and the orange that end in *.
+        public static Color Vital => Slots[6].Now; public static Color Prefer => Slots[7].Now; public static Color Training => Slots[8].Now;
+        public static Color Marked(Color c) { Theme.Hsl(c, out float h, out _, out _); var r = h < 80f ? Training : h < 185f ? Vital : Prefer; r.a = c.a; return r; }
         public static bool Pale;  // a bright main colour: the pictures and rules of the light theme are the starting point
         public static float Light(Color c) { var q = c.linear; return 0.2126f * q.r + 0.7152f * q.g + 0.0722f * q.b; }
         public static float Contrast(Color a, Color b) { float x = Light(a), y = Light(b); return (Mathf.Max(x, y) + 0.05f) / (Mathf.Min(x, y) + 0.05f); }
@@ -59,7 +63,7 @@ namespace FM27Browser
         // The drawn grounds: the light and shade of the picture stay, its colour becomes one of ours.
         public static void Paint(string name, Color32[] p)
         {
-            string n = name.Substring(name.IndexOf('_') + 1); var to = name.EndsWith("wallpaper.jpg") ? Main : n.StartsWith("btn") || n.StartsWith("pref") || n.StartsWith("choice") ? Accent : n.StartsWith("bar") || n.StartsWith("nav") || n.StartsWith("frost") ? Bar : Panel;
+            string n = name.Substring(name.IndexOf('_') + 1); var to = name.EndsWith("wallpaper.jpg") ? Main : n.StartsWith("pref") ? Prefer : n.StartsWith("key") ? Vital : n.StartsWith("focus") ? Training : n.StartsWith("btn") || n.StartsWith("choice") ? Accent : n.StartsWith("bar") || n.StartsWith("nav") || n.StartsWith("frost") ? Bar : Panel;
             Theme.Hsl(to, out float h, out float s, out float l); long sum = 0, count = 0; for (int i = 0; i < p.Length; i += 7) if (p[i].a > 20) { sum += Tone(p[i]); count++; } float mean = count == 0 ? 0.5f : sum / (510f * count);
             var table = new Color32[511]; for (int i = 0; i < 511; i++) table[i] = Theme.Rgb(h, s, Mathf.Clamp01(l + (i / 510f - mean) * 0.75f));
             for (int i = 0; i < p.Length; i++) { var c = p[i]; if (c.a == 0) continue; var t = table[Tone(c)]; t.a = c.a; p[i] = t; }

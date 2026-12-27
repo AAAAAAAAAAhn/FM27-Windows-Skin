@@ -39,7 +39,7 @@ namespace FM27Browser
             if (mine) Edit(); else
             {
                 var b = Box(); b.style.marginTop = 26; page.Add(b); Say(b, "내 색상 만들기", 15, Ink, true).style.marginBottom = 6;
-                Say(b, "메인, 창·카드, 막대, 강조, 글자, 테두리 색을 직접 고를 수 있습니다. #FF0000 처럼 색상 값을 적어도 됩니다.", 13, Soft).style.marginBottom = 14;
+                var what = Say(b, "메인, 창·카드, 막대, 강조, 글자, 테두리와 중요, 선호, 훈련 능력치 색을 직접 고를 수 있습니다. #FF0000 처럼 색상 값을 적어도 됩니다.", 13, Soft).style; what.whiteSpace = WhiteSpace.Normal; what.marginBottom = 14;
                 var r = Box(true); b.Add(r); Button(r, "지금 테마(" + Theme.Title + ")에서 시작하기", Begin); if (Palette.Made) Say(r, "이미 만든 내 색상은 새로 바뀝니다", 12, Soft).style.marginLeft = 12;
             }
             try { Ui.ApplyFont(page); } catch { }
@@ -95,7 +95,7 @@ namespace FM27Browser
         public static void Toggle() { if (Open) Close(); else if (Host == null || !Host()) Show(); }
         public static void Show()
         {
-            var root = Ui.Root; if (root == null || root.panel == null) return; Close(); var w = window = new VisualElement { name = "FMWindowsColourWindow" }; var q = w.style; q.position = Position.Absolute; q.width = 728; q.left = root.worldBound.width / 2 - 364; q.top = Mathf.Max(20f, root.worldBound.height / 2 - 260); q.backgroundColor = Theme.C(new Color(0.035f, 0.10f, 0.24f, 1f)); Ui.Radius(w, 12); Ui.Border(w, new Color(0.55f, 0.76f, 1f, 0.38f)); Ui.Pad(w, 18, 16);
+            var root = Ui.Root; if (root == null || root.panel == null) return; Close(); var w = window = new VisualElement { name = "FMWindowsColourWindow" }; var q = w.style; q.position = Position.Absolute; q.width = 728; q.left = root.worldBound.width / 2 - 364; q.top = Mathf.Max(20f, root.worldBound.height / 2 - 330); q.backgroundColor = Theme.C(new Color(0.035f, 0.10f, 0.24f, 1f)); Ui.Radius(w, 12); Ui.Border(w, new Color(0.55f, 0.76f, 1f, 0.38f)); Ui.Pad(w, 18, 16);
             w.Add(Build()); var foot = Box(true); foot.style.justifyContent = Justify.SpaceBetween; foot.style.marginTop = 12; w.Add(foot); Say(foot, "여닫기: " + Core.ColourKey.Value, 12, Soft); Button(foot, "닫기", Close); root.Add(w); try { Ui.ApplyFont(w); } catch { } w.BringToFront(); KeyGuard.Block(true);
         }
         public static void Close() { if (window == null) return; if (saveAt > 0) Save(); if (box != null) try { box.Blur(); } catch { } window.RemoveFromHierarchy(); window = null; page = null; KeyGuard.Block(false); }
@@ -129,6 +129,7 @@ namespace FM27Browser
         public static string Debug(string a)
         {
             if (a == "open") { Toggle(); return "open " + Open + " page " + Shown; }
+            if (a == "window") { Show(); return "open " + Open; }
             Vector2 At(string x, string y) { var i = System.Globalization.CultureInfo.InvariantCulture; return new Vector2(float.Parse(x, i) * Screen.width, (1f - float.Parse(y, i)) * Screen.height); }
             if (a.StartsWith("click ")) { var q = a.Split(' '); var p = At(q[1], q[2]); return "taken " + Pointer(p, true, true, false) + " " + Pointer(p, false, false, true); }
             if (a.StartsWith("drag ")) { var q = a.Split(' '); Pointer(At(q[1], q[2]), true, true, false); Pointer(At(q[3], q[4]), false, true, false); return "taken " + Pointer(At(q[3], q[4]), false, false, true); }

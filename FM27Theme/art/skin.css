@@ -125,8 +125,8 @@
 .data_display-player-report-header-squad-number-type-standard .sitext { white-space: nowrap; margin-left: 0px; margin-right: 0px; margin-top: 0px; margin-bottom: 4px; padding: 0px; flex-shrink: 0; font-size: 16px; letter-spacing: 0px; -unity-text-align: middle-center; }
 .frames-player-attributes-full-block-size-max-rows { background-image: img(s_block.png); border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 14px; }
 .frames-player-attributes-full-block-size-max-rows .condensed-xs-regular { color: #8CCBFF; -unity-font-definition: font(Pretendard-Bold.ttf); }
-.attributes-row-number-key { background-color: #FFFFFF00; background-image: img(s_key.png); border-left-width: 3px; border-left-color: #35E08A; }
-.attributes-row-number-preference { background-color: #FFFFFF00; background-image: img(s_pref.png); border-left-width: 3px; border-left-color: #3DA0FF; }
+.attributes-row-number-key { background-color: #FFFFFF00; background-image: img(s_key.png); border-left-width: 3px; border-left-color: #35E08A*; }
+.attributes-row-number-preference { background-color: #FFFFFF00; background-image: img(s_pref.png); border-left-width: 3px; border-left-color: #3DA0FF*; }
 .attributes-row-number-training-focus { background-color: #FFFFFF00; background-image: img(s_focus.png); }
 /* The progress report has the figure in a cell of its own beside the name, painted flat: a square at the end of a line that fades out. */
 .attributes-row-number-key-no-border, .attributes-row-number-preference-no-border, .attributes-row-number-training-focus-no-border { background-color: #FFFFFF00; }
@@ -134,8 +134,8 @@
 /* The line of totals under a table: its words stood at the lower edge, its rating in the middle. */
 #column-footers .streamed-table__cell { justify-content: center; }
 .attributes-row-number .data_display-string-thematic-accent { background-color: #05153CE6; border-radius: 7px; }
-.attributes-key-key { background-color: #25B873; border-radius: 4px; }
-.attributes-key-preferable { background-color: #2E8BFF; border-radius: 4px; }
+.attributes-key-key { background-color: #25B873*; border-radius: 4px; }
+.attributes-key-preferable { background-color: #2E8BFF*; border-radius: 4px; }
 .attributes-key-ip { background-color: #05153CE6; border-color: #7DB6FF59; border-radius: 10px; }
 
 /* ---- Squad: action cards on top, picked position in the colours of the board ---- */
