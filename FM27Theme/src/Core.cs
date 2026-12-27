@@ -15,7 +15,7 @@ namespace FM27Browser
     {
         public const string Version = "2.8.2";
         public static ManualLogSource L; public static ConfigFile File;
-        public static ConfigEntry<bool> Enabled, HomeNew, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
+        public static ConfigEntry<bool> Enabled, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
         public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;
         public static bool HasBrowser, HasSkin;  // set by those plugins when they load
         public static bool SkinOn => HasSkin && DeskEnabled.Value;
@@ -41,7 +41,7 @@ namespace FM27Browser
             ShowNumbers = c.Bind("Desktop", "Numbers", true, "선수 목록의 컨디션, 경기 감각, 사기 아이콘을 숫자로 표시 (끄면 게임 아이콘)"); UseFont = c.Bind("Desktop", "Pretendard", true, "Pretendard 글꼴 사용 (끄면 게임 글꼴)");
             ShowSplash = c.Bind("Desktop", "Splash", true, "게임을 켤 때 FM Windows 로고 화면 보이기");
             Told = c.Bind("Colours", "Told", false, "저사양 구성에서 색상 창 단축키를 이미 알려 주었는지 (자동 저장)");
-            HomeNew = c.Bind("Home", "NewLayout", true, "홈 화면을 세 칸 배치로 보기 (false: 게임 원래 홈)"); HomePage = c.Bind("Home", "Blocks", "League,Fixtures,Team", "홈의 큰 칸 셋(왼쪽 위, 왼쪽 아래, 가운데): League, Fixtures, Team, Stats, News, Messages (게임 안에서 칸의 화살표로 바꿈)");
+            HomeNew = c.Bind("Home", "NewLayout", true, "홈 화면을 세 칸 배치로 보기 (false: 게임 원래 홈)"); GameChart = c.Bind("Player", "GameChart", false, "선수 화면의 능력 그래프를 게임 원래의 여덟 항목 그래프로 보기 (false: 스킨의 일곱 항목 그래프, 게임 안에서는 그래프 구석의 단추)"); HomePage = c.Bind("Home", "Blocks", "League,Fixtures,Team", "홈의 큰 칸 셋(왼쪽 위, 왼쪽 아래, 가운데): League, Fixtures, Team, Stats, News, Messages (게임 안에서 칸의 화살표로 바꿈)");
             Clean = c.Bind("Memory", "Clean", true, "플러그인들이 쓰고 버린 메모리가 1GB 넘게 쌓이면 뒤에서 비우기");
             Palette.Bind(c); ColourKey = c.Bind("Colours", "Key", "Ctrl+Shift+U", "색상 창 여닫기 단축키");
             Updates = c.Bind("Update", "Check", true, "새 버전이 나오면 게임 안에서 알리기 (GitHub에서 버전만 확인하며, 누르기 전에는 내려받지 않습니다)");

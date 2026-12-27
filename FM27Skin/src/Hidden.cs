@@ -46,7 +46,7 @@ namespace FM27Browser
         static void Press(VisualElement root)
         {
             var m = Mouse.current; if (m == null || !m.leftButton.wasPressedThisFrame || pages.Count == 0) return; var at = m.position.ReadValue(); var p = RuntimePanelUtils.ScreenToPanel(root.panel, new Vector2(at.x, Screen.height - at.y));
-            var hit = root.panel.Pick(p); if (hit == null || Pressed(hit)) return; foreach (var g in pages.Values) for (int i = 0; i < 2; i++) if (g.Tab[i].panel != null && (hit.Pointer == g.Tab[i].Pointer)) { hiddenTab = i == 1; foreach (var x in pages.Values) { Mark2(x); x.Next = 0; } return; }
+            var hit = root.panel.Pick(p); if (hit == null || Pressed(hit) || Swapped(hit)) return; foreach (var g in pages.Values) for (int i = 0; i < 2; i++) if (g.Tab[i].panel != null && (hit.Pointer == g.Tab[i].Pointer)) { hiddenTab = i == 1; foreach (var x in pages.Values) { Mark2(x); x.Next = 0; } return; }
         }
 
         public static void Tab(bool on) { hiddenTab = on; foreach (var x in pages.Values) { Mark2(x); x.Next = 0; } }

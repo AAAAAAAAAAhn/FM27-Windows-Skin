@@ -39,6 +39,17 @@ namespace FM27Browser
         {
             var l = t.Get()?.TryCast<Il2CppSystem.Collections.Generic.List<SI.Core.TypedValue>>(); if (l == null) return t.AsString(); string w = l.Count + " items"; for (int i = 0; i < l.Count && i < 4; i++) w += " | " + l[i].DataType?.Name + ":" + l[i].AsString(); return w;
         }
+        // What an object of the game holds, a few levels down (the chart and the paths of its corners).
+        public static void Inside(object x, int d, int max, System.Text.StringBuilder o)
+        {
+            if (x == null || o.Length > 30000) return; string pad = new string(' ', d * 2);
+            foreach (var p in x.GetType().GetProperties(System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.DeclaredOnly))
+            {
+                if (p.GetIndexParameters().Length > 0 || !p.CanRead) continue; object v; try { v = p.GetValue(x); } catch { continue; } if (v == null) continue; o.AppendLine(pad + p.Name + " : " + p.PropertyType.Name + " = " + v);
+                if (d >= max || v is string || v.GetType().IsPrimitive || v.GetType().IsEnum) continue; int n = 0; var c = v.GetType().GetProperty("Count") ?? v.GetType().GetProperty("Length"); var at = v.GetType().GetProperty("Item");
+                if (c != null && at != null) { n = Convert.ToInt32(c.GetValue(v)); for (int i = 0; i < n && i < 10; i++) try { var e = at.GetValue(v, new object[] { i }); o.AppendLine(pad + " [" + i + "] " + e); Inside(e, d + 1, max, o); } catch { } } else if ((v.GetType().Namespace ?? "").StartsWith("SI.") || (v.GetType().Namespace ?? "").StartsWith("FM.")) Inside(v, d + 1, max, o);
+            }
+        }
         // What the parts above and below an element ask for.
         public static void Paths(UnityEngine.UIElements.VisualElement at, System.Text.StringBuilder o)
         {
