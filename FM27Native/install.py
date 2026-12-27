@@ -5,7 +5,7 @@ import hashlib, json, os, re, shutil, subprocess, sys, tempfile, zlib
 from bundle import Bundle
 from patch import FILE, WORK, build
 
-GAME = 'C:/Program Files (x86)/Steam/steamapps/common/Football Manager 27'
+GAME = os.environ.get('FM27_DIR') or 'C:/Program Files (x86)/Steam/steamapps/common/Football Manager 27'
 HERE = 'fm_Data/StreamingAssets/aa'
 
 
