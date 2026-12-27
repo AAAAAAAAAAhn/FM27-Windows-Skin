@@ -53,3 +53,9 @@ for name, word in WORDS.items():
     d = ImageDraw.Draw(im); size = 12.5; f = font
     while d.textlength(word, f) > W - 2 * K: size -= .5; f = ImageFont.truetype(font.path, round(size * K))
     d.text((W / 2, 38.5 * K), word, (235, 240, 248, 255), f, 'mm'); im.save(os.path.join(OUT, 'm_%s.png' % name))
+
+# The soles beside the numbers of the feet on a player's page: the left one, and the same turned over.
+n = 384; im = Image.new('RGBA', (n, n)); d = ImageDraw.Draw(im); c = (125, 182, 255, 255); e = lambda x, y, r, q: d.ellipse([(x - r) * 3, (y - q) * 3, (x + r) * 3, (y + q) * 3], c)
+e(60, 58, 27, 27); e(65, 98, 19, 22); d.polygon([(33 * 3, 60 * 3), (87 * 3, 60 * 3), (84 * 3, 98 * 3), (46 * 3, 98 * 3)], c)
+for x, y, r, q in ((82, 18, 11, 13), (61, 17, 7.5, 9), (46, 23, 6.5, 8), (34, 32, 6, 7), (26, 43, 5, 6)): e(x, y, r, q)
+im = im.resize((96, 96), Image.LANCZOS); im.save(os.path.join(OUT, 'm_footl.png')); im.transpose(Image.FLIP_LEFT_RIGHT).save(os.path.join(OUT, 'm_footr.png'))

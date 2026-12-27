@@ -66,8 +66,12 @@
 #PlayerReport.panel #GridSafeArea { flex-direction: row; align-items: stretch; }
 #PlayerReport.panel #ReportHeader { width: 20%; min-width: 262px; max-width: 460px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; }
 #PlayerReport.panel #content-container { flex-grow: 0; flex-shrink: 0; width: 100%; height: 127.4%; padding-top: 0px; scale: 0.785 0.785; transform-origin: left top; }
-#PlayerReport.panel #PersonPictureFrame { height: 304px; padding-left: 0px; padding-right: 0px; }
-#PlayerReport.panel #PersonPictureFrame #PersonPicture { width: 284px; height: 284px; }
+/* as wide as the card, whatever that is */
+#PlayerReport.panel #PersonPictureFrame { width: 100%; height: 318px; padding: 0px; margin-bottom: 8px; flex-shrink: 0; }
+/* the narrower card of small windows and 4:3 */
+#PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame { height: 266px; }
+#PlayerReport.panel #PersonPictureFrame > #PictureTeamRemapper { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
+#PlayerReport.panel #PersonPictureFrame #PersonPicture { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; width: auto; height: auto; margin: 0px; padding: 0px; border-width: 0px; border-radius: 14px; background-image: none; }
 #PlayerReport.panel #report-player-banner-max, #PlayerReport.panel #report-player-banner-min { width: 300px; }
 #PlayerReport.panel #report-player-banner-max > *, #PlayerReport.panel #report-player-banner-max .sibutton { max-width: 268px; }
 /* The form of the card the game takes on a screen as tall as it is wide (4:3), stacked in the same way. */
@@ -83,8 +87,6 @@
 #PlayerReport.panel #report-player-banner-min #Frame > .row-direction-normal { flex-wrap: wrap; }
 
 /* a narrower card in small windows and on 4:3 */
-#PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame { height: 252px; }
-#PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame #PersonPicture, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame #PersonPicture { width: 232px; height: 232px; }
 #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid { width: 256px; }
 #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid > #Frame, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid #Frame > .row-direction-normal, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min #Frame, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min #PersonNameNumberFrame, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min #Frame > .row-direction-normal, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min #FrameActions, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min #FrameActions > *, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid > #Frame, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid #Frame > .row-direction-normal, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min #Frame, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min #PersonNameNumberFrame, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min #Frame > .row-direction-normal, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min #FrameActions, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min #FrameActions > * { width: 224px; }
 #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid #data_display-cell-standard-regular-1, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid #data_display-cell-standard-regular-1 { max-width: 224px; }
@@ -132,6 +134,8 @@
 /* the game gives the chart's box a least width of its own: the card is the share of it that is as wide as the roles below */
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > .flex-grow-class { left: 0px; top: 0px; bottom: 0px; width: 77.2%; padding: 6px; }
 #PlayerReport.panel .spider-chart-label-name { flex-shrink: 0; overflow: visible; font-size: 13px; letter-spacing: -0.5px; }
+/* the longest name stands at the left of the chart: room for it, and as much at the right so that the chart stays in the middle */
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded #SpiderChart { margin-left: 26px; margin-right: 26px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #InfoBlockFrame { left: 50.8%; margin-left: 140px; right: 28.8%; margin-right: 18px; top: 0px; bottom: 50.6%; margin-bottom: -290px; }
 /* small windows and 4:3 have another arrangement of the sheet, without the chart */
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact { background-image: none; background-color: #00000000; border-width: 0px; padding: 0px; }
@@ -149,3 +153,118 @@
 /* The list of a menu is as wide as its box: the box is at least as wide as the button it opens from, and the button on the card is a wide one. */
 #FloatingElement .floating-element > .cascading-menu { min-width: 100%; }
 #FloatingElement .floating-element > .cascading-menu > .cascading-menu__folder { flex-grow: 1; }
+
+/* Parts that only the changed screen files have (FM27Native): the tab of the hidden attributes beside the chart, and in the place of the feet
+   their numbers, home-grown and the asking price. The files keep all of it hidden; it shows only here. */
+#FMWFeet, #FMWTabs > #TabButtons, #FMWCardFace, #FMWShirtFace { display: flex; }
+.fwn-game { display: none; }
+.fwn-row { height: 25px; align-items: center; flex-shrink: 0; }
+.fwn-column { flex-basis: 0; }
+.fwn-name { flex-grow: 1; }
+#FMWFeet { margin-top: 2px; }
+#FMWFootLeft { margin-right: 14px; }
+#FMWSoleLeft, #FMWSoleRight { width: 19px; height: 19px; margin-right: 5px; flex-shrink: 0; }
+#FMWSoleLeft { background-image: img(m_footl.png); }
+#FMWSoleRight { background-image: img(m_footr.png); }
+#FMWPrice { height: 32px; margin-top: 8px; padding-left: 10px; padding-right: 10px; border-radius: 6px; align-items: center; justify-content: center; background-color: #3B95FF33; }
+#FMWPriceName { margin-right: 10px; }
+#FMWPrice:hover { background-color: #3B95FF4D; }
+#FMWPrice > .unity-base-field__input, #FMWPrice #unity-checkmark { display: none; }
+#FMWPriceValue { color: #5CD67A; }
+#FMWTabs > #TabButtons { flex-shrink: 0; margin-bottom: 6px; }
+.fwn-tab { flex-grow: 1; flex-basis: 0; height: 32px; align-items: center; justify-content: center; border-radius: 8px; margin-left: 3px; margin-right: 3px; background-color: #3B95FF1F; }
+.fwn-tab:hover { background-color: #3B95FF40; }
+#FMWAbility { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: #FFFFFF1F; }
+#FMWMind0 { margin-right: 18px; }
+#FMWAbilityCA, #FMWAbilityPA { align-items: center; }
+#PlayerReport.panel #FMWHidden #FMWValueCA, #PlayerReport.panel #FMWHidden #FMWValuePA { font-size: 28px; color: #5CD67A; }
+#FMWHidden { padding-left: 8px; padding-right: 8px; padding-top: 4px; }
+
+/* the photo before a name in a list, and the card on the pitch in place of the shirt */
+#FMWFace { display: none; }
+.streamed-table__row #FMWFace { display: flex; width: 30px; height: 30px; flex-shrink: 0; margin-right: 6px; border-radius: 6px; overflow: hidden; }
+#FMWFacePicture, #FMWCardPhotoPicture, #FMWCardMatchPhoto, #FMWCardMatchPhotoPicture { flex-grow: 1; }
+.streamed-table__row .fwn-pictured #FMWFace { display: none; }
+#FMWCard { position: absolute; left: -2px; right: -2px; top: -17px; bottom: 0px; }
+/* five lines of players stand closer together than a card is high */
+.fwn-position { scale: 0.88; }
+.fwn-shirt #fm-tactics-shirt-kit-image, .fwn-shirt #fm-tactics-shirt-number, .fwn-shirt #fm-tactics-shirt-name { opacity: 0; }
+#FMWCardFace { border-top-left-radius: 9px; border-top-right-radius: 9px; overflow: hidden; }
+#FMWCardNumber { position: absolute; left: 5px; top: 2px; font-size: 17px; color: #FFFFFF; white-space: nowrap; }
+#FMWCardPhoto, #FMWCardMatch { position: absolute; left: 20px; right: 0px; top: 0px; bottom: 0px; }
+
+/* the photo over the shirt in the players' list beside the pitch, and condition, sharpness and morale as numbers in place of their signs */
+#FMWShirtFace { position: absolute; left: -3px; right: -3px; top: -3px; bottom: -3px; border-radius: 5px; overflow: hidden; background-color: #0B1220; }
+#FMWShirtPhoto { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
+#FMWShirtPhotoPicture { flex-grow: 1; }
+#FMWShirtNumber { position: absolute; left: 1px; bottom: 0px; color: #FFFFFF; }
+#Shirt #FMWShirtNumber { top: 1px; bottom: auto; left: 3px; -unity-text-align: upper-left; }
+#FMWNumber { display: none; }
+.streamed-table__cell #FMWNumber, #Conditionicon #FMWNumber { display: flex; position: absolute; left: -6px; right: -13px; top: -5px; bottom: -5px; padding: 0px; margin: 0px; -unity-text-align: middle-center; overflow: visible; }
+.streamed-table__cell .scaling-icons-condition-level-1-size-small-16px, #Conditionicon.scaling-icons-condition-level-1-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-condition-level-1-size-small-16px #FMWNumber, #Conditionicon.scaling-icons-condition-level-1-size-small-16px #FMWNumber { color: #FF5C5C; }
+.streamed-table__cell .scaling-icons-condition-level-2-size-small-16px, #Conditionicon.scaling-icons-condition-level-2-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-condition-level-2-size-small-16px #FMWNumber, #Conditionicon.scaling-icons-condition-level-2-size-small-16px #FMWNumber { color: #FF8F3F; }
+.streamed-table__cell .scaling-icons-condition-level-3-size-small-16px, #Conditionicon.scaling-icons-condition-level-3-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-condition-level-3-size-small-16px #FMWNumber, #Conditionicon.scaling-icons-condition-level-3-size-small-16px #FMWNumber { color: #F0C23C; }
+.streamed-table__cell .scaling-icons-condition-level-4-size-small-16px, #Conditionicon.scaling-icons-condition-level-4-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-condition-level-4-size-small-16px #FMWNumber, #Conditionicon.scaling-icons-condition-level-4-size-small-16px #FMWNumber { color: #A6DB5A; }
+.streamed-table__cell .scaling-icons-condition-level-5-size-small-16px, #Conditionicon.scaling-icons-condition-level-5-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-condition-level-5-size-small-16px #FMWNumber, #Conditionicon.scaling-icons-condition-level-5-size-small-16px #FMWNumber { color: #4F9DFF; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-1-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-1-size-small-16px #FMWNumber { color: #FF5C5C; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-2-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-2-size-small-16px #FMWNumber { color: #FF7E49; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-3-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-3-size-small-16px #FMWNumber { color: #FAA03E; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-4-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-4-size-small-16px #FMWNumber { color: #F0C23C; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-5-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-5-size-small-16px #FMWNumber { color: #BFD350; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-6-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-6-size-small-16px #FMWNumber { color: #89C691; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-7-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-sharpness-sharpness-7-size-small-16px #FMWNumber { color: #4F9DFF; }
+.streamed-table__cell .scaling-icons-form-morale-1-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-1-size-small-16px #FMWNumber { color: #FF5C5C; }
+.streamed-table__cell .scaling-icons-form-morale-2-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-2-size-small-16px #FMWNumber { color: #FF6756; }
+.streamed-table__cell .scaling-icons-form-morale-3-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-3-size-small-16px #FMWNumber { color: #FF7150; }
+.streamed-table__cell .scaling-icons-form-morale-4-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-4-size-small-16px #FMWNumber { color: #FF7C4A; }
+.streamed-table__cell .scaling-icons-form-morale-5-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-5-size-small-16px #FMWNumber { color: #FF8744; }
+.streamed-table__cell .scaling-icons-form-morale-6-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-6-size-small-16px #FMWNumber { color: #FE923F; }
+.streamed-table__cell .scaling-icons-form-morale-7-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-7-size-small-16px #FMWNumber { color: #FB9C3E; }
+.streamed-table__cell .scaling-icons-form-morale-8-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-8-size-small-16px #FMWNumber { color: #F8A73E; }
+.streamed-table__cell .scaling-icons-form-morale-9-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-9-size-small-16px #FMWNumber { color: #F5B23D; }
+.streamed-table__cell .scaling-icons-form-morale-10-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-10-size-small-16px #FMWNumber { color: #F2BD3C; }
+.streamed-table__cell .scaling-icons-form-morale-11-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-11-size-small-16px #FMWNumber { color: #E8C53F; }
+.streamed-table__cell .scaling-icons-form-morale-12-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-12-size-small-16px #FMWNumber { color: #D9CA45; }
+.streamed-table__cell .scaling-icons-form-morale-13-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-13-size-small-16px #FMWNumber { color: #C9CF4C; }
+.streamed-table__cell .scaling-icons-form-morale-14-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-14-size-small-16px #FMWNumber { color: #B9D452; }
+.streamed-table__cell .scaling-icons-form-morale-15-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-15-size-small-16px #FMWNumber { color: #AADA58; }
+.streamed-table__cell .scaling-icons-form-morale-16-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-16-size-small-16px #FMWNumber { color: #98D174; }
+.streamed-table__cell .scaling-icons-form-morale-17-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-17-size-small-16px #FMWNumber { color: #86C497; }
+.streamed-table__cell .scaling-icons-form-morale-18-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-18-size-small-16px #FMWNumber { color: #74B7BA; }
+.streamed-table__cell .scaling-icons-form-morale-19-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-19-size-small-16px #FMWNumber { color: #61AADC; }
+.streamed-table__cell .scaling-icons-form-morale-20-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .scaling-icons-form-morale-20-size-small-16px #FMWNumber { color: #4F9DFF; }
+
+/* The position looked at: a thick white ring clear of the dot, in place of the game's thin line that is lost on a light colour. */
+.position-attribute-indicator__selected-ring { top: -7px; right: -7px; bottom: -7px; left: -7px; border-width: 4px; border-color: #FFFFFF; background-color: #00000000; }

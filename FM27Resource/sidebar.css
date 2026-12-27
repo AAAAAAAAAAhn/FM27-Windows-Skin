@@ -28,6 +28,8 @@
 #MenuBar .portal-text { font-size: 12.5px; margin-left: 0px; margin-right: 0px; -unity-text-align: middle-center; }
 #MenuBar #DropdownVisible { position: absolute; right: -1px; top: 8px; }
 #MenuBar #NavigationChip, #MenuBar #Icon { display: none; }
+/* in small windows the game holds its own picture in view itself */
+#MenuBar #IconVisible { position: absolute; opacity: 0; }
 #PortalButton #MainFrame { background-image: img(app0.png); }
 #SquadButton #MainFrame { background-image: img(app1.png); }
 #ClubTacticsButton #MainFrame { background-image: img(app2.png); }
