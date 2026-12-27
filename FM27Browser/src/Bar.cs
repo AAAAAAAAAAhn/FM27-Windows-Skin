@@ -74,7 +74,7 @@ namespace FM27Browser
             float now = Time.realtimeSinceStartup; long t = Cost.Start;
             if (Look.Turn(ref nextCheck, 0.4f))
             {
-                if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Screen.width != fitW || Screen.height != fitH) settle = now + 5f; if (Look.Old || now > nextFit || now < settle || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
+                if (!FindRoot()) return; t = Cost.Lap("FindRoot", t); if (Screen.width != fitW || Screen.height != fitH || Core.SkinOn != fitOn) settle = now + 5f; if (Look.Old || now > nextFit || now < settle || Core.SkinOn != fitOn) { nextFit = now + 3f; fitW = Screen.width; fitH = Screen.height; { bool turned = fitOn != Core.SkinOn; fitOn = Core.SkinOn; Shell.Now.Check(turned); } } t = Cost.Lap("Fit", t);
                 // A career begun with the advanced setup has the title bar already while the club and the manager are still being chosen; the buttons of those pages are at the foot.
                 var making = Look.Up(root, "GameCreationBackground");
                 inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null && (making == null || !UiFind.Visible(making));

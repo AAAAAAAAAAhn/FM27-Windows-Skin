@@ -167,6 +167,7 @@ namespace FM27Browser
             string ask = Own ? "own" + Palette.Stamp : Core.AccentHex.Value; if (want && used != ask) { used = ask; if (Own) { Palette.Read(); Accent = Palette.Accent; } else if (ColorUtility.TryParseHtmlString(used, out var c)) Accent = c; if (applied) { Restore(); sheet = null; } Ui.Forget(); turn++; next = 0; }
             if (applied && want && was != Mode) { Restore(); sheet = null; }
             if (applied && want && (sheetRoot == null || sheetRoot.panel == null || !sheetRoot.styleSheets.Contains(sheet))) { Attach(true); Restyle(); if (lost++ < 5) Core.L.LogInfo("Style sheet attached again"); }
+            if (applied && want) Aside.Take(sheetRoot);
             if (applied && want) { var a = Css.Area(); if (area == Vector2.zero) area = a; else if (Mathf.Abs(a.x - area.x) > 1f || Mathf.Abs(a.y - area.y) > 1f) { area = a; Reload(); Changed?.Invoke(); Core.L.LogInfo("Screen area now " + a.x + "x" + a.y); } }
             if (fresh > 0 && want == applied && --fresh == 0) Refresh(); if (want != applied) next = now + 0.15f;
             if (tidy > 0f && now > tidy) { tidy = 0f; Ui.Tidy(); }
@@ -291,7 +292,7 @@ namespace FM27Browser
         {
             foreach (var q in split) try { q.P.values = q.Was; } catch { } split.Clear(); own.Clear();
             foreach (var s in sheets) if (s != null && originals.TryGetValue(s.GetInstanceID(), out var keep)) { var cols = s.colors; for (int i = 0; i < keep.Length && i < cols.Length; i++) cols[i] = keep[i]; }
-            applied = false; Attach(false); Signs(false); if (wasLight) Repaint(false); originals.Clear(); Restyle(); fresh = 2;
+            Aside.Give(sheetRoot); applied = false; Attach(false); Signs(false); if (wasLight) Repaint(false); originals.Clear(); Restyle(); fresh = 2;
         }
 
         // Grounds of screens that are open keep the colour they had. Setting a colour and taking it away again makes the panel look it up anew.

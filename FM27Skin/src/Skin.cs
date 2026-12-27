@@ -17,6 +17,7 @@ namespace FM27Browser
         public override void Load()
         {
             Core.HasSkin = true; Ui.Sources.Add(typeof(SkinPlugin).Assembly); Shell.Now = new Desktop(); Theme.Changed += Desk.Repaint; Theme.Changed += Home.Repaint; Picker.Host = Desk.Colours; Commands.More = DebugCommands.Run;
+            if (Core.Debug.Value) foreach (var n in new[] { "RegisterSkins", "ApplySelectedSkin" }) try { new Harmony(Guid + ".skins").Patch(AccessTools.Method(typeof(FM.Lattice.LatticeSubsystem), n), postfix: new HarmonyMethod(typeof(DebugCommands), nameof(DebugCommands.Seen))); } catch (Exception e) { Core.L.LogWarning("skins: " + e.Message); }
             if (Core.Debug.Value) try { new Harmony(Guid + ".hear").Patch(AccessTools.Method(typeof(SI.Bindable.SIImage), "SetImage", new[] { typeof(string), typeof(Il2CppSystem.Object) }), prefix: new HarmonyMethod(typeof(Faces), nameof(Faces.Hear))); } catch (Exception e) { Log.LogWarning(e); }
             AddComponent<SkinRunner>(); Log.LogInfo("FM Windows " + Core.Version + " loaded");
         }

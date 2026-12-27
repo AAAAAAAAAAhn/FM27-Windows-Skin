@@ -21,3 +21,6 @@ FM27Browser/tools/out/
 *.user
 Thumbs.db
 desktop.ini
+
+# The resource skin, made by FM27Resource/build.py
+FM27Resource/out/

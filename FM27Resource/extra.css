@@ -1,0 +1,40 @@
+/* Rules only the resource skin needs, written like FM27Theme/art/skin.css. With the plugin these places are covered by its own bars. */
+
+/* the open screen in the main menu: the game's own line below the word is enough */
+#MenuBar .buttongroup__button--active { background-image: none; }
+
+/* Status of a player. The plugin tells the signs apart by their word (Tags.cs); here by the kind the game gives them. */
+.player-status.can-play { background-color: #46E08C2E; border-color: #46E08C73; border-left-color: #46E08C; }
+.player-status.can-play .item-text { color: #46E08C; }
+.player-status.advisory, .player-status.advisory-low { background-color: #46E08C2E; border-color: #46E08C73; border-left-color: #46E08C; }
+.player-status.advisory .item-text, .player-status.advisory-low .item-text { color: #46E08C; }
+.player-status.advisory-high { background-color: #FAE04D2E; border-color: #FAE04D73; border-left-color: #FAE04D; }
+.player-status.advisory-high .item-text { color: #FAE04D; }
+.player-status.shouldnt-play, .player-status.shouldnt-play-low { background-color: #FF993D2E; border-color: #FF993D73; border-left-color: #FF993D; }
+.player-status.shouldnt-play .item-text, .player-status.shouldnt-play-low .item-text { color: #FF993D; }
+.player-status.cannot-play-low { background-color: #D19E8C2E; border-color: #D19E8C73; border-left-color: #D19E8C; }
+.player-status.cannot-play-low .item-text { color: #D19E8C; }
+.player-status.cannot-play, .player-status.cannot-play-high, .player-status.unavailable-players-property-1-default { background-color: #FF6B6B2E; border-color: #FF6B6B73; border-left-color: #FF6B6B; }
+.player-status.cannot-play .item-text, .player-status.cannot-play-high .item-text, .player-status.unavailable-players-property-1-default .item-text { color: #FF6B6B; }
+/* the grade of a scout */
+.scaling-icon-grades-circle-outline-colour-a { background-color: #46E08C29; border-color: #46E08CBF; }
+.scaling-icon-grades-circle-outline-colour-b { background-color: #A6DE5729; border-color: #A6DE57BF; }
+.scaling-icon-grades-circle-outline-colour-c { background-color: #FAE04D29; border-color: #FAE04DBF; }
+.scaling-icon-grades-circle-outline-colour-d { background-color: #FF993D29; border-color: #FF993DBF; }
+.scaling-icon-grades-circle-outline-colour-e { background-color: #FF6B6B29; border-color: #FF6B6BBF; }
+.scaling-icon-grades-circle-outline-colour-f { background-color: #FF6B6B29; border-color: #FF6B6BBF; }
+.scaling-icon-grades-circle-outline-colour-g { background-color: #FF6B6B29; border-color: #FF6B6BBF; }
+
+/* These screens lay a dark picture over the wallpaper and give it its colour themselves, so it cannot be hidden; the page above it brings the wallpaper along. */
+#Card-frame > .material-reset.flex-grow-class, #BindingVariables > #Card-frame > #Border { background-image: img(wallpaper); background-size: auto 1050px; background-position-x: center; background-position-y: top -85px; }
+
+/* ---- Lines that run all the way round ---- */
+/* tactics: one frame for both rows of the bar */
+.frame-tactics-nav-menu { border-width: 1px; border-color: #7DB6FF59; border-radius: 12px; overflow: hidden; }
+.tactics-nav-primary-actions-property-1-base { border-radius: 0px; }
+.tactics-nav-secondary-actions-property-1-team-shape { border-width: 0px; border-top-width: 1px; border-top-color: #7DB6FF59; border-radius: 0px; }
+/* the bar above the instructions */
+#PhasesAndTeamInstructions .sink_containment, #TacticalPlannerTool .sink_containment { border-width: 1px; border-color: #7DB6FF59; border-radius: 10px; }
+/* the picture of an instruction leaves the line at both sides free */
+#tile-pending-state .surfaces-card-tile-border { border-color: #7DB6FF73; }
+#tile-pending-state #IconArea { margin-left: 1.3px; margin-right: 1.3px; }

@@ -4,7 +4,19 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 
 ## 구성
 
-설치 창에서 고릅니다. 나중에 설치 파일을 다시 실행해 바꿀 수 있고, 업데이트하면 쓰던 구성이 유지됩니다.
+설치 창에서 셋 중 하나를 고릅니다. 나중에 설치 파일을 다시 실행해 바꿀 수 있고, 업데이트하면 쓰던 구성이 유지됩니다.
+
+| | 플러그인 | 리소스만 | 플러그인 + 리소스 |
+|---|---|---|---|
+| BepInEx | 필요 | **필요 없음** | 필요 |
+| 테마 | 블루, 라이트, 다크, 내 색상 | 블루, 다크 | 블루, 라이트, 다크, 내 색상 |
+| 하단 막대 | 작업 표시줄/Dock | 게임 메뉴를 아래로 옮긴 막대 | 작업 표시줄/Dock |
+| 탭과 창, 시작 화면, 사진 카드, 숫자 | ○ | | ○ |
+| 플러그인을 껐을 때 | 게임 원래 화면 | | 리소스 스킨 |
+
+리소스 스킨은 게임의 스킨 기능만 쓰며 `문서\Sports Interactive\Football Manager 27\skins`에 들어갑니다. 테마는 게임의 환경 설정에서 바꿉니다.
+
+플러그인은 전체와 저사양으로 나뉩니다.
 
 | 파일 | 하는 일 | 전체 | 저사양 |
 |---|---|---|---|
@@ -18,7 +30,7 @@ Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입�
 
 **Ctrl+Shift+B** (설정 파일에서 변경 가능). 끄면 탭 줄이 사라지고 열린 창이 닫힙니다. 다시 켜면 탭은 그대로 남아 있습니다.
 
-**Ctrl+Shift+D**: 데스크톱 스킨만 켜고 끕니다. 끄면 게임 원래 메뉴와 색으로 돌아옵니다.
+**Ctrl+Shift+D**: 데스크톱 스킨만 켜고 끕니다. 끄면 게임 원래 메뉴와 색으로 돌아옵니다. 리소스 스킨을 골라 두었으면 그 스킨으로 바뀝니다.
 
 켜거나 끄면 오른쪽 아래에 알림이 잠깐 나옵니다. 스킨을 쓸 때는 FM 시작 버튼의 `기능` 목록에서 켜져 있는지 보고 스위치로 바로 바꿀 수 있습니다.
 
@@ -148,7 +160,7 @@ Pretendard 1.3.9 (SIL Open Font License 1.1). 라이선스 전문은 글꼴 옆�
 
 ## 제거
 
-`BepInEx\plugins\FM27Browser` 폴더를 지우면 됩니다. 세이브 파일에는 아무것도 기록하지 않습니다.
+설치 창의 `제거`를 누르거나, `BepInEx\plugins\FM27Browser` 폴더와 스킨 폴더의 `FM Windows Blue`, `FM Windows Dark`를 지우면 됩니다. 세이브 파일에는 아무것도 기록하지 않습니다.
 
 ## 디자인 고치기
 
@@ -158,4 +170,4 @@ Pretendard 1.3.9 (SIL Open Font License 1.1). 라이선스 전문은 글꼴 옆�
 
 저장소 폴더에서 `dotnet build FM27Skin -c Release -o FM27Browser\bin` (세 플러그인이 모두 빌드됩니다)
 
-설치 프로그램: `installer\build-installer.ps1`을 실행하면 `installer\FM-Windows-Setup-<버전>.exe`가 만들어집니다. 창 없이 쓰려면 `/install` 또는 `/uninstall`에 `/dir=`, `/edition=Full` 또는 `/edition=Light`, `/theme=`, `/style=`를 붙입니다. `/update`를 더하면 스킨을 켜고 끈 상태를 바꾸지 않습니다.
+설치 프로그램: `installer\build-installer.ps1`을 실행하면 `installer\FM-Windows-Setup-<버전>.exe`가 만들어집니다. 창 없이 쓰려면 `/install` 또는 `/uninstall`에 `/dir=`, `/parts=Plugin`·`Resource`·`Both`, `/edition=Full` 또는 `/edition=Light`, `/theme=`, `/style=`를 붙입니다. `/update`를 더하면 스킨을 켜고 끈 상태를 바꾸지 않습니다.

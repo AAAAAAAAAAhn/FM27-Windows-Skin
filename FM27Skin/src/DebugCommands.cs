@@ -30,6 +30,7 @@ namespace FM27Browser
             if (w.width > 400 && w.height > 60 && (pic != null || r.backgroundColor.a > 0.02f)) o.AppendLine("  " + k + " #" + e.name + " " + w.ToString() + " op=" + op.ToString("0.00") + " bg=" + ColorUtility.ToHtmlStringRGBA(r.backgroundColor) + " pic=" + pic + " cls=" + Commands.Cls(e));
             for (int i = 0; i < e.hierarchy.childCount; i++) Big(e.hierarchy[i], k + 1, op, o);
         }
+        static FM.Lattice.LatticeSubsystem lat; public static void Seen(FM.Lattice.LatticeSubsystem __instance) => lat = __instance;
         public static bool Run(string c, string a, StringBuilder o)
         {
             if (c == "watch.") { if (Time.realtimeSinceStartup < watchUntil) try { Watch(); } catch (Exception e) { File.AppendAllText(Path.Combine(Dir, "watch.txt"), e.Message + "\n"); } return true; }
@@ -132,6 +133,34 @@ namespace FM27Browser
                         foreach (var r in ss.rules) { string sel = ""; try { foreach (var cx in r.complexSelectors) { foreach (var q in cx.selectors) { foreach (var pt in q.parts) sel += "." + pt.value; sel += " "; } sel += ", "; } } catch { } if (!sel.Contains(a)) continue; o.Append(ss.name + " | " + sel + "|"); foreach (var pr in r.properties) { o.Append(" " + pr.name + "="); foreach (var h in pr.values) o.Append(h.valueType == StyleValueType.Color ? "#" + ColorUtility.ToHtmlStringRGBA(ss.colors[h.valueIndex]) : h.valueType == StyleValueType.Variable ? ss.strings[h.valueIndex] : h.valueType.ToString()); } o.AppendLine(); }
                     }
                     break;
+                case "sheets":  // the game's style sheets as they are now, for FM27Resource/build.py (turn the skin off first: skin 0)
+                {
+                    var t = new System.Text.StringBuilder(); int count = 0;
+                    foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>()))
+                    {
+                        var ss = x.Cast<StyleSheet>(); if (ss.rules == null || ss.name == "inlineStyle" || ss.name == "FMWindows") continue; t.Append("S\t" + ss.name + "\t" + ss.GetInstanceID() + "\n"); count++;
+                        foreach (var r in ss.rules)
+                        {
+                            string sel = ""; try { foreach (var cx in r.complexSelectors) { if (sel != "") sel += ", "; foreach (var q in cx.selectors) { if (q.previousRelationship == StyleSelectorRelationship.Child) sel += " > "; else if (q.previousRelationship == StyleSelectorRelationship.Descendent) sel += " "; foreach (var pt in q.parts) sel += pt.type == StyleSelectorType.Class ? "." + pt.value : pt.type == StyleSelectorType.ID ? "#" + pt.value : pt.type == StyleSelectorType.PseudoClass || pt.type == StyleSelectorType.RecursivePseudoClass ? ":" + pt.value : pt.type == StyleSelectorType.Wildcard ? "*" : pt.value; } } } catch { }
+                            t.Append("R\t" + sel + "\n");
+                            foreach (var pr in r.properties)
+                            {
+                                t.Append("P\t" + pr.name); foreach (var h in pr.values) { t.Append("\t" + h.valueType + "|"); try { t.Append(h.valueType == StyleValueType.Color ? "#" + ColorUtility.ToHtmlStringRGBA(ss.colors[h.valueIndex]) : h.valueType == StyleValueType.AssetReference ? (ss.assets[h.valueIndex] == null ? "null" : ss.assets[h.valueIndex].name) : h.valueType == StyleValueType.Dimension ? ss.dimensions[h.valueIndex].ToString() : h.valueType == StyleValueType.Float ? ss.floats[h.valueIndex].ToString(System.Globalization.CultureInfo.InvariantCulture) : h.valueType == StyleValueType.Keyword ? ((StyleValueKeyword)h.valueIndex).ToString() : h.valueType == StyleValueType.Function ? ((StyleValueFunction)h.valueIndex).ToString() : h.valueType == StyleValueType.CommaSeparator ? "," : ss.strings[h.valueIndex]); } catch { t.Append("?"); } } t.Append("\n");
+                            }
+                        }
+                    }
+                    File.WriteAllText(Path.Combine(Dir, "sheets.txt"), t.ToString()); o.AppendLine(count + " sheets");
+                    foreach (var d in UiFind.Docs()) { for (var e = d.rootVisualElement; e != null; e = e.hierarchy.parent) { if (e.styleSheets.count == 0) continue; o.Append(d.gameObject.name + " #" + e.name + ":"); for (int i = 0; i < e.styleSheets.count; i++) o.Append(" " + e.styleSheets[i].name); o.AppendLine(); } }
+                    break;
+                }
+                case "attached":  // the style sheets of the main document, from its root outwards
+                    for (VisualElement u = UiFind.Main().rootVisualElement; u != null; u = u.hierarchy.parent) for (int i = 0; i < u.styleSheets.count; i++) o.AppendLine(u.name + " " + i + " " + u.styleSheets[i].name + " rules=" + u.styleSheets[i].rules.Length); break;
+                case "gameskin":  // the skins the game reads from its own folder: list, choose by id (- is the game's look), or r to read the files again
+                {
+                    if (lat == null) { o.AppendLine("no lattice"); break; }
+                    if (a == "r") lat.ReloadSkins(); else if (a != "") lat.SelectSkin(a == "-" ? "" : a);
+                    o.AppendLine("now " + (lat.AppliedSkin == null ? "-" : lat.AppliedSkin.Id)); foreach (var s in lat.Skins.m_skins) o.AppendLine(s.Id + " = " + s.DisplayName); break;
+                }
                 case "cssdump":
                     foreach (var x in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>()))
                     {
