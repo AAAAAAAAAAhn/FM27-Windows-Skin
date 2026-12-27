@@ -13,7 +13,7 @@ namespace FM27Browser
     // by an update or by leaving one of the plugins out.
     public static class Core
     {
-        public const string Version = "2.8.2";
+        public const string Version = "2.8.3";
         public static ManualLogSource L; public static ConfigFile File;
         public static ConfigEntry<bool> Enabled, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
         public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;

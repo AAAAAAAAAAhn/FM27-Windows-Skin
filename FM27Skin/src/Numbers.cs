@@ -65,7 +65,7 @@ namespace FM27Browser
             // and once more a moment later, when the row has settled.
             if (s.Cell != null && kind != 2) { float now = Time.realtimeSinceStartup; string name = Named(s); if (name != s.Name) { if (s.Name != null) { Ask(s); s.Again = now + 0.8f; } s.Name = name; } else if (s.Again > 0f && now > s.Again) { s.Again = 0f; Ask(s); } }
             if (kind != 2 && !s.Bound && s.Tries < 20) { s.Tries++; Bind(s); } else if (kind != 2 && s.Bound && float.IsNaN(s.Value) && s.Tries < 20 && Time.realtimeSinceStartup - s.Since > (s.Kind == 3 ? 0.6f : 1.5f)) { s.Tries++; Drop(s); s.Way++; Bind(s); }
-            string text = step < 0 ? "" : kind == 2 ? step.ToString() : float.IsNaN(s.Value) ? "" : Mathf.RoundToInt(kind == 3 ? Tired(s.Value) : s.Value).ToString(); string look = text + "/" + step + Theme.Seal; if (look == s.Shown) return; s.Shown = look;
+            string text = step < 0 ? "" : kind == 2 ? step.ToString() : float.IsNaN(s.Value) || kind < 2 && s.Value < 0f ? "" : Mathf.RoundToInt(kind == 3 ? Tired(s.Value) : s.Value).ToString(); string look = text + "/" + step + Theme.Seal; if (look == s.Shown) return; s.Shown = look;
             s.Text.text = text; s.Icon.style.visibility = text == "" ? StyleKeyword.Null : Visibility.Hidden; if (text == "") return;
             s.Text.style.color = Shade(Top[kind], step);
         }

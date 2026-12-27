@@ -23,7 +23,7 @@ namespace FM27Browser
             bool on = Core.GameChart.Value; string say = on ? "스킨 그래프" : "게임 그래프"; if (g.Says.text != say) g.Says.text = say;
             bool shown = on && g.Has; Shown(g.Draw, shown); Veil(v.Draw, hiddenTab || v.Seen == null || shown);
             if (shown && (Mathf.Abs(g.W - g.Draw.layout.width) > 0.5f || Mathf.Abs(g.H - g.Draw.layout.height) > 0.5f)) Sides(g);
-float now = Time.realtimeSinceStartup; if (!on || now < g.Next) return; g.Next = now + 0.1f;
+            float now = Time.realtimeSinceStartup; if (!on || now < g.Next) return; g.Next = now + 0.1f;
             if (g.Q == null)
             {
                 if (v.Seen == null || g.For == v.Seen && now - g.Since < (g.Has ? 20f : 4f)) return; if (g.For != v.Seen) g.Has = false; var src = Who(v); if (src == null || src.IsNull) return;
@@ -36,7 +36,8 @@ float now = Time.realtimeSinceStartup; if (!on || now < g.Next) return; g.Next =
             var field = v.Attrs.Q("Outfielder", (string)null); var got = FM.UI.SpiderChartVisualFunctionLibrary.SetPlayerAttributeAnalysis(its, null, !(field != null && UiFind.Visible(field)));
             if (got == null || got.Count == 0 || got[0].DataPoints == null || got[0].DataPoints.Count != 8) return; var all = got[0].DataPoints; for (int i = 0; i < 8; i++) if (string.IsNullOrEmpty(all[i].Label)) return;
             for (int i = 0; i < 8; i++) { g.Name[i] = all[i].Label; g.N[i] = all[i].StatValue; g.Ink[i] = Shade(g.N[i]); } g.Has = true; Sides(g); Asking.Drop(g.Q); g.Q = null;
-        }        static void Shown(VisualElement e, bool on) { var d = on ? DisplayStyle.Flex : DisplayStyle.None; if (e.style.display.keyword != StyleKeyword.Undefined || e.style.display.value != d) e.style.display = d; }
+        }
+        static void Shown(VisualElement e, bool on) { var d = on ? DisplayStyle.Flex : DisplayStyle.None; if (e.style.display.keyword != StyleKeyword.Undefined || e.style.display.value != d) e.style.display = d; }
         static float Reach(float w, float h) => Mathf.Min(w * 0.30f, h * 0.5f - 44f);
         static Vector2 Corner(int i, float r, float w, float h) { float t = -Mathf.PI / 2f + i * Mathf.PI / 4f; return new Vector2(w / 2f + r * Mathf.Cos(t), h / 2f + r * Mathf.Sin(t)); }
         static void Sides(Web g)

@@ -15,36 +15,12 @@ using Microsoft.Win32;
 [assembly: AssemblyVersion("@VERSION@.0")]
 [assembly: AssemblyFileVersion("@VERSION@.0")]
 
-// Installs FM Windows in one of three ways: the plugins in the game folder (all three, or for the light edition the theme alone), the resource skins in the
-// folder of skins under Documents, which need no plugin, or both. Only their own files are ever written or removed; saves and game files are not touched.
+// Installs the FM Windows plugins into the game folder: all three, or for the light edition the theme alone. Only their own files are ever written or removed; saves and game files are not touched.
 static class Core
 {
     public const string Version = "@VERSION@";
     static readonly string[] Files = { "FM27Theme.dll", "FM27Browser.dll", "FM27Skin.dll", "Pretendard-Medium.ttf", "Pretendard-Bold.ttf", "LICENSE.txt" }, More = { "FM27Browser.dll", "FM27Skin.dll" };  // More: not in the light edition
-    public static readonly string[] Themes = { "Blue", "Light", "Dark", "Custom" }, Styles = { "Taskbar", "Dock" }, Editions = { "Full", "Light" }, Parts = { "Plugin", "Resource", "Both" };
-    // ---- The resource skins. They lie in the user's own folder, so they are never written with administrator rights.
-    public static string Skins = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments), @"Sports Interactive\Football Manager 27\skins"); public static bool OwnPlace = true;
-    const string Choice = "SelectedSkin_h2828083379"; const string Prefs = @"Software\Sports Interactive\Football Manager 27";  // where the game keeps the chosen skin
-    static List<string> SkinFiles() { var l = new List<string>(); foreach (string n in Assembly.GetExecutingAssembly().GetManifestResourceNames()) if (n.StartsWith("skin/")) l.Add(n); return l; }
-    static string Place(string name) { return Path.Combine(Skins, name.Substring(5).Replace('/', '\\')); }
-    public static bool HasSkins() { foreach (string n in SkinFiles()) if (n.EndsWith("skin.json") && File.Exists(Place(n))) return true; return false; }
-    static string Chosen { get { try { using (var k = Registry.CurrentUser.OpenSubKey(Prefs)) { var b = k == null ? null : k.GetValue(Choice) as byte[]; return b == null ? "" : Encoding.UTF8.GetString(b).TrimEnd('\0'); } } catch { return ""; } } }
-    static void Choose(string id) { if (OwnPlace) try { using (var k = Registry.CurrentUser.CreateSubKey(Prefs)) k.SetValue(Choice, Encoding.UTF8.GetBytes(id + "\0"), RegistryValueKind.Binary); } catch { } }
-    static bool Ours(string id) { return id == "FM Windows Blue" || id == "FM Windows Dark"; }
-    static void AddSkins(string theme, bool update)
-    {
-        bool had = HasSkins();
-        foreach (string n in SkinFiles()) { string p = Place(n); Directory.CreateDirectory(Path.GetDirectoryName(p)); using (var s = Assembly.GetExecutingAssembly().GetManifestResourceStream(n)) using (var o = File.Create(p + ".new")) s.CopyTo(o); if (File.Exists(p)) File.Delete(p); File.Move(p + ".new", p); }
-        if (!update || !had) Choose(theme == "Dark" ? "FM Windows Dark" : "FM Windows Blue");
-    }
-    static void RemoveSkins()
-    {
-        var dirs = new List<string>(); foreach (string n in SkinFiles()) { string p = Place(n), d = Path.GetDirectoryName(p); if (File.Exists(p)) File.Delete(p); if (!dirs.Contains(d)) dirs.Add(d); }
-        dirs.Sort((a, b) => b.Length - a.Length); foreach (string d in dirs) if (Directory.Exists(d) && Directory.GetFileSystemEntries(d).Length == 0) Directory.Delete(d); if (Ours(Chosen)) Choose("");
-    }
-    public static bool Any(string game) { return Installed(game) || HasSkins(); }
-    public static string InstalledParts(string game) { return !HasSkins() ? "Plugin" : Installed(game) ? "Both" : "Resource"; }
-
+    public static readonly string[] Themes = { "Blue", "Light", "Dark", "Custom" }, Styles = { "Taskbar", "Dock" }, Editions = { "Full", "Light" };
     static string Target(string game) { return Path.Combine(game, @"BepInEx\plugins\FM27Browser"); }
     static string Config(string game) { return Path.Combine(game, @"BepInEx\config\local.fm27.browser.cfg"); }
 
@@ -59,12 +35,12 @@ static class Core
         return "";
     }
     // Null when the folder is usable, otherwise what is wrong with it.
-    public static string Check(string game, bool install, string parts)
+    public static string Check(string game, bool install)
     {
         if (string.IsNullOrWhiteSpace(game)) return "게임 폴더를 찾지 못했습니다. ‘찾아보기’로 fm.exe가 있는 폴더를 골라 주세요.";
         if (!File.Exists(Path.Combine(game, "fm.exe"))) return "이 폴더에는 fm.exe가 없습니다. Football Manager 27이 설치된 폴더를 골라 주세요.";
-        if (install && parts != "Resource" && !File.Exists(Path.Combine(game, @"BepInEx\core\BepInEx.Unity.IL2CPP.dll"))) return "BepInEx 6 (IL2CPP)이 없습니다. 플러그인은 BepInEx 위에서 동작합니다. 먼저 설치하거나 ‘리소스만’을 골라 주세요.";
-        if (!install && !Any(game)) return "설치된 FM Windows가 없습니다.";
+        if (install && !File.Exists(Path.Combine(game, @"BepInEx\core\BepInEx.Unity.IL2CPP.dll"))) return "BepInEx 6 (IL2CPP)이 없습니다. 이 스킨은 BepInEx 위에서 동작합니다. BepInEx를 먼저 설치한 뒤 다시 실행해 주세요.";
+        if (!install && !Installed(game)) return "설치된 FM Windows가 없습니다.";
         if (Running(game)) return "게임이 실행 중입니다. 저장하고 게임을 끈 뒤 다시 눌러 주세요.";
         return null;
     }
@@ -120,20 +96,18 @@ static class Core
         return t.Substring(0, s.Index) + now + t.Substring(s.Index + s.Length);
     }
     // Returns null when done, otherwise the reason. Asks Windows for administrator rights only if the folder needs them.
-    public static string Do(bool install, string game, string parts, string edition, string theme, string style, bool mayAsk, bool update, bool skins)
+    public static string Do(bool install, string game, string edition, string theme, string style, bool mayAsk, bool update)
     {
-        string bad = Check(game, install, parts); if (bad != null) return bad;
+        string bad = Check(game, install); if (bad != null) return bad;
         try
         {
-            bool plugin = install && parts != "Resource", away = !plugin && Installed(game);
-            if ((plugin || away) && !CanWrite(game))
+            if (!CanWrite(game))
             {
                 if (!mayAsk) return "이 폴더에 쓸 권한이 없습니다.";
-                var i = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, (plugin ? "/install /parts=Plugin" : "/uninstall") + " /noskins \"/dir=" + game.TrimEnd('\\') + "\" /edition=" + edition + " /theme=" + theme + " /style=" + style + (update ? " /update" : "")) { Verb = "runas", UseShellExecute = true };
-                using (var p = Process.Start(i)) { p.WaitForExit(); if (p.ExitCode != 0) return "관리자 권한으로도 끝내지 못했습니다."; }
+                var i = new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, (install ? "/install" : "/uninstall") + " \"/dir=" + game.TrimEnd('\\') + "\" /edition=" + edition + " /theme=" + theme + " /style=" + style + (update ? " /update" : "")) { Verb = "runas", UseShellExecute = true };
+                using (var p = Process.Start(i)) { p.WaitForExit(); return p.ExitCode == 0 ? null : "관리자 권한으로도 끝내지 못했습니다."; }
             }
-            else if (plugin) Install(game, edition, theme, style, update); else if (away) Uninstall(game);
-            if (skins) { if (install && parts != "Plugin") AddSkins(theme, update); else RemoveSkins(); } return null;
+            if (install) Install(game, edition, theme, style, update); else Uninstall(game); return null;
         }
         catch (System.ComponentModel.Win32Exception) { return "관리자 권한이 허용되지 않아 그만두었습니다. 바뀐 파일은 없습니다."; }
         catch (Exception e) { return "끝내지 못했습니다: " + e.Message; }
@@ -143,41 +117,30 @@ static class Core
 class Window : Form
 {
     static readonly Color Back = Color.FromArgb(22, 24, 28), Field = Color.FromArgb(38, 41, 47), Ink = Color.FromArgb(238, 241, 246), Soft = Color.FromArgb(168, 176, 189), Blue = Color.FromArgb(36, 116, 240);
-    readonly TextBox path = new TextBox(); readonly Label state = new Label(); readonly Label about = new Label(); readonly CheckBox small = new CheckBox(); readonly Button go, away; readonly List<RadioButton> parts = new List<RadioButton>(), themes = new List<RadioButton>(), styles = new List<RadioButton>();
+    readonly TextBox path = new TextBox(); readonly Label state = new Label(); readonly Button go, away; readonly List<RadioButton> editions = new List<RadioButton>(), themes = new List<RadioButton>(), styles = new List<RadioButton>();
 
-    readonly bool update; readonly Label hint, bars; bool filling, own;  // own: colours of the player are in use
+    readonly bool update;
     // With a game folder it is the window that opens after the game, for a download made inside it.
     public Window(string from)
     {
         update = from != null;
-        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi; Font = new Font("Malgun Gothic", 9.75f); Text = "FM Windows " + Core.Version + (update ? " 업데이트" : " 설치"); ClientSize = new Size(640, 542); BackColor = Back; ForeColor = Ink; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
+        AutoScaleDimensions = new SizeF(96, 96); AutoScaleMode = AutoScaleMode.Dpi; Font = new Font("Malgun Gothic", 9.75f); Text = "FM Windows " + Core.Version + (update ? " 업데이트" : " 설치"); ClientSize = new Size(640, 482); BackColor = Back; ForeColor = Ink; FormBorderStyle = FormBorderStyle.FixedSingle; MaximizeBox = false; StartPosition = FormStartPosition.CenterScreen;
         Icon = Icon.ExtractAssociatedIcon(Assembly.GetExecutingAssembly().Location);
         var logo = new PictureBox { Image = Image.FromStream(Assembly.GetExecutingAssembly().GetManifestResourceStream("logo.png")), SizeMode = PictureBoxSizeMode.Zoom, Bounds = new Rectangle(28, 24, 200, 58) }; Controls.Add(logo);
-        Say("Football Manager 27 스킨", 250, 32, 290, Ink); Say("세 가지 구성 중에 골라 설치할 수 있습니다", 250, 56, 340, Soft);
+        Say("Football Manager 27 스킨", 250, 32, 290, Ink); Say("FM Browser Plugin (스킨 전용)도 함께 설치됩니다", 250, 56, 340, Soft);
         Say("게임 폴더", 28, 106, 200, Soft); path.SetBounds(28, 130, 480, 27); path.BackColor = Field; path.ForeColor = Ink; path.BorderStyle = BorderStyle.FixedSingle; path.TextChanged += delegate { Refresh2(false); }; Controls.Add(path);
         var look = Press("찾아보기", 518, 129, 94, 28, Field); look.Click += delegate { using (var f = new FolderBrowserDialog { Description = "fm.exe가 있는 Football Manager 27 폴더", SelectedPath = path.Text, ShowNewFolderButton = false }) if (f.ShowDialog(this) == DialogResult.OK) { path.Text = f.SelectedPath; Refresh2(true); } };
-        Say(update ? "구성 (지금 쓰는 것이 골라져 있습니다)" : "구성", 28, 172, 504, Soft); Pick(parts, new[] { "플러그인", "리소스만", "플러그인 + 리소스" }, 196, 150); foreach (var r in parts) r.CheckedChanged += delegate { Fit(); };
-        about.SetBounds(28, 226, 600, 22); about.ForeColor = Soft; Controls.Add(about);
-        small.SetBounds(28, 252, 584, 26); small.ForeColor = Ink; small.Text = "저사양: 플러그인 기능 중 색상·글꼴·배경만 설치"; small.CheckedChanged += delegate { Fit(); }; Controls.Add(small);
-        Say(update ? "테마 (지금 쓰는 것이 골라져 있습니다)" : "처음 적용될 테마", 28, 294, 504, Soft); Pick(themes, new[] { "블루", "라이트", "다크", "내 색상" }, 318, 126); themes[3].Visible = false;
-        bars = Say(update ? "막대 모양 (지금 쓰는 것이 골라져 있습니다)" : "처음 적용될 막대 모양", 28, 356, 504, Soft); Pick(styles, new[] { "작업 표시줄", "Dock" }, 380, 126);
-        hint = Say("", 28, 414, 600, Soft);
-        state.SetBounds(28, 446, 584, 40); state.ForeColor = Soft; Controls.Add(state);
-        go = Press("설치", 492, 496, 120, 34, Blue); go.Click += delegate { Run(true); }; away = Press("제거", 384, 496, 98, 34, Field); away.Click += delegate { Run(false); }; AcceptButton = go;
+        Say(update ? "구성 (지금 쓰는 것이 골라져 있습니다)" : "구성", 28, 172, 504, Soft); Pick(editions, new[] { "전체", "저사양 (색상·글꼴·배경만)" }, 196, 220); editions[1].CheckedChanged += delegate { foreach (var r in styles) r.Enabled = !editions[1].Checked; };
+        Say(update ? "테마 (지금 쓰는 것이 골라져 있습니다)" : "처음 적용될 테마 (세 가지 모두 설치됩니다)", 28, 234, 504, Soft); Pick(themes, new[] { "블루", "라이트", "다크", "내 색상" }, 258, 126); themes[3].Visible = false;
+        Say(update ? "막대 모양 (지금 쓰는 것이 골라져 있습니다)" : "처음 적용될 막대 모양", 28, 296, 504, Soft); Pick(styles, new[] { "작업 표시줄", "Dock" }, 320, 126);
+        Say("테마와 색상은 게임 안에서도 바꿀 수 있습니다. (저사양 구성은 Ctrl+Shift+U)", 28, 354, 584, Soft);
+        state.SetBounds(28, 386, 584, 40); state.ForeColor = Soft; Controls.Add(state);
+        go = Press("설치", 492, 436, 120, 34, Blue); go.Click += delegate { Run(true); }; away = Press("제거", 384, 436, 98, 34, Field); away.Click += delegate { Run(false); }; AcceptButton = go;
         path.Text = update ? from : Core.FindGame(); Refresh2(true); ActiveControl = go;
         // It appears by itself, so it stays on top until it has been noticed: Windows may keep another program in front.
         if (update) { TopMost = true; Shown += delegate { Activate(); }; Activated += delegate { TopMost = false; }; }
     }
-    Label Say(string t, int x, int y, int w, Color c) { var l = new Label { Text = t, Bounds = new Rectangle(x, y, w, 22), ForeColor = c }; Controls.Add(l); return l; }
-    string Part { get { return Core.Parts[Math.Max(0, parts.FindIndex(r => r.Checked))]; } }
-    // What the chosen way offers: without the plugin there is neither a light theme nor a second kind of bar.
-    void Fit()
-    {
-        if (styles.Count == 0 || go == null) return; bool plugin = Part != "Resource"; small.Visible = plugin;
-        about.Text = Part == "Plugin" ? "작업 표시줄, 탭, 창, 사진과 숫자까지 모두 씁니다. BepInEx가 필요합니다." : Part == "Resource" ? "게임의 스킨 기능만 씁니다. BepInEx 없이 동작하고, 탭·창·라이트 테마는 없습니다." : "플러그인 화면으로 나오고, 플러그인을 끄면 리소스 스킨으로 바뀝니다.";
-        foreach (int i in new[] { 1, 3 }) { if (!plugin && themes[i].Checked) themes[0].Checked = true; themes[i].Visible = plugin && (i == 1 || own); } bool bar = plugin && !small.Checked; bars.Visible = bar; foreach (var r in styles) r.Visible = bar;  // not read back: Visible is false until the window is shown
-        hint.Text = !plugin ? "테마는 게임의 환경 설정 → 스킨에서 바꿀 수 있습니다." : "테마와 색상은 게임 안에서도 바꿀 수 있습니다." + (small.Checked ? " (Ctrl+Shift+U)" : ""); if (!filling) Refresh2(false);
-    }
+    void Say(string t, int x, int y, int w, Color c) { Controls.Add(new Label { Text = t, Bounds = new Rectangle(x, y, w, 22), ForeColor = c }); }
     Button Press(string t, int x, int y, int w, int h, Color c) { var b = new Button { Text = t, Bounds = new Rectangle(x, y, w, h), BackColor = c, ForeColor = Color.White, FlatStyle = FlatStyle.Flat }; b.FlatAppearance.BorderSize = 0; Controls.Add(b); return b; }
     void Pick(List<RadioButton> into, string[] names, int y, int w)
     {
@@ -186,37 +149,32 @@ class Window : Form
     }
     void Refresh2(bool choices)
     {
-        string g = path.Text.Trim(); bool has = Core.Any(g);
-        if (choices) { filling = true; int t = Array.IndexOf(Core.Themes, Core.Read(g, "Theme")), s = Array.IndexOf(Core.Styles, Core.Read(g, "Style")); own = t == 3; themes[3].Visible = own; themes[t < 0 ? 0 : t].Checked = true; if (has) parts[Array.IndexOf(Core.Parts, Core.InstalledParts(g))].Checked = true; small.Checked = Core.Installed(g) && Core.InstalledEdition(g) == "Light"; if (s >= 0) styles[s].Checked = true; Fit(); filling = false; }
-        string bad = Core.Check(g, true, Part);
-        state.ForeColor = bad == null ? Soft : Color.FromArgb(255, 190, 92); string old = Core.InstalledVersion(g); bool newer = Core.Installed(g) && old != Core.Version;
+        string g = path.Text.Trim(); bool has = Core.Installed(g); string bad = Core.Check(g, true);
+        if (choices) { int t = Array.IndexOf(Core.Themes, Core.Read(g, "Theme")), s = Array.IndexOf(Core.Styles, Core.Read(g, "Style")); themes[3].Visible = t == 3; themes[t < 0 ? 0 : t].Checked = true; if (has) editions[Array.IndexOf(Core.Editions, Core.InstalledEdition(g))].Checked = true; if (s >= 0) styles[s].Checked = true; }
+        state.ForeColor = bad == null ? Soft : Color.FromArgb(255, 190, 92); string old = Core.InstalledVersion(g); bool newer = has && old != Core.Version;
         state.Text = bad ?? (newer ? (old == "" ? "이전 버전" : old) + " → " + Core.Version + " 업데이트할 준비가 됐습니다. 다른 설정은 유지됩니다." : has ? "이미 설치되어 있습니다. 다시 설치해도 다른 설정은 유지됩니다." : "설치할 준비가 됐습니다.");
-        bool drop = Core.Installed(g) && Part == "Resource", lose = Core.HasSkins() && Part == "Plugin";
-        if (bad == null && (drop || lose)) state.Text = drop ? "플러그인은 제거되고 리소스 스킨만 남습니다. 플러그인 설정 파일은 그대로 둡니다." : "리소스 스킨은 제거되고 플러그인만 남습니다."; if (drop) newer = false;
-        if (go != null) { go.Text = newer ? "업데이트" : has && !drop ? "다시 설치" : "설치"; away.Enabled = has; }
+        if (go != null) { go.Text = newer ? "업데이트" : has ? "다시 설치" : "설치"; away.Enabled = has; }
     }
     void Run(bool install)
     {
         string g = path.Text.Trim();
-        if (!install && MessageBox.Show(this, "FM Windows를 제거할까요? 플러그인과 리소스 스킨이 함께 제거됩니다.\n세이브와 설정 파일은 그대로 둡니다.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
-        Cursor = Cursors.WaitCursor; string bad = Core.Do(install, g, Part, small.Checked ? "Light" : "Full", Core.Themes[themes.FindIndex(r => r.Checked)], Core.Styles[styles.FindIndex(r => r.Checked)], true, update, true); Cursor = Cursors.Default; Refresh2(false);
-        if (bad != null) { state.ForeColor = Color.FromArgb(255, 190, 92); state.Text = bad; } else { state.ForeColor = Color.FromArgb(94, 214, 140); state.Text = install ? update ? Core.Version + " 버전으로 업데이트했습니다. 게임을 켜면 바로 적용됩니다." : "설치했습니다. 게임을 켜면 바로 적용됩니다." : "제거했습니다. 게임을 켜면 원래 화면으로 나옵니다."; }
+        if (!install && MessageBox.Show(this, "FM Windows를 제거할까요? 스킨과 탭·창 기능이 함께 제거됩니다.\n세이브와 설정 파일은 그대로 둡니다.", Text, MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes) return;
+        Cursor = Cursors.WaitCursor; string bad = Core.Do(install, g, Core.Editions[editions.FindIndex(r => r.Checked)], Core.Themes[themes.FindIndex(r => r.Checked)], Core.Styles[styles.FindIndex(r => r.Checked)], true, update); Cursor = Cursors.Default; Refresh2(false);
+        if (bad != null) { state.ForeColor = Color.FromArgb(255, 190, 92); state.Text = bad; } else { state.ForeColor = Color.FromArgb(94, 214, 140); state.Text = install ? update ? Core.Version + " 버전으로 업데이트했습니다. 게임을 켜면 바로 적용됩니다." : "스킨과 플러그인을 설치했습니다. 게임을 켜면 바로 적용됩니다." : "제거했습니다. 게임을 켜면 원래 화면으로 나옵니다."; }
     }
 }
 
 static class Program
 {
-    // Without a window: /install or /uninstall with /dir= /parts=Plugin|Resource|Both /edition= /theme= /style=, and /update to leave the skin on or off as it is.
-    // /skins= puts the resource skins into another folder, for trying; /noskins leaves them alone. The exit code is 0 when it worked.
+    // Without a window: /install or /uninstall with /dir= /edition= /theme= /style=, and /update to leave the skin on or off as it is. The exit code is 0 when it worked.
     [STAThread]
     static int Main(string[] args)
     {
         bool install = Array.IndexOf(args, "/install") >= 0, remove = Array.IndexOf(args, "/uninstall") >= 0;
         if (install || remove)
         {
-            string dir = Value(args, "/dir=") ?? Core.FindGame(), edition = Value(args, "/edition=") ?? (Core.Installed(dir) ? Core.InstalledEdition(dir) : "Full"), theme = Value(args, "/theme=") ?? Core.Read(dir, "Theme") ?? "Blue", parts = Value(args, "/parts="), place = Value(args, "/skins="); if (place != null) { Core.Skins = place; Core.OwnPlace = false; } if (parts == null) parts = Core.Any(dir) ? Core.InstalledParts(dir) : "Plugin";
-            string style = Value(args, "/style=") ?? Core.Read(dir, "Style") ?? "Taskbar";
-            if (Array.IndexOf(Core.Parts, parts) < 0 || Array.IndexOf(Core.Editions, edition) < 0 || Array.IndexOf(Core.Themes, theme) < 0 || Array.IndexOf(Core.Styles, style) < 0) return 2; return Core.Do(install, dir, parts, edition, theme, style, false, Array.IndexOf(args, "/update") >= 0, Array.IndexOf(args, "/noskins") < 0) == null ? 0 : 1;
+            string dir = Value(args, "/dir=") ?? Core.FindGame(), edition = Value(args, "/edition=") ?? (Core.Installed(dir) ? Core.InstalledEdition(dir) : "Full"), theme = Value(args, "/theme=") ?? Core.Read(dir, "Theme") ?? "Blue", style = Value(args, "/style=") ?? Core.Read(dir, "Style") ?? "Taskbar";
+            if (Array.IndexOf(Core.Editions, edition) < 0 || Array.IndexOf(Core.Themes, theme) < 0 || Array.IndexOf(Core.Styles, style) < 0) return 2; return Core.Do(install, dir, edition, theme, style, false, Array.IndexOf(args, "/update") >= 0) == null ? 0 : 1;
         }
         using (var one = new System.Threading.Mutex(false, "FMWindowsSetupWait"))
         {
@@ -236,7 +194,7 @@ static class Program
         {
             var l = File.ReadAllLines(note); File.Delete(note); int id; if (l.Length < 2 || !int.TryParse(l[0], out id) || !File.Exists(Path.Combine(l[1], "fm.exe"))) return null;
             try { using (var p = Process.GetProcessById(id)) if (p.ProcessName.Equals("fm", StringComparison.OrdinalIgnoreCase)) p.WaitForExit(); } catch (ArgumentException) { } catch (InvalidOperationException) { }
-            for (int i = 0; i < 20 && Core.Check(l[1], true, "Resource") != null; i++) System.Threading.Thread.Sleep(500); return l[1];
+            for (int i = 0; i < 20 && Core.Check(l[1], true) != null; i++) System.Threading.Thread.Sleep(500); return l[1];
         }
         catch { return null; }
     }

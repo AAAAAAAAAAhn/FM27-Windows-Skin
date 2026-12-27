@@ -161,9 +161,17 @@ namespace FM27Browser
             return m;
         }
 
+        // The game keeps a screen far off to the left until it is ready. When the colours change at that moment it never comes in, so they wait for it, though not for ever.
+        static float held;
+        static bool Opening()
+        {
+            try { var l = new Il2CppSystem.Collections.Generic.List<SI.Bindable.Panel>(); SI.Bindable.PanelManager.Instance.GetAllOpenPanels(l); for (int i = 0; i < l.Count; i++) if (l[i] != null && l[i].worldBound.x < -10000f) return true; } catch { } return false;
+        }
+
         public static void Tick(bool want)
         {
             float now = Time.realtimeSinceStartup; if (now < next) return; next = now + (fresh > 0 ? 0.15f : 0.5f);
+            if (applied != want || fresh > 0 || applied && (was != Mode || used != (Own ? "own" + Palette.Stamp : Core.AccentHex.Value))) { if (Opening()) { if (held == 0f) held = now; if (now - held < 3f) { next = now + 0.1f; return; } } else held = 0f; } else held = 0f;
             string ask = Own ? "own" + Palette.Stamp : Core.AccentHex.Value; if (want && used != ask) { used = ask; if (Own) { Palette.Read(); Accent = Palette.Accent; } else if (ColorUtility.TryParseHtmlString(used, out var c)) Accent = c; if (applied) { Restore(); sheet = null; } Ui.Forget(); turn++; next = 0; }
             if (applied && want && was != Mode) { Restore(); sheet = null; }
             if (applied && want && (sheetRoot == null || sheetRoot.panel == null || !sheetRoot.styleSheets.Contains(sheet))) { Attach(true); Restyle(); if (lost++ < 5) Core.L.LogInfo("Style sheet attached again"); }

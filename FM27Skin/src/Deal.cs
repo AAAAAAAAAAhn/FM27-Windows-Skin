@@ -29,8 +29,10 @@ namespace FM27Browser
                 }
                 else Written(v, d); return;
             }
-            if (!Asking.All(d.Q) && now - d.Since < 2.5f) return; for (int i = 0; i < 3; i++) d.Got[i] = d.Q[i].N; d.From = Asking.Day(d.Q[3]); d.To = Asking.Day(d.Q[4]); d.Morale = d.Q[5].N; Asking.Drop(d.Q); d.Waiting = false; Written(v, d);
+            if (!Asking.All(d.Q) && now - d.Since < 2.5f) return; for (int i = 0; i < 3; i++) d.Got[i] = i < 2 ? Known(d.Q[i].N) : d.Q[i].N; d.From = Asking.Day(d.Q[3]); d.To = Asking.Day(d.Q[4]); d.Morale = Known(d.Q[5].N); Asking.Drop(d.Q); d.Waiting = false; Written(v, d);
         }
+        // Of an injured player of another club the game says -1: not known.
+        static float Known(float n) => n < 0f ? float.NaN : n;
         static void Written(View v, Deal d)
         {
             // What he earns stands on the card already, in the money and per week, month or year as the player has set it. That line moves down here.
