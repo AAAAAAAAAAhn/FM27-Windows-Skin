@@ -28,8 +28,8 @@ def find(words):
             if hit: print(os.path.basename(f)[len(FILE.split('%s')[0]):-len(FILE.split('%s')[1])], b.name(o), *hit)
 
 
-def tree(file, name, depth=99):
-    t = Template(Bundle(os.path.join(DIR, FILE % file)), name); print('uses', [field(u, 'alias') for u in field(t.v, 'm_Usings')])
+def tree(which, name, depth=99):
+    t = Template(Bundle(os.path.join(DIR, FILE % which)), name); print('uses', [field(u, 'alias') for u in field(t.v, 'm_Usings')])
     def go(r, d):
         if d > depth: return
         x = dict(r[2]); made = r[1][0] == 'UxmlObjectAsset'; q = None if made else t.by.get(num(field(x['m_SerializedData'], 'rid')))

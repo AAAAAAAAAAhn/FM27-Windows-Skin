@@ -85,7 +85,8 @@ class Bundle:
         # the packed blocks, with those that changed left unpacked
         r = self.r; fl = r['flags']; at = 12
         for _ in range(2): at = raw.index(0, at) + 1
-        at += 20; at = (at + 15) & ~15 if r['ver'] >= 7 else at; assert fl & 0x80, 'the list of blocks stands at the front'
+        at += 20; at = (at + 15) & ~15 if r['ver'] >= 7 else at; top = at; front = not fl & 0x80   # front: the list of blocks stands before them
+        if front: at += struct.unpack('>I', raw[q0(raw) + 8:q0(raw) + 12])[0]
         if fl & 0x200: at = (at + 15) & ~15
         out = []; blocks = []; u0 = 0; c0 = at
         for u, c, f in r['blocks']:
@@ -96,9 +97,17 @@ class Bundle:
         assert u0 == old
         while u0 < len(d): x = bytes(d[u0:u0 + 131072]); out.append(x); blocks.append((len(x), len(x), 0)); u0 += len(x)
         o, z, f, nm = r['nodes'][0]; info = r['hash'] + struct.pack('>I', len(blocks)) + b''.join(struct.pack('>IIH', *b) for b in blocks) + struct.pack('>I', 1) + struct.pack('>QQI', o, len(d), f) + nm.encode() + b'\0'
-        head = bytearray(raw[:at]); q = 12
-        for _ in range(2): q = raw.index(0, q) + 1
-        body = b''.join(out); head[q:q + 20] = struct.pack('>QIII', at + len(body) + len(info), len(info), len(info), fl & ~63); open(path, 'wb').write(bytes(head) + body + info)
+        head = bytearray(raw[:top if front else at]); q = q0(raw); body = b''.join(out)
+        if front:
+            lead = info + (bytes(-(top + len(info)) % 16) if fl & 0x200 else b''); head[q:q + 20] = struct.pack('>QIII', top + len(lead) + len(body), len(info), len(info), fl & ~63); open(path, 'wb').write(bytes(head) + lead + body); return
+        head[q:q + 20] = struct.pack('>QIII', at + len(body) + len(info), len(info), len(info), fl & ~63); open(path, 'wb').write(bytes(head) + body + info)
+
+
+def q0(raw):
+    """Where the sizes stand in the head: behind the two names."""
+    q = 12
+    for _ in range(2): q = raw.index(0, q) + 1
+    return q
 
 
 def swap(b, old, new, times=None):

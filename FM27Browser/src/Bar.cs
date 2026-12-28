@@ -78,18 +78,16 @@ namespace FM27Browser
                 // A career begun with the advanced setup has the title bar already while the club and the manager are still being chosen; the buttons of those pages are at the foot.
                 var making = Look.Up(root, "GameCreationBackground");
                 inGame = Tabs.Mgr != null && Look.Up(root, "OverviewTitleBar") != null && (making == null || !UiFind.Visible(making));
-                float full = root.panel.visualTree.layout.height;
                 bool want = Core.Enabled.Value && inGame && (!Core.SkinOn || Shell.Now.Shown);
                 InNav = Shell.Now.Shown;
-                if (want && !InNav) { root.style.top = H; root.style.height = full - H; }
-                else if (shown || InNav) { root.style.top = 0; root.style.height = full; }
+                Place(want);
                 bar.style.backgroundColor = InNav ? Color.clear : Bg; bar.style.top = InNav ? 14 : -H; bar.style.height = InNav ? 39 : H; bar.style.left = InNav ? Shell.Now.NavLeft : 0;
                 if (InNav) { bar.style.right = StyleKeyword.Auto; bar.style.width = Mathf.Max(200f, Shell.Now.NavRight - Shell.Now.NavLeft); } else { bar.style.right = 0; bar.style.width = StyleKeyword.Auto; }
                 Host.style.bottom = Shell.Now.Height; Host.style.top = InNav ? 54 : 0; if (want && Windows.All.Exists(w => w.Max && !w.Min) && (MeasureRoom(false) || Room.Changed)) { Room.Changed = false; foreach (var w in Windows.All) if (w.Max) Windows.Apply(w); }
-                bar.style.display = Host.style.display = want ? DisplayStyle.Flex : DisplayStyle.None;
+                bar.style.display = want ? DisplayStyle.Flex : DisplayStyle.None; Host.style.display = want || Windows.Mine ? DisplayStyle.Flex : DisplayStyle.None;
                 if (shown && !want) KeyGuard.Set(false);
                 shown = want;
-                if (shown || Shell.Now.Shown) Order();
+                if (shown || Shell.Now.Shown || Windows.Mine) Order();
             }
             t = Cost.Lap("Bar check", t);
             Shell.Now.Tick(root, inGame); t = Cost.Lap("Skin (all)", t); Hovers(); if (bar != null && bar.panel != null && Host != null) Motion(); t = Cost.Lap("Motion", t);
@@ -97,6 +95,16 @@ namespace FM27Browser
             string key = (InNav ? "N" : "") + Tabs.Active + "|" + string.Join("|", Tabs.All.ConvertAll(t => t.Title)) + "#" + string.Join("|", Windows.All.ConvertAll(w => w.Min ? "-" + w.Title : ""));
             if (key != built) { Build(); built = key; }
         }
+
+        // The game's document makes room at the top, for our tab strip or the taskbar.
+        static bool pushed; public static void Place() => Place(shown);
+        static void Place(bool tabs)
+        {
+            if (root == null || root.panel == null) return; var all = root.panel.visualTree.layout; var s = root.style; bool ours = Shell.Now.Shown; float t = tabs && !ours ? H : Shell.Now.Top;
+            if (t > 0f || shown || ours || pushed) { s.top = t; s.height = all.height - t; } pushed = t > 0f;
+            if (Host != null) { Host.style.left = Shell.Now.Left; Host.style.right = Shell.Now.Right; }
+        }
+        public static void Ready() { if (Host != null) { Host.style.bottom = Shell.Now.Height; Host.style.top = Shell.Now.Shown ? 54 : 0; Host.style.display = DisplayStyle.Flex; Order(); } }
 
         // Above the screens, below the game's own menus, tooltips and dialogs.
         static void Order()
@@ -188,7 +196,7 @@ namespace FM27Browser
         // Returns true when the pointer is on our own chrome, so the click is not a click on the game.
         public static bool Pointer(Vector2 screen, bool down, bool held, bool up, bool middleUp)
         {
-            if (!shown || root == null || root.panel == null) return false;
+            if (!shown && !Windows.Mine || root == null || root.panel == null) return false;
             var p = ToPanel(screen); if (dropWin != null) return true;
             if (dragWin != null)
             {
@@ -199,7 +207,7 @@ namespace FM27Browser
                     // Dropping a window on the tab strip turns it back into a tab.
                     if (!resizing && slotAt >= 0) { dropWin = w; dropT = Time.realtimeSinceStartup; } else { slotAt = -1; w.Frame.style.opacity = 1f; }
                 }
-                if (dragWin != null) { slotAt = !resizing && In(bar, p) ? SlotFor(p) : -1; dragWin.Frame.style.opacity = slotAt >= 0 ? 0.72f : 1f; }
+                if (dragWin != null) { slotAt = !resizing && dragWin.Own == null && In(bar, p) ? SlotFor(p) : -1; dragWin.Frame.style.opacity = slotAt >= 0 ? 0.72f : 1f; }
                 return true;
             }
             if (dragTab >= 0 && dragTab < Tabs.All.Count && !down)

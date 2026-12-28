@@ -1,28 +1,69 @@
 using System;
 using System.Collections.Generic;
+using System.Text;
+using System.Text.RegularExpressions;
 using HarmonyLib;
+using UnityEngine;
 using UnityEngine.UIElements;
 
 namespace FM27Browser
 {
-    // The resource skin (FM27Resource) and this plugin draw the same screens. While the plugin's theme is on, the skin's style sheets are taken off the
-    // screen; when it goes off they come back. Only sheets with our mark: the skins of others stay.
+    // The resource skin (FM27Resource), chosen in the game's own preferences, draws the screens by itself. While it is chosen the plugin keeps its hands off them:
+    // no theme, no arrangement of pages. It adds what a skin of files cannot have: the taskbar with its windows and settings, the letters, and the few parts that
+    // need code. The theme (blue, light, dark) is then that of the chosen skin. The side bar of that skin does the work of the taskbar, so it goes while the taskbar stands.
     public static class Aside
     {
-        const string Mark = "fm-windows-skin"; static readonly List<StyleSheet> held = new List<StyleSheet>(); static bool heard;
-        static bool Ours(StyleSheet s) { try { return s != null && s.rules != null && s.rules.Length > 0 && s.rules[0].complexSelectors[0].selectors[0].parts[0].value == Mark; } catch { return false; } }
+        const string Main = "fm-windows-skin", Side = "fm-windows-side"; public static readonly string[] Looks = { "Blue", "Light", "Dark" };
+        public static bool Based { get; private set; } public static FM.Lattice.LatticeSubsystem Game => lattice; public static string Look { get; private set; } = "Blue"; static float since = -9f;
+        public static bool Settled => Time.realtimeSinceStartup > since + 1.2f;  // the plugin arranges pages again only when those of the other skin are gone
+        static readonly List<StyleSheet> held = new List<StyleSheet>(); static bool covered; static float next, choose; static string wanted; static StyleSheet letters; static VisualElement lettersOn; static FM.Lattice.LatticeSubsystem lattice;
+
+        static string Sign(StyleSheet s, int rule) { try { return s != null && s.rules != null && s.rules.Length > rule ? s.rules[rule].complexSelectors[0].selectors[0].parts[0].value : null; } catch { return null; } }
+        static VisualElement Root { get { var d = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument"); return d == null ? null : d.rootVisualElement; } }
+
+        public static void Hook(Harmony h) => h.Patch(AccessTools.Method(typeof(FM.Lattice.LatticeSubsystem), "ApplySelectedSkin"), prefix: new HarmonyMethod(typeof(Aside), nameof(Chosen)));
         // Another skin was chosen in the preferences: what was held belongs to the old one.
-        static void Chosen() => held.Clear();
-        public static void Take(VisualElement root)
+        public static void Chosen(FM.Lattice.LatticeSubsystem __instance) { lattice = __instance; held.Clear(); next = 0f; }
+
+        // True when something changed: the skin was chosen or left, or another of its themes.
+        public static bool Tick()
         {
-            if (root == null) return;
-            if (!heard) { heard = true; try { new Harmony(ThemePlugin.Guid + ".aside").Patch(AccessTools.Method(typeof(FM.Lattice.LatticeSubsystem), "ApplySelectedSkin"), prefix: new HarmonyMethod(typeof(Aside), nameof(Chosen))); } catch (Exception e) { Core.L.LogWarning("aside: " + e.Message); } }
-            int n = 0; for (int i = root.styleSheets.count - 1; i >= 0; i--) { var s = root.styleSheets[i]; if (!Ours(s)) continue; root.styleSheets.Remove(s); if (!held.Exists(h => h.Pointer == s.Pointer)) held.Insert(0, s); n++; }
-            if (n > 0) Core.L.LogInfo("Resource skin set aside: " + n + " sheets");
+            float now = Time.realtimeSinceStartup; if (wanted != null && now > choose) { string w = wanted; wanted = null; try { lattice?.SelectSkin(w); } catch (Exception e) { Core.L.LogWarning("skin: " + e.Message); } }
+            if (now < next) return false; next = now + 0.25f; var root = Root; if (root == null) return false; bool on = false; string look = Look;
+            for (int i = 0; i < root.styleSheets.count; i++) { var s = root.styleSheets[i]; if (Sign(s, 0) != Main) continue; on = true; string t = Sign(s, 1) ?? ""; foreach (var k in Looks) if (t == "fm-windows-" + k.ToLowerInvariant()) look = k; }
+            bool changed = on != Based || on && look != Look; if (on != Based) since = now; Based = on; Look = look; if (changed) Core.L.LogInfo(on ? "Resource skin " + look + ": the screens are left to it" : "No resource skin");
+            Cover(root); return changed;
         }
-        public static void Give(VisualElement root)
+        public static void Letters() { var root = Root; if (root != null) Letters(root, Based && Core.DeskEnabled.Value); }
+
+        // ---- the side bar
+        public static void Cover(bool on) { covered = on; var root = Root; if (root != null) Cover(root); }
+        static void Cover(VisualElement root)
         {
-            if (root == null) return; foreach (var s in held) if (s != null && !root.styleSheets.Contains(s)) root.styleSheets.Add(s); held.Clear();
+            if (covered) for (int i = root.styleSheets.count - 1; i >= 0; i--) { var s = root.styleSheets[i]; if (Sign(s, 0) != Side) continue; root.styleSheets.Remove(s); if (!held.Exists(h => h.Pointer == s.Pointer)) held.Insert(0, s); }
+            else if (held.Count > 0) { foreach (var s in held) if (s != null && !root.styleSheets.Contains(s)) root.styleSheets.Add(s); held.Clear(); }
         }
+
+        // ---- the letters: a skin of files that names a font makes the game crash, so they come from here, out of the same skin.css
+        static void Letters(VisualElement root, bool on)
+        {
+            on &= Core.UseFont.Value;
+            if (lettersOn != null && (!on || lettersOn.Pointer != root.Pointer)) { try { lettersOn.styleSheets.Remove(letters); } catch { } lettersOn = null; if (!on) Theme.Again(); }
+            if (!on || lettersOn != null && root.styleSheets.Contains(letters)) return; if (letters == null) letters = Css.Build(Only(Ui.TextFile("skin.css"))); root.styleSheets.Add(letters); lettersOn = root; Theme.Again();
+        }
+        // Of every rule the font; and whole those for marks that are set in code.
+        static string Only(string css)
+        {
+            var b = new StringBuilder(); foreach (Match m in Regex.Matches(Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline), @"([^{}]+)\{([^{}]*)\}"))
+            {
+                string to = m.Groups[1].Value.Replace(".fmw-player", "#PlayerReport.panel"); if (to.Contains("fmw-folded")) { b.Append(m.Value); continue; }
+                foreach (var line in m.Groups[2].Value.Split(';')) if (line.TrimStart().StartsWith("-unity-font-definition")) b.Append(to).Append(" {").Append(line).Append("; }\n");
+            }
+            return b.ToString();
+        }
+
+        // ---- another theme is another skin of the game. The list of the game holds only what is installed.
+        public static bool Has(string look) { try { if (lattice != null) foreach (var s in lattice.Skins.m_skins) if (s.Id == "FM Windows " + look) return true; } catch { } return false; }
+        public static void Choose(string look) { if (look != Look && Has(look)) { wanted = "FM Windows " + look; choose = Time.realtimeSinceStartup + 0.05f; } }
     }
 }

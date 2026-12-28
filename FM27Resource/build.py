@@ -1,21 +1,21 @@
 """Makes the resource skin: a folder the game reads by itself (Documents\\Sports Interactive\\Football Manager 27\\skins), no plugin needed.
 
-    python FM27Resource/build.py            -> FM27Resource/out/FM Windows Blue and Dark (or only those named)
-    python FM27Resource/build.py colours    first reads the game's own colours again from tools/out/sheets.txt
-                                            (debug command "sheets" with the skin off), after an update of the game
+    python FM27Resource/build.py            -> FM27Resource/out/FM Windows Blue, Light and Dark (or only those named)
+    python FM27Resource/build.py colours    first reads the game's own colours and its white pictures again from tools/out/sheets.txt and signs.txt
+                                            (debug commands "sheets" and "signs" with every skin off), after an update of the game
 
 The looks come from the same source as the plugin, FM27Theme/art/skin.css. Left out: rules for things only the plugin draws
 (classes fmw-...) and the fonts. With the word "font" they come along and look as with the plugin, but then the GAME CRASHES when the
 player goes straight from one skin with fonts to another (Blue to Dark, or to a skin of somebody else); by way of "no skin" it works.
-Light is made only when named, for trying: the game writes the names of players and clubs with a white of its own (text style
-EmbeddedDataStyleSheet), which a skin folder cannot change, so without the plugin they cannot be read on pale ground.
+Light needs FM27Native/install.py install as well: the game writes the names of players and clubs with a white of its own, which a skin folder cannot
+change; that turns it off in the game's text style, and the names take the colour of the letters around them.
 """
 import json, os, re, shutil, sys
 import numpy as np
 from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.dirname(HERE)
-ART = os.path.join(ROOT, 'FM27Theme', 'art'); LIST = os.path.join(HERE, 'game-colours.txt'); OUT = os.path.join(HERE, 'out')
+ART = os.path.join(ROOT, 'FM27Theme', 'art'); LIST = os.path.join(HERE, 'game-colours.txt'); SIGNS = os.path.join(HERE, 'game-signs.txt'); OUT = os.path.join(HERE, 'out')
 SCOPE = '#MainUIDocument-container '
 ACCENT = (0x1E, 0x8B, 0xFF)
 THEMES = {'Blue': '블루', 'Light': '라이트', 'Dark': '다크'}; THEME = 'Blue'
@@ -92,15 +92,17 @@ def read_colours():
         elif f[0] == 'R': sel = f[1]
         elif sheet != 'AlwaysAppliedStyleSheet': continue
         elif len(f) == 3 and f[2].startswith('Color|'): lines.append('\t'.join((sel, f[1], f[2][7:])))
-        elif len(f) == 5 and f[2] == 'Function|Var' and (f[1] == 'color' or f[1].startswith('--')): lines.append('\t'.join((sel, f[1], '$' + f[4].split('|')[1])))
+        elif len(f) == 5 and f[2] == 'Function|Var' and (f[1] == 'color' or f[1].endswith('tint-color') or f[1].startswith('--')): lines.append('\t'.join((sel, f[1], '$' + f[4].split('|')[1])))
     if len(lines) < 1000: sys.exit('The list of colours is too short: was the skin off?')
-    open(LIST, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n'); print(len(lines), 'colours of the game')
+    open(LIST, 'w', encoding='utf-8', newline='\n').write('\n'.join(lines) + '\n'); print(len(lines), 'colours of the game'); shutil.copy(os.path.join(ROOT, 'FM27Browser', 'tools', 'out', 'signs.txt'), SIGNS)
 
 
 def game_part():
     m = colour_map(); rules = []; lines = [l.rstrip('\n').split('\t') for l in open(LIST, encoding='utf-8')]
     def now(h): k = int(h[:6], 16); return tuple(q / 255 for q in m[k]) + (int(h[6:8], 16) / 255,) if k in m else one(h)
     def unity(sel, prop): return re.split(r'[ >]+', sel.split(',')[0])[-1].startswith('.unity-') or prop.startswith('--unity-') or prop.startswith('--theme-') and not prop.startswith('--theme-co')  # its own controls are light already
+    if THEME == 'Light':  # the game's white pictures become dark; first of all, so that every rule of the game with a colour of its own for one still counts
+        rules += [('.' + n, ['  -unity-background-image-tint-color: #16263C;']) for n in open(SIGNS, encoding='utf-8').read().split()]
     names = {}
     for sel, prop, c in lines:
         if prop.startswith('--'): names[prop] = None if prop in names and names[prop] != c else c  # None: it depends on the place
@@ -121,9 +123,15 @@ def game_part():
             c = find(c)
             if not c: continue
             v = now(c); h, s, l = hsl(v); v = flip(v) if v[3] <= 0 or l < .30 and (s < .25 or 195 <= h <= 265 or l < .03) else letter(v)
-        elif c[0] == '$': continue
+        elif c[0] == '$' and prop.startswith('--') and sel != ':root':  # a name taken from another name: written again, or a plain rule of the same weight turned light above wins over it (the kinds of training)
+            if c[1:] not in names: continue
+            v = None
+        elif c[0] == '$':
+            c = find(c) if prop.endswith('tint-color') else None
+            if not c: continue
+            v = flip(now(c))
         else: v = tuple(q / 255 for q in lerp(ACCENT, (255, 255, 255), .3)) + (int(c[6:8], 16) / 255,) if prop in BRIGHT else flip(now(c))
-        v = '  %s: %s;' % (prop, show(v))
+        v = '  %s: var(%s);' % (prop, c[1:]) if v is None else '  %s: %s;' % (prop, show(v))
         if rules and rules[-1][0] == sel: rules[-1][1].append(v)
         else: rules.append((sel, [v]))
     return rules
@@ -131,8 +139,13 @@ def game_part():
 
 def picture(p, to):
     """Ui.Tex() of the plugin: the light theme has pictures of its own, the dark one takes the blue out of the drawn grounds."""
-    if p.startswith('m_'): shutil.copy(os.path.join(HERE, 'img', p), to); return  # the bookmarks in the sidebar, make-marks.py
+    if p.startswith('m_'):  # the bookmarks in the sidebar, make-marks.py
+        if THEME != 'Light' or p.startswith('m_foot'): shutil.copy(os.path.join(HERE, 'img', p), to); return
+        im = np.asarray(Image.open(os.path.join(HERE, 'img', p)).convert('RGBA')).copy(); im[im.shape[0] * 31 // 48:, :, :3] = (22, 38, 60); Image.fromarray(im).save(to); return  # their word
     src = os.path.join(ART, 'img', p)
+    if p.startswith('t_') and THEME != 'Blue':  # Ui.Tile(): the tiles of the start screen keep only a breath of their colour
+        q = np.asarray(Image.open(src).convert('RGBA')).astype(float); m, to_ = (.80, (238, 245, 254)) if THEME == 'Light' else (.84, (27, 29, 33)); a = q[..., 3]
+        q[..., :3] += (np.array(to_) - q[..., :3]) * m; q[..., 3] = np.where(a < 8, a, np.maximum(a, 236)); Image.fromarray(q.astype(np.uint8)).save(to); return
     if THEME == 'Light':
         own = 'l_wallpaper.jpg' if p == 'wallpaper.jpg' else 'l_' + p[2:] if p.startswith('s_') else p
         if os.path.exists(os.path.join(ART, 'img', own)): src = os.path.join(ART, 'img', own)
@@ -187,18 +200,18 @@ def skin_part(pics, *files):
 
 
 def make():
-    pics = set(); game = game_part(); light = [os.path.join(ART, 'light.css')] * (THEME == 'Light')
-    skin, left = skin_part(pics, os.path.join(ART, 'skin.css'), *light, os.path.join(HERE, 'extra.css'), os.path.join(HERE, 'sidebar.css')); to = os.path.join(OUT, 'FM Windows ' + THEME)
+    pics = set(); game = game_part(); light, own = ([os.path.join(d, 'light.css')] * (THEME == 'Light') for d in (ART, HERE))
+    skin, left = skin_part(pics, os.path.join(ART, 'skin.css'), *light, os.path.join(HERE, 'extra.css'), *own); side, _ = skin_part(pics, os.path.join(HERE, 'sidebar.css'), *own); to = os.path.join(OUT, 'FM Windows ' + THEME)
     if os.path.isdir(to): shutil.rmtree(to)
     os.makedirs(os.path.join(to, 'img'))
-    def write(name, rules, head=''):  # the first rule is the mark by which the plugin knows our sheets (Aside.cs)
-        with open(os.path.join(to, name), 'w', encoding='utf-8', newline='\n') as f: f.write('/* FM Windows: made by FM27Resource/build.py, do not edit */\n.fm-windows-skin {\n  --fm-windows: 1;\n}\n' + head + '\n'.join('%s {\n%s\n}' % (s, '\n'.join(b)) for s, b in rules) + '\n')
-    write('colours.uss', game); write('skin.uss', skin, ':root {\n%s}\n' % ''.join('  --fm-windows-%s: url("fonts/%s");\n' % (f[:-4].lower(), f) for f in sorted(fonts)) if fonts else '')  # named once: the game makes a font anew for every place that names the file
-    json.dump({'Name': 'FM Windows ' + THEMES[THEME], 'Sheets': ['colours.uss', 'skin.uss']}, open(os.path.join(to, 'skin.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
+    def write(name, rules, head='', mark='skin'):  # the first rules are the marks by which the plugin knows our sheets and their theme (Aside.cs)
+        with open(os.path.join(to, name), 'w', encoding='utf-8', newline='\n') as f: f.write('/* FM Windows: made by FM27Resource/build.py, do not edit */\n.fm-windows-%s {\n  --fm-windows: 1;\n}\n.fm-windows-%s {\n  --fm-windows: 1;\n}\n' % (mark, THEME.lower()) + head + '\n'.join('%s {\n%s\n}' % (s, '\n'.join(b)) for s, b in rules) + '\n')
+    write('colours.uss', game); write('skin.uss', skin, ':root {\n%s}\n' % ''.join('  --fm-windows-%s: url("fonts/%s");\n' % (f[:-4].lower(), f) for f in sorted(fonts)) if fonts else ''); write('sidebar.uss', side, '', 'side')  # the plugin takes the side bar away while its taskbar stands. Fonts are named once: the game makes a font anew for every place that names the file
+    json.dump({'Name': 'FM Windows ' + THEMES[THEME], 'Sheets': ['colours.uss', 'skin.uss', 'sidebar.uss']}, open(os.path.join(to, 'skin.json'), 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
     for p in pics: picture(p, os.path.join(to, 'img', p))
     if fonts: os.makedirs(os.path.join(to, 'fonts'))
     for f in sorted(fonts) + ['LICENSE.txt'] * bool(fonts): shutil.copy(os.path.join(ART, 'font', f), os.path.join(to, 'fonts', f))
-    print('%s: %d + %d rules, %d pictures, %d selectors left to the plugin' % (THEME, len(game), len(skin), len(pics), left))
+    print('%s: %d + %d rules, %d pictures, %d selectors left to the plugin' % (THEME, len(game), len(skin) + len(side), len(pics), left))
 
 
 def main():
@@ -206,7 +219,7 @@ def main():
     args = sys.argv[1:]
     if 'colours' in args: read_colours()
     FONT = 'font' in args
-    for THEME in [t for t in THEMES if t in args] or ['Blue', 'Dark']: make()
+    for THEME in [t for t in THEMES if t in args] or list(THEMES): make()
 
 
 main()

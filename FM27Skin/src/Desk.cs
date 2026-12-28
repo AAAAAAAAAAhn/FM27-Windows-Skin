@@ -17,7 +17,13 @@ namespace FM27Browser
     // Every app presses the game's original button, which is only moved out of sight, so the game does the navigation itself.
     public static class Desk
     {
-        public static bool Shown; public static float Height => Shown ? (IsDock ? 60f : 52f) : 0f;
+        public static bool Shown;
+        // The bar can stand at every edge of the screen. Below and at the sides the pages of the game make room and the title of the game keeps the whole width; at the top the whole game moves down.
+        public static readonly string[] Sides = { "아래쪽", "위쪽", "왼쪽", "오른쪽" }; static readonly string[] sideNames = { "Bottom", "Top", "Left", "Right" };
+        public static int Side { get { int i = Array.FindIndex(sideNames, x => x.Equals((Core.DeskSide.Value ?? "").Trim(), StringComparison.OrdinalIgnoreCase)); return i < 0 ? 0 : i; } }
+        static bool Upright => Side > 1; static float Thick => Upright ? 72f : IsDock ? 60f : 52f; static float Edge(int side) => Shown && Side == side ? Thick : 0f;
+        public static float Height => Edge(0); public static float EdgeTop => Edge(1); public static float EdgeLeft => Edge(2); public static float EdgeRight => Edge(3);
+        public static void SetSide(int side) { if (side < 0 || side > 3 || side == Side) return; Core.DeskSide.Value = sideNames[side]; Core.L.LogInfo("Bar at " + sideNames[side]); if (Shown) Show(true); }
         public static bool IsDock => Core.DeskStyle.Value.Equals("Dock", StringComparison.OrdinalIgnoreCase);
         static readonly string[] Names = { "포털", "선수단", "전술", "영입", "훈련", "구단" }; static float blank; static int tries; // blank: a bookmark had no picture yet, the bar is made again a moment later
         static readonly string[] Screens = { "PortalScreen", "SquadScreen", "TacticalPlannerTool", "RecruitmentScreen", "TrainingScreen", "ClubScreen" };
@@ -29,14 +35,7 @@ namespace FM27Browser
         static string built; static float next, hoverSince; static App hover, pressed; static bool pressedStart; static VisualElement startEl; static string wallUsed;
         static Color White => Theme.C(new Color(0.94f, 0.96f, 1f, 1f)); static Color Dim => Theme.C(new Color(0.68f, 0.74f, 0.84f, 1f)); static readonly Color Hot = new Color(0.30f, 0.60f, 1f, 0.26f);
         // After the theme changed: everything drawn by the plugin is made again in the new colours.
-        public static void Repaint() { bool keep = start != null && colours; built = null; if (wall != null) wall.RemoveFromHierarchy(); wall = null; wallUsed = null; if (tip != null) tip.RemoveFromHierarchy(); tip = null; CloseMenus(); foreach (var w in Windows.All) Windows.Dress(w); if (keep) { later = () => OpenStart(true); laterAt = Time.realtimeSinceStartup + 0.12f; } }
-        // The start menu has two pages: the apps, and the colours.
-        static bool colours; public static bool Colours() { if (!Shown || IsDock) return false; if (start != null && colours) CloseMenus(); else OpenStart(true); return true; }
-        static void Page(VisualElement row, string name, bool colour)
-        {
-            bool on = colour == colours; var t = new VisualElement(); t.style.height = 34; t.style.justifyContent = Justify.Center; Pad(t, 14, 0); Radius(t, 7); t.style.marginRight = 4; t.style.borderBottomWidth = 3; t.style.borderBottomColor = on ? Theme.Accent : Color.clear; var l = Text(name, 14); l.style.color = colours ? on ? Picker.Ink : Picker.Soft : on ? White : Dim; t.Add(l); row.Add(t); hot.Add((t, () => OpenStart(colour)));
-        }
-
+        public static void Repaint() { built = null; if (wall != null) wall.RemoveFromHierarchy(); wall = null; wallUsed = null; if (tip != null) tip.RemoveFromHierarchy(); tip = null; CloseMenus(); if (Shown) Show(true); foreach (var w in Windows.All) Windows.Dress(w); }
         const string Days = "일월화수목금토";
         public static string ClockText(DateTime t) => (t.Hour < 12 ? "오전 " : "오후 ") + ((t.Hour + 11) % 12 + 1) + ":" + t.Minute.ToString("00");
         public static string DateText(DateTime t) => t.ToString("yyyy-MM-dd") + " (" + Days[(int)t.DayOfWeek] + ")";
@@ -48,7 +47,7 @@ namespace FM27Browser
         public static VisualElement IconOf(App a, float size) => AppIcon(a, apps.IndexOf(a), size);
         public static void Heat(VisualElement e, Action act) => hot.Add((e, act));
         public static void Cool(VisualElement e) => hot.RemoveAll(h => h.Item1.Pointer == e.Pointer);
-        public static void SwapStyle() { Core.DeskStyle.Value = IsDock ? "Taskbar" : "Dock"; foreach (var w in Windows.All) Windows.Dress(w); Show(true); }
+        public static void SwapStyle() { Core.DeskStyle.Value = IsDock ? "Taskbar" : "Dock"; foreach (var w in Windows.All) Windows.Dress(w); if (Shown) Show(true); }
         public static void PressGameSearch() { SIButton b = null; Each(Find("NonDiegeticContainer"), e => { if (b == null && UiFind.Visible(e)) b = e.TryCast<SIButton>(); }); if (b != null) b.SimulateButtonClick(false); }
 
         // The original element stays alive (its texts and buttons keep working) but far outside the screen.
@@ -60,7 +59,7 @@ namespace FM27Browser
         static void Hide(VisualElement e, bool on) { if (e != null) { if (on) e.style.display = DisplayStyle.None; else e.style.display = StyleKeyword.Null; } }
 
         public static float NavLeft => 152f;
-        public static float NavRight { get { try { var r = Find("RightAlignedContainer"); var n = r == null ? null : r.Q("NonDiegeticContainer", (string)null); return n == null ? 1000f : n.worldBound.x - 10f; } catch { return 1000f; } } }
+        public static float NavRight { get { try { var r = Find("RightAlignedContainer"); var n = r == null ? null : r.Q("NonDiegeticContainer", (string)null); return n == null ? 1000f : n.worldBound.x - root.worldBound.x - 10f; } catch { return 1000f; } } }
 
         static bool loading; public static string State => "loading=" + loading + " shown=" + Shown + " home=" + Home.Shown + " wall=" + (wall == null ? "none" : wallUsed + (wall.panel == null ? " detached" : ""));
         public static void Tick(VisualElement gameRoot, bool inGame)
@@ -77,19 +76,21 @@ namespace FM27Browser
                 bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); bool off = matchDay && !day; matchDay = day; if (want || day) Strips(true); else if (off) Strips(false);
                 if (want || match || Home.Shown || day || Look.Up(root, "GameCreationBackground") != null) loading = false;
                 if (want) FindParts();
-                Wall(want ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : !inGame && Home.Shown ? "home.jpg" : day ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : loading && Core.DeskEnabled.Value ? "wallpaper.jpg" : null);
+                Wall(Aside.Based ? null : want ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : !inGame && Home.Shown ? "home.jpg" : day ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : loading && Core.DeskEnabled.Value ? "wallpaper.jpg" : null);
                 Waiting = day && apps.Count > 0 && Back() != null; bool stand = want || Waiting; career = want;
                 if (stand != Shown || (want && !parked)) Show(stand); else if (!stand && Away()) { menuBar = null; FindParts(); Show(false); }
                 if (Waiting) Clock(); else if (Shown) { Learn(); Collect(); if (built != null && blank == 0f && Stale()) { blank = now; tries = 0; } Clock(); try { Profile(); } catch (Exception e) { Core.L.LogWarning("profile: " + e.Message); stepUntil = 0; } }
             }
             if (later != null && now > laterAt) { var x = later; later = null; x(); }
             Going(now); Search.Tick(); if (!Shown) return;
-            string key = (IsDock ? "D" : "T"); foreach (var a in apps) key += "|" + a.Title; key += "@" + Core.Pins.Value; key += "#"; foreach (var w in Windows.All) key += "|" + w.Ident + w.Title;
-            if (key != built && start != null && pinsNow != Core.Pins.Value && built != "") { pinsNow = Core.Pins.Value; bool pad = IsDock; Build(); built = key; if (pad) Launchpad(); else OpenStart(); }
-            else if (key != built && (start == null || built == null || built[0] != key[0])) { if (built == null || built[0] != key[0]) { Show(true); foreach (var w in Windows.All) Windows.Dress(w); } Build(); built = key; tries = 0; pinsNow = Core.Pins.Value; }
+            string key = (IsDock ? "D" : "T") + Side; foreach (var a in apps) key += "|" + a.Title; key += "@" + Core.Pins.Value; key += "#"; foreach (var w in Windows.All) key += "|" + w.Ident + w.Title;
+            if (key != built && start != null && pinsNow != Core.Pins.Value && built != "" && !Other(key)) { pinsNow = Core.Pins.Value; bool pad = IsDock; Build(); built = key; if (pad) Launchpad(); else OpenStart(); }
+            else if (key != built && (start == null || Other(key))) { if (Other(key)) { Show(true); foreach (var w in Windows.All) Windows.Dress(w); } Build(); built = key; tries = 0; pinsNow = Core.Pins.Value; }
             else if (blank > 0f && now > blank) { blank = 0f; if (tries++ < 8 && menu == null && start == null) Build(); }
             Animate();
         }
+
+        static bool Other(string key) => string.IsNullOrEmpty(built) || built[0] != key[0] || built[1] != key[1];  // another look or another edge
 
         // Before a match the game has its own menu bar and no main screen; the team, the tactics and the player reports are full screens then.
         static bool matchDay;
@@ -116,11 +117,11 @@ namespace FM27Browser
         }
         // The game can rebuild its menu while the skin goes off, and there can be two of them for a while; whatever is still set aside then has to come back.
         // Looked for anew each time, but only in the layer of the title bar: what Look remembers may be the other one.
-        static readonly string[] Aside = { "MenuBar", "BookmarksList" };
+        static readonly string[] Parked = { "MenuBar", "BookmarksList" };
         static bool Away()
         {
             var bar = Look.Up(root, "MenuTitle"); if (bar == null) return false; bool any = false;
-            foreach (string n in Aside)
+            foreach (string n in Parked)
             {
                 var l = UQueryExtensions.Query(bar, n, (string)null).ToList();
                 for (int i = 0; i < l.Count; i++) if (l[i].style.left.value.value < -5000f) { Park(l[i], false); any = true; }
@@ -141,14 +142,24 @@ namespace FM27Browser
 
         static void Show(bool on)
         {
-            Shown = on; parked = on;
+            Shown = on; parked = on; Aside.Cover(on);
             Park(menuBar, on); Park(marks, on); 
             Strips(on);
             if (nav != null) { if (on) nav.style.backgroundColor = new Color(0.04f, 0.12f, 0.30f, 0f); else nav.style.backgroundColor = StyleKeyword.Null; }
-            foreach (string n in Bodies) { var e = Find(n); if (e != null) { if (on) e.style.marginBottom = Height; else e.style.marginBottom = StyleKeyword.Null; } }
+            foreach (string n in Bodies) { var e = Find(n); if (e != null) { var m = e.style; if (on && Side == 0) m.marginBottom = Height; else m.marginBottom = StyleKeyword.Null; if (on && Side == 2) m.marginLeft = Thick; else m.marginLeft = StyleKeyword.Null; if (on && Side == 3) m.marginRight = Thick; else m.marginRight = StyleKeyword.Null; if (!on || !Upright) { m.width = StyleKeyword.Null; m.alignSelf = StyleKeyword.Null; } }
+            Narrow(); }
             if (dock != null) dock.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
             if (!on) { CloseMenus(); if (tip != null) tip.style.display = DisplayStyle.None; }
-            Bar.Dirty(); foreach (var w in Windows.All) Windows.Apply(w);
+            Toast.Aside = EdgeRight; Spread(); Bar.Place(); Bar.Dirty(); foreach (var w in Windows.All) Windows.Apply(w);
+        }
+        // The picture fills the screen, also where the game has moved aside.
+        static void Spread() { if (wall == null) return; var s = wall.style; s.left = 0; s.right = 0; s.top = -EdgeTop; s.bottom = 0; }
+        // Where the title of the game ends; a bar at the side begins there.
+        static float Title { get { var e = Look.Up(root, "MenuTitle"); if (e == null) return 85f; float y = e.worldBound.yMax - root.worldBound.y; return y > 40f && y < 160f ? y : 85f; } }
+        // The pages are as wide as the screen by themselves; beside a bar at the side they get the width that is left.
+        static void Narrow()
+        {
+            if (!Shown || !Upright) return; float w = Css.Area().x - Thick; foreach (string n in Bodies) { var e = Find(n); if (e == null) continue; var m = e.style; if (m.width.keyword == StyleKeyword.Undefined && Mathf.Abs(m.width.value.value - w) < 0.5f) continue; m.width = w; m.alignSelf = Align.Stretch; }
         }
         static readonly string[] Bodies = { "MenuBody", "ReportBody", "CardBody" };
         static void Wall(string want)
@@ -159,7 +170,7 @@ namespace FM27Browser
             if (want.Equals("Game", StringComparison.OrdinalIgnoreCase)) return;
             var bg = Find("Background"); if (bg == null) return;
             wall = new VisualElement { name = "FM27DesktopWallpaper", pickingMode = PickingMode.Ignore }; var s = wall.style;
-            s.position = Position.Absolute; s.left = 0; s.right = 0; s.top = 0; s.bottom = 0;
+            s.position = Position.Absolute; Spread();
             Texture2D t; try { t = Tex(want == "home.jpg" || File.Exists(want) ? want : "wallpaper.jpg"); } catch (Exception e) { Core.L.LogWarning("wallpaper: " + e.Message); t = Tex("wallpaper.jpg"); }
             s.backgroundImage = new StyleBackground(t); s.backgroundSize = new StyleBackgroundSize(new BackgroundSize(BackgroundSizeType.Cover));
             s.backgroundPositionX = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center)); s.backgroundPositionY = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center));
@@ -225,8 +236,9 @@ namespace FM27Browser
         static string BarName => IsDock ? "Dock" : "작업 표시줄";
         static void Clock()
         {
+            Narrow(); if (Upright && dock != null) { float y = Title; if (Mathf.Abs(dock.style.top.value.value - y) > 0.5f) dock.style.top = y; }
             if (clock == null) return;
-            var t = DateTime.Now; clock.text = ClockText(t); date1.text = DateText(t);
+            var t = DateTime.Now; clock.text = ClockText(t); date1.text = Upright ? t.ToString("MM-dd") + " (" + Days[(int)t.DayOfWeek] + ")" : DateText(t);
         }
 
         static void OpenCalendar() { SIButton b = null; Each(day, e => { if (b == null) b = e.TryCast<SIButton>(); }); if (b != null) b.SimulateButtonClick(false); }
@@ -264,12 +276,12 @@ namespace FM27Browser
         // The month at a glance, like a click on the clock in Windows.
         static void OpenMonth(int shift)
         {
-            CloseMenus(); start = Sheet("FMWindowsMonth"); Pad(start, 18, 16); start.style.width = 330; start.style.right = 10; start.style.bottom = Height + 10;
+            bool fresh = start == null; CloseMenus(); start = Sheet("FMWindowsMonth"); Pad(start, 18, 16); start.style.width = 330; if (Side == 2) start.style.left = EdgeLeft + 10; else start.style.right = EdgeRight + 10; if (Side == 1) start.style.top = 10; else start.style.bottom = Height + 10; if (fresh) Slide(start, false);
             var now = DateTime.Now; var first = new DateTime(now.Year, now.Month, 1).AddMonths(shift);
             var d = Ui.Text(LongDate(now), 14); d.style.color = Dim; d.style.marginBottom = 10; start.Add(d);
             var head = new VisualElement(); head.style.flexDirection = FlexDirection.Row; head.style.alignItems = Align.Center; head.style.marginBottom = 6; start.Add(head);
             var m = Ui.Text(first.Year + "년 " + first.Month + "월", 16); m.style.flexGrow = 1; head.Add(m); Css.Apply(m, true);
-            foreach (int step in new[] { -1, 1 }) { var b = Bar.Button(step < 0 ? "‹" : "›"); b.style.height = 28; Radius(b, 7); head.Add(b); hot.Add((b, () => OpenMonth(shift + step))); }
+            foreach (int step in new[] { -1, 1 }) { var b = Bar.Button(step < 0 ? "‹" : "›"); b.style.height = 28; Radius(b, 7); head.Add(b); hot.Add((b, () => { OpenMonth(shift + step); slide = null; Settle(start, 1f, false); })); }
             var grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; start.Add(grid);
             for (int i = 0; i < 49; i++)
             {
@@ -282,12 +294,18 @@ namespace FM27Browser
         }
         static App Item(string title, VisualElement icon, float cell)
         {
-            var a = new App { Title = title }; var e = new VisualElement(); e.style.width = cell; e.style.height = cell; e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; e.style.flexShrink = 0; e.style.marginLeft = 2; e.style.marginRight = 2; Radius(e, 9);
-            e.Add(icon); var d = new VisualElement { pickingMode = PickingMode.Ignore }; d.style.position = Position.Absolute; d.style.bottom = IsDock ? -3 : 1; d.style.height = 3; d.style.width = 6; d.style.left = cell / 2 - 3; Radius(d, 1.5f); e.Add(d);
-            e.style.overflow = Overflow.Visible; icon.style.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(50f, LengthUnit.Percent), new Length(100f, LengthUnit.Percent), 0f));
+            var a = new App { Title = title }; var e = new VisualElement(); e.style.width = cell; e.style.height = cell; e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; e.style.flexShrink = 0; if (Upright) e.style.marginTop = e.style.marginBottom = 2; else e.style.marginLeft = e.style.marginRight = 2; Radius(e, 9);
+            e.Add(icon); var d = new VisualElement { pickingMode = PickingMode.Ignore }; d.style.position = Position.Absolute; Radius(d, 1.5f); Mark(d, 6, cell); e.Add(d);
+            e.style.overflow = Overflow.Visible; icon.style.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(Side == 2 ? 0f : Side == 3 ? 100f : 50f, LengthUnit.Percent), new Length(Side == 0 ? 100f : Side == 1 ? 0f : 50f, LengthUnit.Percent), 0f));
             a.El = e; a.Icon = icon; a.Dot = d; return a;
         }
-        static VisualElement Sep(float h) { var e = Ui.Box(Theme.Line); e.style.width = 1; e.style.height = h; e.style.marginLeft = 7; e.style.marginRight = 7; e.style.alignSelf = Align.Center; e.style.flexShrink = 0; return e; }
+        // The small line that shows an open app lies at the edge of the screen.
+        static void Mark(VisualElement d, float size, float cell)
+        {
+            var s = d.style; float edge = IsDock ? -3 : 1;
+            if (Upright) { s.width = 3; s.height = size; s.top = cell / 2 - size / 2; if (Side == 2) s.left = edge; else s.right = edge; } else { s.height = 3; s.width = size; s.left = cell / 2 - size / 2; if (Side == 1) s.top = edge; else s.bottom = edge; }
+        }
+        static VisualElement Sep(float h) { if (Upright) { var u = Ui.Box(Theme.Line); u.style.height = 1; u.style.width = h; u.style.marginTop = 7; u.style.marginBottom = 7; u.style.alignSelf = Align.Center; u.style.flexShrink = 0; return u; } var e = Ui.Box(Theme.Line); e.style.width = 1; e.style.height = h; e.style.marginLeft = 7; e.style.marginRight = 7; e.style.alignSelf = Align.Center; e.style.flexShrink = 0; return e; }
 
         static VisualElement MarkPic(App a) { VisualElement pic = null; Each(a.Src, e => { if (pic == null && e.TryCast<SIImage>() != null) pic = e; }); return pic; }
         static IntPtr Ptr(VisualElement e) { if (e == null) return IntPtr.Zero; var b = e.resolvedStyle.backgroundImage; return b.sprite != null ? b.sprite.Pointer : b.texture != null ? b.texture.Pointer : b.vectorImage != null ? b.vectorImage.Pointer : IntPtr.Zero; }
@@ -311,15 +329,17 @@ namespace FM27Browser
         static void Build()
         {
             if (dock != null) dock.RemoveFromHierarchy(); items.Clear(); hover = pressed = null; CloseMenus();
-            bool d = IsDock; float cell = d ? 48 : 44, icon = d ? 42 : 32;
+            bool d = IsDock, up = Upright; float cell = d ? 48 : 44, icon = d ? 42 : 32; var onBar = Pinned(); bool own = Own;
+            // Along the side there is less room than along the bottom, so with many apps the icons get smaller.
+            if (up) { float room = (Css.Area().y - Title - 140f) / (onBar.Count + Windows.All.Count + 1.6f) - 4f; if (room < cell) { icon *= Mathf.Max(22f, room) / cell; cell = Mathf.Max(22f, room); } } cellNow = cell;
+            var row = up ? FlexDirection.Column : FlexDirection.Row;
             dock = new VisualElement { name = "FM27Desktop", pickingMode = d ? PickingMode.Ignore : PickingMode.Position }; var s = dock.style;
-            s.position = Position.Absolute; s.left = 0; s.right = 0; s.bottom = 0; s.height = d ? 60 : 52; s.flexDirection = FlexDirection.Row; s.alignItems = Align.Center; s.justifyContent = Justify.Center;
-            if (!d) { s.backgroundImage = new StyleBackground(Tex("s_bar.png")); s.borderTopWidth = 1; s.borderTopColor = Theme.Line; }
-            pill = new VisualElement(); pill.style.flexDirection = FlexDirection.Row; pill.style.alignItems = Align.Center; pill.style.flexShrink = 0;
-            if (d) { pill.style.backgroundImage = new StyleBackground(Tex("s_frost.png")); Radius(pill, 18); Pad(pill, 8, 1); pill.style.marginBottom = 6; Ui.Border(pill, new Color(1f, 1f, 1f, 0.42f)); }
+            s.position = Position.Absolute; if (Side != 3) s.left = 0; if (Side != 2) s.right = 0; if (Side != 1) s.bottom = 0; if (Side != 0) s.top = Side == 1 ? -Thick : Title; if (up) s.width = Thick; else s.height = Thick; s.flexDirection = row; s.alignItems = Align.Center; s.justifyContent = Justify.Center;
+            if (!d) { s.backgroundImage = new StyleBackground(Tex("s_bar.png")); if (Side == 0) { s.borderTopWidth = 1; s.borderTopColor = Theme.Line; } else if (Side == 1) { s.borderBottomWidth = 1; s.borderBottomColor = Theme.Line; } else if (Side == 2) { s.borderRightWidth = 1; s.borderRightColor = Theme.Line; } else { s.borderLeftWidth = 1; s.borderLeftColor = Theme.Line; } }
+            pill = new VisualElement(); pill.style.flexDirection = row; pill.style.alignItems = Align.Center; pill.style.flexShrink = 0;
+            if (d) { pill.style.backgroundImage = new StyleBackground(Tex("s_frost.png")); Radius(pill, 18); Pad(pill, up ? 1 : 8, up ? 8 : 1); Off(pill); Ui.Border(pill, new Color(1f, 1f, 1f, 0.42f)); }
 
             var st = Item("시작", Img("start.png", icon * 1.06f), cell); startEl = st.El; items.Add(st); pill.Add(st.El);
-            var onBar = Pinned(); bool own = Own;
             for (int i = 0; i < onBar.Count; i++)
             {
                 var a = onBar[i]; if (!own && i > 0 && (a.Mark != onBar[i - 1].Mark || (a.Act != null && onBar[i - 1].Act == null))) pill.Add(Sep(cell * 0.6f));
@@ -329,22 +349,22 @@ namespace FM27Browser
             var wins = new List<Win>(Windows.All); wins.Sort((a, b) => a.Ident.CompareTo(b.Ident));
             foreach (var w in wins)
             {
-                int k = Array.IndexOf(Screens, w.Screen); var it = Item(w.Title, Img(k >= 0 ? "app" + k + ".png" : "window.png", d ? icon : 22), cell); it.Win = w;
-                if (!d) { it.El.style.width = 150; it.El.style.height = 38; it.El.style.flexDirection = FlexDirection.Row; it.El.style.justifyContent = Justify.FlexStart; Pad(it.El, 9, 0); it.El.style.backgroundColor = Hot; var t = Ui.Text(w.Title, 12); t.style.marginLeft = 8; t.style.flexGrow = 1; it.El.Insert(1, t); it.Dot.style.left = 62; }
+                int k = Array.IndexOf(Screens, w.Screen); var it = Item(w.Title, w.Icon != null ? w.Icon(d || up ? icon : 22) : Img(k >= 0 ? "app" + k + ".png" : "window.png", d || up ? icon : 22), cell); it.Win = w;
+                if (!d && !up) { it.El.style.width = 150; it.El.style.height = 38; it.El.style.flexDirection = FlexDirection.Row; it.El.style.justifyContent = Justify.FlexStart; Pad(it.El, 9, 0); it.El.style.backgroundColor = Hot; var t = Ui.Text(w.Title, 12); t.style.marginLeft = 8; t.style.flexGrow = 1; it.El.Insert(1, t); }
                 items.Add(it); pill.Add(it.El);
             }
 
             {
                 var l = new VisualElement { pickingMode = PickingMode.Ignore }; l.style.flexGrow = 1; l.style.flexBasis = 0;
-                tray = new VisualElement { pickingMode = PickingMode.Ignore }; tray.style.flexGrow = 1; tray.style.flexBasis = 0; tray.style.flexDirection = FlexDirection.Row; tray.style.justifyContent = Justify.FlexEnd; tray.style.alignItems = Align.Center; tray.style.paddingRight = 8;
-                clockBox = new VisualElement(); clockBox.style.flexDirection = FlexDirection.Row; clockBox.style.alignItems = Align.Center; clockBox.style.height = 42; Pad(clockBox, 10, 0); Radius(clockBox, 8);
-                var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.alignItems = Align.FlexEnd; col.style.marginRight = 0;
-                clock = Ui.Text("", 13); date1 = Ui.Text("", 12); date1.style.color = Dim; date1.style.marginTop = -3; col.Add(clock); col.Add(date1); clockBox.Add(col);
+                tray = new VisualElement { pickingMode = PickingMode.Ignore }; tray.style.flexGrow = 1; tray.style.flexBasis = 0; tray.style.flexDirection = row; tray.style.justifyContent = Justify.FlexEnd; tray.style.alignItems = Align.Center; if (up) tray.style.paddingBottom = 8; else tray.style.paddingRight = 8;
+                clockBox = new VisualElement(); clockBox.style.flexDirection = FlexDirection.Row; clockBox.style.alignItems = Align.Center; clockBox.style.height = 42; Pad(clockBox, up ? 0 : 10, 0); Radius(clockBox, 8); clockBox.style.flexShrink = 0; if (up) { clockBox.style.width = 62; clockBox.style.justifyContent = Justify.Center; }
+                var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.alignItems = up ? Align.Center : Align.FlexEnd; col.style.marginRight = 0;
+                clock = Ui.Text("", up ? 12 : 13); date1 = Ui.Text("", up ? 11 : 12); date1.style.color = Dim; date1.style.marginTop = -3; col.Add(clock); col.Add(date1); clockBox.Add(col);
                 
                 tray.Add(clockBox);
                 dock.Add(l); dock.Add(pill); dock.Add(tray);
                 // The Dock has no bar behind it, so the clock floats on its own piece of glass.
-                if (d) { clockBox.style.backgroundImage = new StyleBackground(Tex("s_frost.png")); clockBox.style.height = 46; Radius(clockBox, 14); Ui.Border(clockBox, new Color(1f, 1f, 1f, 0.42f)); clockBox.style.marginBottom = 6; date1.style.color = White; }
+                if (d) { clockBox.style.backgroundImage = new StyleBackground(Tex("s_frost.png")); clockBox.style.height = 46; Radius(clockBox, 14); Ui.Border(clockBox, new Color(1f, 1f, 1f, 0.42f)); Off(clockBox); date1.style.color = White; }
             }
             try { Ui.ApplyFont(dock); } catch { }
             root.Add(dock); Clock();
@@ -352,6 +372,17 @@ namespace FM27Browser
             root.Add(tip);
         }
 
+        // What the bar opens comes out of the edge the bar stands at, into the screen.
+        static VisualElement slide; static float slideAt; static bool slideMid;
+        static void Slide(VisualElement e, bool middle) { slide = e; slideMid = middle; slideAt = Time.realtimeSinceStartup; Settle(e, 0f, middle); }
+        static void Settle(VisualElement e, float k, bool middle)
+        {
+            if (e == null) return; k = 1f - (1f - k) * (1f - k) * (1f - k); float d = (1f - k) * 70f; e.style.opacity = Mathf.Clamp01(k * 1.4f);
+            e.style.translate = new StyleTranslate(new Translate(new Length(Side == 2 ? -d : Side == 3 ? d : 0f), middle ? new Length(-50f, LengthUnit.Percent) : new Length(Side == 0 ? d : Side == 1 ? -d : 0f), 0f));
+        }
+        static float cellNow = 44f;
+        // The Dock floats a little off the edge.
+        static void Off(VisualElement e) { var s = e.style; if (Side == 0) s.marginBottom = 6; else if (Side == 1) s.marginTop = 6; else if (Side == 2) s.marginLeft = 6; else s.marginRight = 6; }
         static Vector2 mouse; static bool In(VisualElement e, Vector2 p) { try { return e != null && e.panel != null && e.resolvedStyle.display != DisplayStyle.None && e.worldBound.Contains(p); } catch { return false; } }
 
         static void Animate()
@@ -361,25 +392,27 @@ namespace FM27Browser
             App h = near && menu == null ? items.Find(i => In(i.El, mouse)) : null;
             if (h != hover) { hover = h; hoverSince = Time.realtimeSinceStartup; }
             Dragging(); string cur = Tabs.ScreenOf(Tabs.Cur); float dt = Mathf.Min(1f, Time.unscaledDeltaTime * 16f);
+            if (slide != null) { float k = Mathf.Clamp01((now - slideAt) / 0.2f); Settle(slide, k, slideMid); if (k >= 1f || slide.panel == null) slide = null; }
             foreach (var i in items)
             {
                 float target = 1f;
-                if (IsDock && near) { float dist = Mathf.Abs(i.El.worldBound.center.x - mouse.x); target = 1f + 0.5f * Mathf.Clamp01(1f - dist / 120f); }
+                if (IsDock && near) { var mid = i.El.worldBound.center; float dist = Upright ? Mathf.Abs(mid.y - mouse.y) : Mathf.Abs(mid.x - mouse.x); target = 1f + 0.5f * Mathf.Clamp01(1f - dist / 120f); }
                 else if (!IsDock && i == pressed) target = 0.86f;
                 if (Mathf.Abs(i.Zoom - target) > 0.002f) { i.Zoom = Mathf.Lerp(i.Zoom, target, dt); i.Icon.style.scale = new StyleScale(new Scale(new Vector3(i.Zoom, i.Zoom, 1f))); }
-                if (i.Jump > 0) { float t = (now - i.Jump) / 0.42f; bool end = t >= 3f; if (end) i.Jump = 0; i.Icon.style.translate = new StyleTranslate(new Translate(new Length(0f), new Length(end ? 0f : -26f * Mathf.Abs(Mathf.Sin(t * Mathf.PI)) * (1f - t / 3.4f)), 0f)); }
+                if (i.Jump > 0) { float t = (now - i.Jump) / 0.42f; bool end = t >= 3f; if (end) i.Jump = 0; float hop = end ? 0f : 26f * Mathf.Abs(Mathf.Sin(t * Mathf.PI)) * (1f - t / 3.4f); i.Icon.style.translate = new StyleTranslate(new Translate(new Length(Side == 2 ? hop : Side == 3 ? -hop : 0f), new Length(Side == 0 ? -hop : Side == 1 ? hop : 0f), 0f)); }
                 bool here = i.Win != null ? Windows.Focus == i.Win && !i.Win.Min : i.Screen != null && i.Screen == cur;
                 bool open = i.Win != null || (i.Screen != null && (Tabs.All.Exists(t => Tabs.ScreenOf(t) == i.Screen) || Windows.All.Exists(w => w.Screen == i.Screen)));
                 // Like Windows: the screen in front stands on a lit plate with a long line, open ones on a faint plate with a short line.
                 i.El.style.backgroundColor = i == hover && !IsDock ? Hot : here ? (Theme.Light ? new Color(1f, 1f, 1f, 0.72f) : new Color(0.45f, 0.70f, 1f, 0.26f)) : open ? (Theme.Light ? new Color(1f, 1f, 1f, 0.32f) : new Color(0.45f, 0.70f, 1f, 0.10f)) : Color.clear;
-                float width = here ? 20 : 8; float cell = i.Win != null && !IsDock ? 150 : IsDock ? 48 : 44;
-                i.Dot.style.width = width; i.Dot.style.left = cell / 2 - width / 2; i.Dot.style.backgroundColor = !open ? Color.clear : here ? Theme.Accent : Dim;
+                float width = here ? 20 : 8; float cell = i.Win != null && !IsDock && !Upright ? 150 : cellNow;
+                Mark(i.Dot, width, cell); i.Dot.style.backgroundColor = !open ? Color.clear : here ? Theme.Accent : Dim;
             }
             { clockBox.style.backgroundColor = In(clockBox, mouse) ? Hot : Color.clear; }
-            bool onMenu = menu != null; for (int n = 0; n < hot.Count; n++) hot[n].Item1.style.backgroundColor = In(hot[n].Item1, mouse) && (!onMenu || n >= menuFrom) ? Hot : Color.clear;
+            bool onMenu = menu != null; for (int n = 0; n < hot.Count; n++) if (hot[n].Item1 != null) hot[n].Item1.style.backgroundColor = In(hot[n].Item1, mouse) && (!onMenu || n >= menuFrom) ? Hot : Color.clear;
             bool showTip = hover != null && start == null && (IsDock || Time.realtimeSinceStartup - hoverSince > 0.35f);
             tip.style.display = showTip ? DisplayStyle.Flex : DisplayStyle.None;
-            if (showTip) { tipText.text = hover.El == startEl ? "시작 (" + Core.StartKey.Value + ")" : hover.Title; var b = hover.El.worldBound; var r = root.worldBound; float w = tip.worldBound.width; if (float.IsNaN(w)) w = 60; tip.style.left = b.center.x - r.x - w / 2; tip.style.bottom = (r.yMax - b.y) + (IsDock ? 30 : 10); }
+            if (showTip) { tipText.text = hover.El == startEl ? "시작 (" + Core.StartKey.Value + ")" : hover.Title; var b = hover.El.worldBound; var r = root.worldBound; float w = tip.worldBound.width, q = tip.worldBound.height, gap = IsDock ? 30 : 10; if (float.IsNaN(w)) w = 60; if (float.IsNaN(q)) q = 28; var s = tip.style; s.left = s.right = s.top = s.bottom = StyleKeyword.Auto;
+                if (Upright) { s.top = b.center.y - r.y - q / 2; if (Side == 2) s.left = b.xMax - r.x + gap; else s.right = r.xMax - b.x + gap; } else { s.left = b.center.x - r.x - w / 2; if (Side == 0) s.bottom = (r.yMax - b.y) + gap; else s.top = b.yMax - r.y + gap; } }
         }
 
         // The small menu alone goes; a start menu below it stays.
@@ -401,34 +434,53 @@ namespace FM27Browser
         public static void Context(App a)
         {
             bool onTile = a.El == null || a.Id != null && !items.Contains(a); var at = mouse; if (onTile && start != null) CloseSmall(); else CloseMenus(); menuFrom = hot.Count; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210;
-            if (a.El != null && a.El == startEl) { onTile = false; Row(menu, "시작 메뉴 열기", OpenStart); Row(menu, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); Row(menu, ThemeText, Theme.Swap); if (Own) Row(menu, "처음 배치로 되돌리기", ResetPins); }
+            if (a.El != null && a.El == startEl) { onTile = false; Row(menu, "시작 메뉴 열기", OpenStart); Row(menu, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); Row(menu, "설정", Settings.Open); if (Own) Row(menu, "처음 배치로 되돌리기", ResetPins); }
             else
-            if (a.Win != null) { var w = a.Win; Row(menu, w.Min ? "복원" : "최소화", () => Toggle(w, true)); Row(menu, "최대화 / 이전 크기", () => { w.Min = false; w.Max = !w.Max; Windows.Front(w); Windows.Apply(w); }); Row(menu, "탭으로 합치기", () => Tabs.Attach(w, Tabs.All.Count)); Row(menu, "창 닫기", () => Windows.Close(w)); }
+            if (a.Win != null) { var w = a.Win; Row(menu, w.Min ? "복원" : "최소화", () => Toggle(w, true)); Row(menu, "최대화 / 이전 크기", () => { w.Min = false; w.Max = !w.Max; Windows.Front(w); Windows.Apply(w); }); if (w.Own == null) Row(menu, "탭으로 합치기", () => Tabs.Attach(w, Tabs.All.Count)); Row(menu, "창 닫기", () => Windows.Close(w)); }
             else { Row(menu, "열기", () => Launch(a, 0)); if (Bar.Shown) { Row(menu, "새 탭에서 열기", () => Launch(a, 1)); Row(menu, "새 창으로 열기", () => Launch(a, 2)); }
                 if (a.Id != null) { if (IsPinned(a)) Row(menu, BarName + "에서 제거", () => Unpin(a)); else Row(menu, BarName + "에 고정", () => Pin(a)); if (Own) Row(menu, "처음 배치로 되돌리기", ResetPins); } }
             if (onTile) { var q = root.worldBound; menu.style.left = Mathf.Clamp(at.x - q.x, 8, q.width - 222); menu.style.top = Mathf.Clamp(at.y - q.y + 6, 8, q.height - Height - 228); return; }
-            var b = a.El.worldBound; var r = root.worldBound; menu.style.left = Mathf.Clamp(b.center.x - r.x - 95, 8, r.width - 198); menu.style.bottom = Height + 8;
+            Beside(a.El.worldBound.center);
+        }
+        // The small menu stands next to the bar, level with what was clicked.
+        static void Beside(Vector2 at)
+        {
+            Slide(menu, false);
+            var r = root.worldBound; var s = menu.style; if (!Upright) { s.left = Mathf.Clamp(at.x - r.x - 105, 8, r.width - 218); if (Side == 0) s.bottom = Height + 8; else s.top = 8; return; }
+            if (at.y < r.center.y) s.top = Mathf.Max(8, at.y - r.y - 22); else s.bottom = Mathf.Max(8, r.yMax - at.y - 22); if (Side == 2) s.left = EdgeLeft + 8; else s.right = EdgeRight + 8;
+        }
+        // A right click on the bare bar.
+        static void BarMenu()
+        {
+            var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; for (int i = 0; i < 4; i++) { int k = i; Row(menu, (Side == i ? "●  " : "○  ") + Sides[i] + "에 두기", () => SetSide(k)); }
+            Row(menu, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); Row(menu, BarName + " 설정", () => Settings.Open("작업 표시줄")); Beside(at);
         }
 
-        // Switching tabs leaves the menu open, so the new state is seen; without the skin there is no menu.
-        public static bool PressHot(string text) { var h = hot.Find(x => (UiFind.Text(x.Item1) ?? "").Contains(text)); if (h.Item1 == null) return false; CloseMenus(); h.Item2(); return true; }
-        static void Switches(VisualElement into)
+        // The switch in the corner of the start menu, like the one of Windows: what can be turned off, and the key that brings it back.
+        static VisualElement powerEl;
+        static VisualElement Key(VisualElement into, string sign, string text, Action act)
         {
-            var a = Features.Row(Features.Tabs, Core.Enabled.Value, Core.ToggleKey.Value); into.Add(a); hot.Add((a, () => { Features.SetTabs(!Core.Enabled.Value); OpenStart(); }));
-            var b = Features.Row(Features.Skin, Core.DeskEnabled.Value, Core.DeskKey.Value); into.Add(b); hot.Add((b, () => Features.SetSkin(!Core.DeskEnabled.Value)));
-            var h = Features.Row("홈 새 배치", Core.HomeNew.Value, ""); into.Add(h); hot.Add((h, () => { Core.HomeNew.Value = !Core.HomeNew.Value; OpenStart(); }));
-            var c = Features.Row(Features.Update, Core.Updates.Value, "지금 " + Core.Version); into.Add(c); hot.Add((c, () => { Updater.Set(!Core.Updates.Value); OpenStart(); }));
+            var e = new VisualElement(); e.style.height = 36; e.style.flexDirection = FlexDirection.Row; e.style.alignItems = Align.Center; e.style.justifyContent = Justify.Center; Pad(e, 11, 0); Radius(e, 8); e.style.marginLeft = 4; e.Add(Signs.Img(sign, 18, White)); if (text != null) { var t = Ui.Text(text, 13); t.style.marginLeft = 8; e.Add(t); } into.Add(e); hot.Add((e, act)); return e;
         }
-        static string ThemeText => "테마: " + Theme.Title;
+        static void Foot(VisualElement foot) { Row(foot, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); var end = new VisualElement { pickingMode = PickingMode.Ignore }; end.style.flexDirection = FlexDirection.Row; foot.Add(end); Key(end, "cog", "설정", Settings.Open); powerEl = Key(end, "power", null, Power); }
+        public static void Power()
+        {
+            if (start == null || powerEl == null) return; CloseSmall(); menuFrom = hot.Count; menu = Sheet("FMWindowsPower"); menu.style.width = 268;
+            void Line(string text, string key, Action act) { Row(menu, text, act); var r = menu[menu.childCount - 1]; r.style.height = 36; r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.justifyContent = Justify.SpaceBetween; if (key != null) { var k = Ui.Text(key, 11.5f); k.style.color = Dim; r.Add(k); } }
+            Line("스킨 끄기", Core.DeskKey.Value, () => Features.SetSkin(false)); if (Core.Enabled.Value) { Line("탭과 창 끄기", Core.ToggleKey.Value, () => Features.SetTabs(false)); Line("플러그인 모두 끄기", null, () => { Settings.Close(); Features.AllOff(); }); }
+            var b = powerEl.worldBound; var q = root.worldBound; menu.style.right = Mathf.Max(8, q.xMax - b.xMax); menu.style.bottom = q.yMax - b.y + 6; try { ApplyFont(menu); } catch { } Slide(menu, false);
+        }
+
+        public static bool PressHot(string text) { var h = hot.Find(x => (UiFind.Text(x.Item1) ?? "").Contains(text)); if (h.Item1 == null) return false; if (powerEl == null || h.Item1.Pointer != powerEl.Pointer) CloseMenus(); h.Item2(); return true; }
         public static void ToggleStart() { if (MenuOpen) CloseMenus(); else OpenStart(); }
-        public static void OpenStart() => OpenStart(false);
-        public static void OpenStart(bool page)
+        public static void OpenStart()
         {
             if (IsDock) { Launchpad(); return; }
-            colours = page; CloseMenus(); start = Sheet("FM27DesktopStart"); Pad(start, 18, 16); start.style.width = 728; start.style.bottom = Height + 10; start.style.left = root.worldBound.width / 2 - 364;
+            CloseMenus(); start = Sheet("FM27DesktopStart"); Pad(start, 18, 16); var at = start.style; at.width = 728; if (!Upright) at.left = root.worldBound.width / 2 - 364; else if (Side == 2) at.left = EdgeLeft + 10; else at.right = EdgeRight + 10;
+            if (Side == 0) at.bottom = Height + 10; else if (Side == 1) at.top = 10; else { at.top = new StyleLength(new Length(50f, LengthUnit.Percent)); } Slide(start, Upright);
             var whole = start; var body = new VisualElement { pickingMode = PickingMode.Ignore }; var found = new VisualElement { pickingMode = PickingMode.Ignore }; found.style.minHeight = 380;
-            whole.Add(Search.Build(body, found, false)); var pages = new VisualElement { pickingMode = PickingMode.Ignore }; pages.style.flexDirection = FlexDirection.Row; pages.style.marginTop = 10; whole.Add(pages); Page(pages, "앱", false); Page(pages, "색상", true); try { ApplyFont(pages); } catch { } whole.Add(body); whole.Add(found);
-            if (colours) { body.style.marginTop = 16; body.Add(Picker.Build()); Search.Rest(); return; } start = body;
+            whole.Add(Search.Build(body, found, false)); whole.Add(body); whole.Add(found);
+            start = body;
             var h = Ui.Text("모든 앱", 15); h.style.marginTop = 14; h.style.marginBottom = 8; start.Add(h);
             var grid = new VisualElement(); grid.style.flexDirection = FlexDirection.Row; grid.style.flexWrap = Wrap.Wrap; start.Add(grid);
             for (int i = 0; i < apps.Count; i++)
@@ -441,13 +493,12 @@ namespace FM27Browser
                 var o = Ui.Text("현재 열린 탭", 15); o.style.marginTop = 10; o.style.marginBottom = 4; start.Add(o);
                 for (int i = 0; i < Tabs.All.Count && i < 6; i++) { var t = Tabs.All[i]; Row(start, (t == Tabs.Cur ? "●  " : "○  ") + t.Title, () => { int k = Tabs.All.IndexOf(t); if (k >= 0) Tabs.Switch(k); }); }
             }
-            start = whole; var fh = Ui.Text("기능", 15); fh.style.marginTop = 10; fh.style.marginBottom = 4; start.Add(fh); Switches(start); var foot = new VisualElement(); foot.style.flexDirection = FlexDirection.Row; foot.style.justifyContent = Justify.SpaceBetween; foot.style.marginTop = 10; foot.style.paddingTop = 8; foot.style.borderTopWidth = 1; foot.style.borderTopColor = Theme.Line; start.Add(foot);
-            Row(foot, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); Row(foot, "색상 바꾸기 · 테마: " + Theme.Title, () => OpenStart(true));
+            start = whole; var foot = new VisualElement(); foot.style.flexDirection = FlexDirection.Row; foot.style.justifyContent = Justify.SpaceBetween; foot.style.marginTop = 10; foot.style.paddingTop = 8; foot.style.borderTopWidth = 1; foot.style.borderTopColor = Theme.Line; foot.style.alignItems = Align.Center; start.Add(foot); Foot(foot); try { ApplyFont(foot); } catch { }
         }
         // The Dock's launcher fills the screen: large icons on the blurred picture, the search field on top.
         static void Launchpad()
         {
-            CloseMenus(); start = Sheet("FMWindowsLaunchpad"); var s = start.style; s.left = 0; s.right = 0; s.top = 0; s.bottom = 0; Radius(start, 0); Ui.Border(start, Color.clear); s.alignItems = Align.Center; s.paddingTop = 96;
+            CloseMenus(); start = Sheet("FMWindowsLaunchpad"); var s = start.style; s.left = 0; s.right = 0; s.top = -EdgeTop; s.bottom = 0; Radius(start, 0); Ui.Border(start, Color.clear); s.alignItems = Align.Center; s.paddingTop = 96;
             s.backgroundImage = new StyleBackground(Tex("wallpaper.jpg")); s.backgroundSize = new StyleBackgroundSize(new BackgroundSize(BackgroundSizeType.Cover));
             var body = new VisualElement { pickingMode = PickingMode.Ignore }; body.style.width = 980; body.style.flexDirection = FlexDirection.Row; body.style.flexWrap = Wrap.Wrap; body.style.justifyContent = Justify.Center; body.style.marginTop = 46;
             var found = new VisualElement { pickingMode = PickingMode.Ignore }; found.style.width = 640; found.style.marginTop = 18; var f = Search.Build(body, found, true); f.style.width = 420; start.Add(f); start.Add(body); start.Add(found);
@@ -456,7 +507,7 @@ namespace FM27Browser
                 var a = apps[i]; if (a.Extra && !IsPinned(a)) continue; var c = new VisualElement(); c.style.width = 140; c.style.height = 134; c.style.alignItems = Align.Center; c.style.justifyContent = Justify.Center; Radius(c, 22); c.Add(AppIcon(a, i, 74));
                 var t = Ui.Text(a.Title, 14.5f); t.style.marginTop = 10; t.style.maxWidth = 134; t.style.unityTextAlign = TextAnchor.MiddleCenter; c.Add(t); body.Add(c); hot.Add((c, () => Launch(a, tileHow))); tiles.Add((c, a));
             }
-            var foot = new VisualElement { pickingMode = PickingMode.Ignore }; foot.style.position = Position.Absolute; foot.style.bottom = 26; foot.style.flexDirection = FlexDirection.Row; start.Add(foot); Row(foot, "작업 표시줄로 바꾸기", SwapStyle); Row(foot, "색상 바꾸기 · 테마: " + Theme.Title, Picker.Show); var sw = new VisualElement { pickingMode = PickingMode.Ignore }; sw.style.position = Position.Absolute; sw.style.bottom = 70; sw.style.width = 440; start.Add(sw); Switches(sw);
+            var foot = new VisualElement { pickingMode = PickingMode.Ignore }; foot.style.position = Position.Absolute; foot.style.bottom = 26; foot.style.flexDirection = FlexDirection.Row; foot.style.alignItems = Align.Center; start.Add(foot); Foot(foot);
             Ui.ApplyFont(start);
         }
 
@@ -494,7 +545,7 @@ namespace FM27Browser
         static bool fromBar, hold; static VisualElement note; static Label noteText;
         static Zone At(Vector2 p)
         {
-            var b = pill.worldBound; bool side = IsDock && (p.x < b.x - 14f || p.x > b.xMax + 14f); float up = dock.worldBound.y - p.y;
+            var b = pill.worldBound; var d = dock.worldBound; bool side = IsDock && (Upright ? p.y < b.y - 14f || p.y > b.yMax + 14f : p.x < b.x - 14f || p.x > b.xMax + 14f); float up = Side == 0 ? d.y - p.y : Side == 1 ? p.y - d.yMax : Side == 2 ? p.x - d.xMax : d.x - p.x;
             if (up < 12f && !side) return Zone.Bar;
             if (!fromBar && start != null && In(start, p)) return Zone.None;
             if (up < 150f) return fromBar ? Zone.Off : Zone.None;
@@ -515,7 +566,7 @@ namespace FM27Browser
                 drag = grabbed; fromBar = start == null; grabbed = null; pressed = null; if (tip != null) tip.style.display = DisplayStyle.None;
                 if (start != null && start.name == "FMWindowsLaunchpad") start.style.display = DisplayStyle.None;
                 ghost = AppIcon(drag, 0, 40); ghost.pickingMode = PickingMode.Ignore; ghost.style.position = Position.Absolute; ghost.style.opacity = 0.85f; root.Add(ghost);
-                line = Ui.Box(Theme.Accent); line.pickingMode = PickingMode.Ignore; line.style.position = Position.Absolute; line.style.width = 3; line.style.height = 36; Radius(line, 1.5f); root.Add(line);
+                line = Ui.Box(Theme.Accent); line.pickingMode = PickingMode.Ignore; line.style.position = Position.Absolute; line.style.width = Upright ? 36 : 3; line.style.height = Upright ? 3 : 36; Radius(line, 1.5f); root.Add(line);
                 note = Ui.Box(Theme.Accent); note.pickingMode = PickingMode.Ignore; note.style.position = Position.Absolute; Pad(note, 10, 5); Radius(note, 7); noteText = Ui.Text("", 14f); noteText.style.color = Color.white; note.Add(noteText); root.Add(note); try { Ui.ApplyFont(note); } catch { }
         }
         static void Follow()
@@ -524,12 +575,12 @@ namespace FM27Browser
             string say = zone == Zone.Off ? "고정 해제" : zone == Zone.Tab ? "새 탭" : null; note.style.display = say == null ? DisplayStyle.None : DisplayStyle.Flex;
             if (say != null) { noteText.text = say; note.style.backgroundColor = zone == Zone.Off ? new Color(0.80f, 0.22f, 0.27f, 0.97f) : new Color(0.14f, 0.45f, 0.93f, 0.97f); note.style.left = mouse.x - r.x + 26; note.style.top = mouse.y - r.y - 14; }
             line.style.display = over ? DisplayStyle.Flex : DisplayStyle.None;
-            if (over) { var next = Next(mouse, out float x); line.style.left = x - r.x - 1.5f; line.style.top = pill.worldBound.center.y - r.y - 18; }
+            if (over) { var next = Next(mouse, out float x); if (Upright) { line.style.top = x - r.y - 1.5f; line.style.left = pill.worldBound.center.x - r.x - 18; } else { line.style.left = x - r.x - 1.5f; line.style.top = pill.worldBound.center.y - r.y - 18; } }
         }
         // The app the dragged one will stand in front of; null is the end of the row.
         static App Next(Vector2 p, out float x)
         {
-            var row = items.FindAll(i => i.Id != null); x = startEl.worldBound.xMax + 3f;
+            var row = items.FindAll(i => i.Id != null); if (Upright) { x = startEl.worldBound.yMax + 3f; foreach (var i in row) { if (p.y < i.El.worldBound.center.y) { x = i.El.worldBound.y - 2f; return i; } x = i.El.worldBound.yMax + 2f; } return null; } x = startEl.worldBound.xMax + 3f;
             foreach (var i in row) { if (p.x < i.El.worldBound.center.x) { x = i.El.worldBound.x - 2f; return i; } x = i.El.worldBound.xMax + 2f; }
             return null;
         }
@@ -563,7 +614,7 @@ namespace FM27Browser
             tileHow = ctrl ? 1 : shift ? 2 : 0;
             if (open != null)
             {
-                if (In(open, p)) { if (up) { var h = hot.FindLast(x => In(x.Item1, p)); if (h.Item1 != null) { if (open == menu && start != null && hot.IndexOf(h) >= menuFrom) { bool pins = (UiFind.Text(h.Item1) ?? "").Contains(BarName + "에") || (UiFind.Text(h.Item1) ?? "").Contains("처음 배치"); if (pins) CloseSmall(); else CloseMenus(); } else CloseMenus(); h.Item2(); } else if (open.name == "FMWindowsLaunchpad" && !Search.Active) CloseMenus(); } return true; }
+                if (In(open, p)) { if (up) { var h = hot.FindLast(x => In(x.Item1, p)); if (h.Item1 != null) { if (open == menu && start != null && hot.IndexOf(h) >= menuFrom) { bool pins = (UiFind.Text(h.Item1) ?? "").Contains(BarName + "에") || (UiFind.Text(h.Item1) ?? "").Contains("처음 배치"); if (pins) CloseSmall(); else CloseMenus(); } else if (powerEl == null || h.Item1.Pointer != powerEl.Pointer) CloseMenus(); h.Item2(); } else if (open.name == "FMWindowsLaunchpad" && !Search.Active) CloseMenus(); } return true; }
                 if (down || rightUp) { bool onStart = In(startEl, p); CloseMenus(); if (onStart) { pressedStart = false; pressed = null; return true; } }
             }
             bool on = IsDock ? In(pill, p) || In(clockBox, p) : In(dock, p);
@@ -581,6 +632,7 @@ namespace FM27Browser
                 pressed = null;
             }
             if (it != null && it.El == startEl) { if (rightUp) Context(it); } else if (it != null) { if (rightUp) Context(it); else if (middleUp) { if (it.Win != null) Windows.Close(it.Win); else Launch(it, 1); } }
+            else if (rightUp && !In(clockBox, p)) BarMenu();
             return true;
         }
         public static string Dump() { var sb = new System.Text.StringBuilder("shown=" + Shown + " dock=" + IsDock + " parked=" + parked + "\n"); foreach (var i in items) sb.AppendLine(i.Title + " screen=" + i.Screen + " win=" + (i.Win != null) + " " + i.El.worldBound.ToString()); return sb.ToString(); }

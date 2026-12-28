@@ -1,4 +1,4 @@
-/* The game's main menu as a bar at the left, for the skin without the plugin (with the plugin its taskbar does this work, and Aside.cs takes these sheets off).
+/* The game's main menu as a bar at the left, for the skin without the plugin (with the plugin its taskbar does this work, and Aside.cs takes this sheet off).
    The bar hangs from the title bar, whose layer lies under the page; the page leaves the room at its left free. */
 
 /* ---- the bar itself: it begins at the top of the window, with the club at its head, and goes on below the screen's lower edge ---- */
@@ -52,7 +52,12 @@
 #BookmarksList #BookmarkButton:hover { background-color: #FFFFFF14!; }
 #BookmarksList #BookmarkButton > VisualElement { width: 67px; height: 48px; flex-shrink: 0; align-items: center; justify-content: center; }
 #BookmarksList #BookmarkImage { margin: 0px; flex-shrink: 0; }
+/* the player may switch the game's own words on; ours are in the picture already */
+#BookmarksList .bookmark-label { display: none; }
 #BookmarksList #IndicatorVisible { position: absolute; right: 2px; top: 0px; margin: 0px; }
+/* the number another mod (PromiseKeeper) puts beside the picture: on its corner, or it pushes the picture out of the bar */
+#BookmarksList #PromiseKeeperSidebarBadge { position: absolute; right: 8px; top: 1px; margin: 0px; padding: 0px; width: 20px; height: 15px; }
+#BookmarksList #PromiseKeeperSidebarBadgeText { position: absolute; left: 1.2px; right: 0px; top: 0px; bottom: 0px; margin: 0px; padding: 0px; -unity-text-align: middle-center; }
 #Bookmarks #BookmarksPopupWidget { position: absolute; left: 28px; top: 3px; margin: 0px; }
 #BookmarkImage.ui-concepts-speech-bubble_medium, #BookmarkImage.game-concepts-player_medium, #BookmarkImage.ui-concepts-player-search_medium, #BookmarkImage.game-concepts-transfer_medium, #BookmarkImage.game-concepts-trophy_medium, #BookmarkImage.game-concepts-club-badge_medium, #BookmarkImage.game-concepts-spider-graph_medium, #BookmarkImage.ui-concepts-calendar_medium, #BookmarkImage.ui-concepts-globe_medium, #BookmarkImage.game-concepts-shortlist_medium, #BookmarkImage.game-concepts-staff_size_medium, #BookmarkImage.game-concepts-training-general_medium, #BookmarkImage.game-concepts-youth-squad_medium, #BookmarkImage.game-concepts-squad-planner_small, #BookmarkImage.game-concepts-focus_small, #BookmarkImage.game-concepts-scouting-recommendations, #BookmarkImage.game-concepts-staff_size_small, #BookmarkImage.game-concepts-training-set-pieces_small, #BookmarkImage.game-concepts-adverts-club-ads_small, #BookmarkImage.game-concepts-pitch-club-ads-small, #BookmarkImage.game-concepts-transfer-window-new, #BookmarkImage.game-concepts-staff-roles_small, #BookmarkImage.game-concepts-staff-transfer-acitivity, #BookmarkImage.game-concepts-recruitment-budgets, #BookmarkImage.game-concepts-jobs-white-var, #BookmarkImage.game-concepts-coins_small { width: 67px; min-width: 67px; max-width: 67px; height: 48px; min-height: 48px; background-size: 67px 48px; -unity-background-image-tint-color: #FFFFFFFF!; }
 #BookmarkImage.ui-concepts-speech-bubble_medium { background-image: img(m_msg.png); }
@@ -82,8 +87,12 @@
 #BookmarkImage.game-concepts-jobs-white-var { background-image: img(m_jobs.png); }
 #BookmarkImage.game-concepts-coins_small { background-image: img(m_finances.png); }
 
-/* The game opens the list of all bookmarks below the arrow, where the screen is too short for it: beside the bar and higher up there is room. */
-.bookmark-edit-panel-floating-element > * { translate: 78px -365px; }
+/* The game opens the list of all bookmarks below the arrow, at the left edge, and leaves that place free when it darkens the screen: moving what is in it would leave a bright hole. So the room for the bar is within the window,
+   and the window is as high as the screen has room below the arrow, with its list to scroll. */
+.bookmark-edit-panel-floating-element { padding-left: 78px; }
+.bookmark-edit-panel-floating-element .bookmark-edit-panel { flex-shrink: 1; height: auto; min-height: 0px; max-height: 100%; }
+.bookmark-edit-panel #TitleRow { flex-shrink: 0; flex-grow: 0; }
+.bookmark-edit-panel #TabsContainer, .bookmark-edit-panel #TabsContainer .bookmarks-table-container, .bookmark-edit-panel #TabsContainer .streamed-list-view { flex-shrink: 1; min-height: 0px; }
 
 /* ---- the page beside it. The game reckons with the width of the screen when it lays out its tiles, not with the room: the page keeps that width and is drawn
    a little smaller, which fits for every shape of screen. ---- */

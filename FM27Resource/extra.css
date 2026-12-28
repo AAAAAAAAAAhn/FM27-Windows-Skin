@@ -19,9 +19,15 @@
 .player-status.cannot-play-low .item-text { color: #D19E8C; }
 .player-status.cannot-play, .player-status.cannot-play-high, .player-status.unavailable-players-property-1-default { background-color: #FF6B6B2E; border-color: #FF6B6B73; border-left-color: #FF6B6B; }
 .player-status.cannot-play .item-text, .player-status.cannot-play-high .item-text, .player-status.unavailable-players-property-1-default .item-text { color: #FF6B6B; }
-/* injured, suspended: a tag filled with red, as with the plugin */
-.player-status.cannot-play, .player-status.cannot-play-high { background-color: #FF6B6BD9!; }
-.player-status.cannot-play .item-text, .player-status.cannot-play-high .item-text { color: #FFFFFF; }
+/* during a match: booked, sent off */
+.player-status.warning { background-color: #FAE04D2E; border-color: #FAE04D73; border-left-color: #FAE04D; }
+.player-status.warning .item-text { color: #FAE04D; }
+.player-status.two-yellows, .player-status.red-card { background-color: #FF6B6BD9!; border-color: #FF6B6B73; border-left-color: #FF6B6B; }
+.player-status.two-yellows .item-text, .player-status.red-card .item-text { color: #FFFFFF!; }
+/* suspended: a tag filled with red; injured: with orange */
+.player-status.cannot-play, .player-status.cannot-play-high { background-color: #FF6B6BD9!; border-left-width: 1px; }
+.player-status.cannot-play-high { background-color: #F07A1F!; border-color: #F07A1F; border-left-color: #F07A1F; }
+.player-status.cannot-play .item-text, .player-status.cannot-play-high .item-text { color: #FFFFFF; translate: 0px 0px; }
 /* the photo on the small card of a player: the whole picture in a square frame, not a face cut out of the middle */
 .thumbnails-alt-person-picture-player-report { border-radius: 16px; overflow: hidden; }
 .thumbnails-alt-person-picture-player-report #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin: 0px; translate: 0px 0px; scale: 1 1; }
@@ -35,7 +41,9 @@
 .scaling-icon-grades-circle-outline-colour-g { background-color: #FF6B6B29; border-color: #FF6B6BBF; }
 
 /* These screens lay a dark picture over the wallpaper and give it its colour themselves, so it cannot be hidden; the page above it brings the wallpaper along. */
-#Card-frame > .material-reset.flex-grow-class, #BindingVariables > #Card-frame > #Border { background-image: img(wallpaper); background-size: auto 1050px; background-position-x: center; background-position-y: top -85px; }
+#Card-frame > .material-reset.flex-grow-class, #Card-frame > #GridSafeArea, #Card-frame > #Header, #BindingVariables > #Card-frame > #Border { background-image: img(wallpaper); background-size: auto 1050px; background-position-x: center; background-position-y: top -85px; }
+/* On the news page the day's matches stand above the articles. */
+#NewsHomeSite #Card-frame > #GridSafeArea { background-position-y: top -270px; }
 
 /* ---- Lines that run all the way round ---- */
 /* tactics: one frame for both rows of the bar */
@@ -66,12 +74,13 @@
 #PlayerReport.panel #GridSafeArea { flex-direction: row; align-items: stretch; }
 #PlayerReport.panel #ReportHeader { width: 20%; min-width: 262px; max-width: 460px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; }
 #PlayerReport.panel #content-container { flex-grow: 0; flex-shrink: 0; width: 100%; height: 127.4%; padding-top: 0px; scale: 0.785 0.785; transform-origin: left top; }
-/* as wide as the card, whatever that is */
+/* as high as it was made for, in the middle of the card: a wider card (very wide screens, the plugin) does not cut the head off */
 #PlayerReport.panel #PersonPictureFrame { width: 100%; height: 318px; padding: 0px; margin-bottom: 8px; flex-shrink: 0; }
 /* the narrower card of small windows and 4:3 */
 #PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame { height: 266px; }
+#PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame #PersonPicture, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame #PersonPicture { width: 281px; margin-left: -140px; }
 #PlayerReport.panel #PersonPictureFrame > #PictureTeamRemapper { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
-#PlayerReport.panel #PersonPictureFrame #PersonPicture { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; width: auto; height: auto; margin: 0px; padding: 0px; border-width: 0px; border-radius: 14px; background-image: none; }
+#PlayerReport.panel #PersonPictureFrame #PersonPicture { position: absolute; left: 50%; width: 336px; margin-left: -168px; top: 0px; bottom: 0px; height: auto; margin-top: 0px; margin-bottom: 0px; margin-right: 0px; padding: 0px; border-width: 0px; border-radius: 14px; background-image: none; }
 #PlayerReport.panel #report-player-banner-max, #PlayerReport.panel #report-player-banner-min { width: 300px; }
 #PlayerReport.panel #report-player-banner-max > *, #PlayerReport.panel #report-player-banner-max .sibutton { max-width: 268px; }
 /* The form of the card the game takes on a screen as tall as it is wide (4:3), stacked in the same way. */
@@ -85,6 +94,8 @@
 /* the narrowest card */
 #PlayerReport.panel #report-player-banner-min #Frame, #PlayerReport.panel #report-player-banner-min #PersonNameNumberFrame, #PlayerReport.panel #report-player-banner-min #Frame > .row-direction-normal, #PlayerReport.panel #report-player-banner-min #FrameActions, #PlayerReport.panel #report-player-banner-min #FrameActions > * { width: 262px; }
 #PlayerReport.panel #report-player-banner-min #Frame > .row-direction-normal { flex-wrap: wrap; }
+#PlayerReport.panel #report-player-banner-min > #Frame { flex-wrap: wrap; }
+#PlayerReport.panel #report-player-banner-min #FrameActions { margin-top: 10px; justify-content: flex-start; }
 
 /* a narrower card in small windows and on 4:3 */
 #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-min, #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-min, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid { width: 256px; }
@@ -101,15 +112,15 @@
 #PlayerReport.panel #Happiness > * > .grid-element--Tile, #PlayerReport.panel #FItness > * > .grid-element--Tile, #PlayerReport.panel #PlayerForm > * > .grid-element--Tile, #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile, #PlayerReport.panel #PlayerSeasonStats > * > .grid-element--Tile, #PlayerReport.panel #CareerStats > * > .grid-element--Tile { height: 100%; }
 /* the four small ones (the limit counts the margin in): the box ends where the tile ends, the tile lies at its right */
 #PlayerReport.panel #Happiness > * > .grid-element--Tile, #PlayerReport.panel #FItness > * > .grid-element--Tile, #PlayerReport.panel #PlayerForm > * > .grid-element--Tile, #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { position: absolute; top: 0px; left: 0px; }
-#PlayerReport.panel #Happiness #TileBindingExpect, #PlayerReport.panel #FItness #TileBindingExpect, #PlayerReport.panel #PlayerForm #TileBindingExpect, #PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { position: absolute; top: 0px; right: 0px; min-width: 163px; }
-#PlayerReport.panel #Happiness > * > .grid-element--Tile { right: 81.65%; margin-right: 79px; max-width: 384px; }
-#PlayerReport.panel #Happiness > #GridElementControls { right: 191.65%; margin-right: 79px; max-width: 384px; }
-#PlayerReport.panel #Happiness #TileBindingExpect { width: 100%; }
-#PlayerReport.panel #FItness > * > .grid-element--Tile { right: 63.3%; margin-right: 310px; max-width: 686px; }
-#PlayerReport.panel #FItness > #GridElementControls { right: 173.30%; margin-right: 310px; max-width: 686px; }
+#PlayerReport.panel #Happiness #TileBindingExpect, #PlayerReport.panel #FItness #TileBindingExpect, #PlayerReport.panel #PlayerForm #TileBindingExpect, #PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { position: absolute; top: 0px; right: 0px; min-width: 154px; }
+#PlayerReport.panel #Happiness > * > .grid-element--Tile { min-width: 150px; right: 81.65%; margin-right: 79px; max-width: 384px; }
+#PlayerReport.panel #Happiness > #GridElementControls { min-width: 148px; right: 191.65%; margin-right: 79px; max-width: 384px; }
+#PlayerReport.panel #Happiness #TileBindingExpect { left: 0px; }
+#PlayerReport.panel #FItness > * > .grid-element--Tile { min-width: 154px; right: 63.3%; margin-right: 310px; max-width: 686px; }
+#PlayerReport.panel #FItness > #GridElementControls { min-width: 148px; right: 173.30%; margin-right: 310px; max-width: 686px; }
 #PlayerReport.panel #FItness #TileBindingExpect { width: 76%; }
-#PlayerReport.panel #PlayerForm > * > .grid-element--Tile { right: 44.65%; margin-right: 547px; max-width: 994px; }
-#PlayerReport.panel #PlayerForm > #GridElementControls { right: 154.65%; margin-right: 547px; max-width: 994px; }
+#PlayerReport.panel #PlayerForm > * > .grid-element--Tile { min-width: 154px; right: 44.65%; margin-right: 547px; max-width: 994px; }
+#PlayerReport.panel #PlayerForm > #GridElementControls { min-width: 148px; right: 154.65%; margin-right: 547px; max-width: 994px; }
 #PlayerReport.panel #PlayerForm #TileBindingExpect { width: 61.5%; }
 #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { right: 26.3%; margin-right: 778px; max-width: 1295px; }
 #PlayerReport.panel #PlayerTrainingOverview > #GridElementControls { right: 136.30%; margin-right: 778px; max-width: 1295px; }
@@ -120,7 +131,7 @@
 /* the season: above them, as wide as all four (in a small window as wide as there is room) */
 #PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season, #PlayerReport.panel #tile-wide-4x2-season { position: absolute; top: -105%; height: 100%; }
 #PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season { left: -42.8%; margin-left: 49px; right: 85.74%; margin-right: -37px; }
-#PlayerReport.panel #tile-wide-4x2-season { left: -493px; width: 524px; }
+#PlayerReport.panel #tile-wide-4x2-season { left: -49.7%; right: 122.9%; margin-right: -335px; }
 #PlayerReport.panel #CareerStats #tile-square-2x2 { position: absolute; left: 164px; width: 312px; }
 
 /* The large area is a sheet over the whole grid with its parts as cards on it. It is wider than the grid: the game builds its chart only where it finds room. */
@@ -128,7 +139,7 @@
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows { background-image: none; background-color: #00000000; border-width: 0px; padding: 0px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .align-self-stretch.flex-no-shrink-class, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #InfoBlockFrame, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > .flex-grow-class { position: absolute; min-width: 0px; max-width: none; margin: 0px; padding: 12px; flex-grow: 0; background-color: #081735C7; background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #layout-divider-solid-vertical-1, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #layout-divider-solid-vertical-2, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows #layout-divider-solid-vertical-3 { display: none; }
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width { left: 0px; right: 59.25%; margin-right: 12px; top: 0px; height: 568px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width { left: 0px; right: 59.25%; margin-right: 12px; top: 0px; bottom: 48%; height: auto; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .align-self-stretch.flex-no-shrink-class { left: 40.75%; margin-left: 4px; right: 49.2%; margin-right: -124px; top: 43%; bottom: 0px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded { left: 40.75%; margin-left: 4px; top: 0px; bottom: 58.2%; width: 18%; position: absolute; }
 /* the game gives the chart's box a least width of its own: the card is the share of it that is as wide as the roles below */
@@ -144,6 +155,12 @@
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > .bindable-switch-element { left: 0px; width: 688px; top: 0px; bottom: 320px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > .width-25-percent { left: 704px; width: 264px; top: 0px; bottom: 0px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > #InfoBlockFrame { left: 984px; width: 312px; top: 0px; bottom: 160px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact { background-image: none; background-color: #00000000; border-width: 0px; padding: 0px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > .width-20-percent, #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #frames-player-attributes-standard-and-min, #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #InfoBlockFrame { position: absolute; min-width: 0px; max-width: none; margin: 0px; padding: 10px; flex-grow: 0; background-color: #081735C7; background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #layout-divider-solid-vertical-0, #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #layout-divider-solid-vertical-1 { display: none; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #frames-player-attributes-standard-and-min { left: 0px; width: 600px; min-width: 600px; top: 0px; bottom: 320px; height: auto; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > .width-20-percent { left: 616px; width: 280px; top: 0px; height: 424px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #InfoBlockFrame { left: 616px; width: 280px; min-width: 280px; top: 440px; bottom: 0px; height: auto; }
 /* The page is drawn at three quarters of its size, so the letters in the cards are larger. */
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width .virtualised-list__item { min-height: 31px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .attributes-row-number #text { font-size: 16px; }
@@ -195,10 +212,15 @@
 
 /* the photo over the shirt in the players' list beside the pitch, and condition, sharpness and morale as numbers in place of their signs */
 #FMWShirtFace { position: absolute; left: -3px; right: -3px; top: -3px; bottom: -3px; border-radius: 5px; overflow: hidden; background-color: #0B1220; }
+/* a cell of a list cuts off what stands out at its left */
+.streamed-table__cell #FMWShirtFace { left: 0px; right: -6px; }
 #FMWShirtPhoto { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
 #FMWShirtPhotoPicture { flex-grow: 1; }
-#FMWShirtNumber { position: absolute; left: 1px; bottom: 0px; color: #FFFFFF; }
-#Shirt #FMWShirtNumber { top: 1px; bottom: auto; left: 3px; -unity-text-align: upper-left; }
+/* a photo this small has no room for a number on it: only the cards below a match keep it, in their coloured head */
+#FMWShirtNumber { display: none; }
+#PlayersList #FMWShirtFace { overflow: visible; background-color: #00000000; }
+#PlayersList #FMWShirtPhoto { overflow: hidden; border-radius: 5px; background-color: #0B1220; }
+#PlayersList #FMWShirtNumber { display: flex; position: absolute; left: -17px; top: -27px; bottom: auto; color: #FFFFFF!; -unity-text-align: upper-left; }
 #FMWNumber { display: none; }
 .streamed-table__cell #FMWNumber, #Conditionicon #FMWNumber { display: flex; position: absolute; left: -6px; right: -13px; top: -5px; bottom: -5px; padding: 0px; margin: 0px; -unity-text-align: middle-center; overflow: visible; }
 .streamed-table__cell .scaling-icons-condition-level-1-size-small-16px, #Conditionicon.scaling-icons-condition-level-1-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
@@ -268,3 +290,96 @@
 
 /* The position looked at: a thick white ring clear of the dot, in place of the game's thin line that is lost on a light colour. */
 .position-attribute-indicator__selected-ring { top: -7px; right: -7px; bottom: -7px; left: -7px; border-width: 4px; border-color: #FFFFFF; background-color: #00000000; }
+
+/* ---- Home: tables and players, as with the plugin, in place of the list of messages, which has a page of its own in the sidebar and in the tabs.
+   The game writes the place of every tile itself, so the tile of the messages is moved off the page and what is in the large one spreads over the room of both:
+   491 pixels on a large or a very wide screen, less on a small one, by as much as the large tile is narrower there. Rules know no smaller-of-two, so three elements
+   around each other work it out: the first is as wide as it can get, the second twice that, the third takes what is left of the second up to its half. On a narrow screen (4:3) the game has another template.
+   Two columns, each part a card: league over players, news over fixtures. On a small screen the lower two are not there and the upper ones take the whole height. ---- */
+#PortalScreen .si-tile#Messages { translate: -6000px 0; }
+#PortalScreen #PortalAdaptiveContent .grid-element--Block { position: absolute; top: 0px; bottom: 0px; right: 0px; left: -491px; }
+#PortalScreen #PortalAdaptiveContent .grid-element--Block > TemplateContainer { position: absolute; top: 0px; bottom: 0px; right: 0px; width: 200%; flex-direction: row; justify-content: flex-end; }
+#PortalScreen #PortalAdaptiveContent .grid-element--Block > TemplateContainer > ComponentElement { flex-grow: 1; margin-left: 1295px; max-width: 50%; height: 100%; }
+#PortalScreen #PortalAdaptiveContent #block-figma-base-template.border-color-layout-modules-block-border-colour { position: absolute; top: 0px; bottom: 0px; right: 0px; left: -328px; }
+#PortalScreen #PortalAdaptiveContent > #GridElementControls { display: none; }
+#PortalScreen #PortalAdaptiveContent ExpandableContentElement { flex-direction: row-reverse; }
+#PortalScreen #PortalAdaptiveContent .layout-block-base-container { border-width: 0px; }
+#PortalScreen #PortalAdaptiveContent #block-figma-base-template .layout-block-base-container { background-image: none; background-color: #00000000; }
+#PortalScreen #PortalAdaptiveContent .layout-block-base-container > #states-templates-tile-content { padding: 0px; }
+#PortalScreen #PortalAdaptiveContent .border-color-layout-modules-block-border-colour .layout-block-base-container > #states-templates-tile-content { padding: 11px; }
+#PortalScreen #PortalAdaptiveContent ExpandableContentElement > VisualElement { flex-grow: 1; flex-basis: 0; min-width: 0px; max-width: none; margin: 0px; }
+#PortalScreen #PortalAdaptiveContent ExpandableContentElement > #RHS { margin-right: 14px; }
+#PortalScreen #PortalAdaptiveContent ExpandableContentElement .layout-layout-divider-solid-vertical, #PortalScreen #PortalAdaptiveContent ExpandableContentElement > TemplateContainer { display: none; }
+#PortalScreen #PortalAdaptiveContent #RHS #IsNation { flex-grow: 1; flex-shrink: 1; flex-basis: 522px; min-height: 0px; }
+#PortalScreen #PortalAdaptiveContent #RHS #Employed > SIVisible { flex-grow: 1; flex-shrink: 1; flex-basis: 198px; min-height: 0px; margin-top: 14px; }
+#PortalScreen #PortalAdaptiveContent .portal-lhs > #News { flex-grow: 1; flex-shrink: 0; flex-basis: 451px; margin-bottom: 0px; }
+#PortalScreen #PortalAdaptiveContent .portal-lhs > #EmployedOnly { flex-grow: 1; flex-shrink: 1; flex-basis: 290px; min-height: 0px; margin-top: 14px; }
+#PortalScreen #PortalAdaptiveContent .portal-lhs > #EmployedOnly > * { margin: 0px; padding: 0px; }
+#PortalScreen #PortalAdaptiveContent #RHS #LeagueTable, #PortalScreen #PortalAdaptiveContent #RHS #IsInCampFinalsVisible, #PortalScreen #PortalAdaptiveContent .portal-lhs #FixtureSchedule, #PortalScreen #PortalAdaptiveContent .portal-lhs > #News { padding: 10px; border-width: 1px; border-color: #5FA4FF40; border-radius: 12px; background-color: #081735C7; background-image: img(s_block.png); overflow: hidden; }
+#PortalScreen #PortalAdaptiveContent #RHS #LeagueTable, #PortalScreen #PortalAdaptiveContent #RHS #IsInCampFinalsVisible, #PortalScreen #PortalAdaptiveContent .portal-lhs #FixtureSchedule { margin: 0px; }
+
+/* ---- Messages: who sent the open message stands above the list, a large picture with the name and the title below it, as with the plugin; the message itself starts at the top. Small screens (another grid) keep the head of the message. ---- */
+#PortalMessagesTool #MessagesListSwitch > #Grid #MessagesList { margin-top: 306px; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea { position: absolute; left: -493px; top: -1px; width: 476px; height: 294px; min-height: 0px; flex-direction: column; align-items: center; justify-content: flex-start; padding-top: 12px; padding-left: 14px; padding-right: 14px; padding-bottom: 0px; border-width: 1px; border-color: #5FA4FF40; border-radius: 12px; background-color: #081735C7; background-image: img(s_block.png); overflow: hidden; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea > #GradientsAdditional, #PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea > .messages-header-texture-club { display: none; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea > .margin-right-global-gap-regular { min-width: 190px; min-height: 190px; margin-right: 0px; margin-bottom: 8px; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #PersonPicture, #PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #PersonPicture #hasImage, #PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #PersonPicture #PersonRatioFitter, #PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #PersonPicture #PersonImage { width: 190px; height: 190px; min-width: 190px; min-height: 190px; max-width: 190px; max-height: 190px; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea > .flex-grow-class { flex-direction: column; align-items: center; align-self: stretch; padding-bottom: 0px; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea > .flex-grow-class > .flex-grow-class { flex-grow: 0; align-self: stretch; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #SenderName { align-self: stretch; font-size: 18px; color: #FFFFFF; -unity-text-align: middle-center; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea #MessageTitle { font-size: 14px; -unity-text-align: middle-center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #SenderArea .messages-header-time-stamp { margin-top: 0px; padding: 0px; background-color: #00000000; }
+#PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessagesFlipView, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessagesFlipView > *, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessageBindingRoot, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessageBindingRoot > #TopArea { overflow: visible; }
+
+/* ---- The player: what the staff write down as strong and weak points, between the traits and the bookings; condition, sharpness and morale as numbers below the stars. ---- */
+#PlayerReport.panel #InfoBlockFrame > #PlayerTraitsFrameList { flex-grow: 0; flex-shrink: 0; flex-basis: auto; height: 88px; overflow: hidden; }
+#PlayerReport.panel #FMWWords { display: flex; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0px; overflow: hidden; margin-top: 8px; }
+#PlayerReport.panel #FMWWords > VisualElement { flex-grow: 1; flex-basis: 0; min-height: 0px; overflow: hidden; margin-bottom: 6px; padding-left: 8px; border-left-width: 3px; }
+#PlayerReport.panel #FMWWordsPros { flex-grow: 1.5; border-left-color: #35E08A; }
+#PlayerReport.panel #FMWWordsCons { border-left-color: #FFB347; }
+#PlayerReport.panel #FMWState { display: flex; margin-top: 12px; padding-top: 8px; border-top-width: 1px; border-top-color: #7DB6FF40; width: 100%; }
+#PlayerReport.panel #FMWState > VisualElement { flex-basis: 0; align-items: center; }
+#PlayerReport.panel #FMWState > VisualElement > .global-text-primary { font-size: 18px; }
+#PlayerReport.panel #FMWWords .fwn-name { flex-grow: 0; flex-shrink: 0; margin-bottom: 2px; }
+#PlayerReport.panel #FMWWords .streamed-list-view { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0px; }
+
+/* the club's own strip at the left of the title */
+#OverviewTitleBar #PrimaryNavigationBarClubColours { display: none; }
+
+/* The start screen like the plugin's (Home.cs): its picture and sign, tiles in its colours, the game's small buttons in a bar at the bottom.
+   The tiles keep the places the game gives them, since those differ without a saved career. */
+#MainMenu { background-image: img(home.jpg); -unity-background-scale-mode: scale-and-crop; }
+#MainMenu #main_container { flex-direction: column-reverse; padding-top: 0; padding-bottom: 0; }
+#MainMenu #headers-switch { height: 56px; margin-left: -32px; padding-left: 16px; padding-top: 11px; background-image: img(s_bar.png); border-top-width: 1px; border-top-color: #7FB4F059; }
+#MainMenu .mainmenu-headerbar #logo_container { display: none; }
+/* cut off at the bar: the empty place of the banner would lie over the game's buttons and take their clicks */
+#MainMenu #DemoSwitch { flex-grow: 1; overflow: hidden; padding-top: 142px; background-image: img(logo.png); background-size: 346px 100px; background-position-x: left 4px; background-position-y: top 34px; background-repeat: no-repeat; }
+#MainMenu #MarketingBanner { display: none; }
+#MainMenu #manager-button-container { bottom: auto; top: 44px; }
+#MainMenu .si-tile { border-radius: 12px; }
+#MainMenu #LoadMostRecentSave { background-image: img(t_0.png); }
+#MainMenu #MainMenuStartNewCareer { background-image: img(t_1.png); }
+#MainMenu #MainMenuLoadGame { background-image: img(t_2.png); }
+#MainMenu #MainMenuOnline { background-image: img(t_3.png); }
+#MainMenu #MainMenuStartNewCareerShuffleDraft { background-image: img(t_4.png); }
+#MainMenu #MainMenuStartNewCareerNationalTeam { background-image: img(t_5.png); }
+#MainMenu .si-tile #layout-tile-interaction-button, #MainMenu #LoadMostRecentSave .startScreenTile, #MainMenu #LoadMostRecentSave #tile-wide-8x4, #MainMenu #LoadMostRecentSave #layout-tile-base-container, #MainMenu #LoadMostRecentSave .absolute-position-fill-container, #MainMenu .startnewcareer_custom_bg_tile { background-image: none; background-color: #00000000!; }
+#MainMenu .si-tile #layout-tile-interaction-button:hover { background-color: #FFFFFF1F!; }
+#MainMenu .si-tile #BackgroundImage, #MainMenu .si-tile #background-image { -unity-background-image-tint-color: #FFFFFF00!; --unity-image-tint-color: #FFFFFF00!; }
+#MainMenu .startscreen-load-most-recent-opacity, #MainMenu #ManagerImage, #MainMenu .shuffle-draft-logo { display: none; }
+#MainMenu .si-tile #title-text { color: #FFFFFF; }
+#MainMenu .si-tile #description, #MainMenu .si-tile #SubDescription, #MainMenu .si-tile #save_container .sitext, #MainMenu .si-tile .buttons-button-tertiary-default .sitext { color: #DCEBFF; }
+/* the badge large at the right */
+#MainMenu #LoadMostRecentSave #BindableSwitchElement_HasClubOrNation { position: absolute; right: 8px; top: 24px; width: 190px; height: 190px; }
+#MainMenu #LoadMostRecentSave #BindableSwitchElement_ClubOrNation { width: 190px; height: 190px; }
+#MainMenu #LoadMostRecentSave #Club { width: 190px; height: 190px; margin-right: 0; }
+/* the plugin's signs; the two small tiles have one in place of their long text, as there */
+#MainMenu .si-tile #layout-tile-base-container { background-repeat: no-repeat; background-size: 76px 76px; background-position-x: right 16px; background-position-y: center; }
+#MainMenu #MainMenuStartNewCareer #layout-tile-base-container { background-image: img(g_new.png); }
+#MainMenu #MainMenuLoadGame #layout-tile-base-container { background-image: img(g_load.png); }
+#MainMenu #MainMenuOnline #layout-tile-base-container { background-image: img(g_online.png); }
+#MainMenu #MainMenuStartNewCareerShuffleDraft #layout-tile-base-container { background-image: img(g_draft.png); }
+#MainMenu #MainMenuStartNewCareerNationalTeam #layout-tile-base-container { background-image: img(g_nation.png); }
+#MainMenu #MainMenuStartNewCareer #description { padding-right: 84px; }
+#MainMenu #MainMenuLoadGame #description, #MainMenu #MainMenuOnline #description { opacity: 0; }
+#MainMenu #MainMenuLoadGame #layout-tile-base-container, #MainMenu #MainMenuOnline #layout-tile-base-container { background-size: 60px 60px; background-position-x: left 6px; background-position-y: bottom 12px; }

@@ -14,7 +14,7 @@ namespace FM27Browser
         static VisualElement menu, panel, tray, startEl, meEl, tiles, header, logo; static SIButton profile; static VisualElement profileEl; static Label time, date; static float next, born; static string built; static bool open = true;
         static readonly List<(VisualElement El, SIButton Src)> rows = new List<(VisualElement, SIButton)>(); static VisualElement down;
         public static bool Shown => panel != null && panel.panel != null;
-        const float BarH = 56, Wide = 560, Gap = 9; static VisualElement stage;
+        public const float BarH = 56; const float Wide = 560, Gap = 9; static VisualElement stage;
 
         public static void Tick(VisualElement root, bool inGame)
         {
@@ -23,7 +23,7 @@ namespace FM27Browser
             {
                 next = now + 0.25f;
                 var m = root == null || inGame ? null : root.Q("MainMenu", (string)null);
-                bool want = Core.DeskEnabled.Value && m != null && UiFind.Visible(m);
+                bool want = Core.DeskEnabled.Value && !Aside.Based && m != null && UiFind.Visible(m);
                 if (!want) { if (panel != null) Drop(); return; }
                 if (menu != m) { if (panel != null) Drop(); menu = m; built = null; }
                 Build();
@@ -165,22 +165,18 @@ namespace FM27Browser
         static readonly Color[] deep = { new Color(0.09f, 0.42f, 0.88f), new Color(0.09f, 0.42f, 0.88f), new Color(0.02f, 0.50f, 0.66f), new Color(0.30f, 0.33f, 0.82f), new Color(0.03f, 0.53f, 0.52f), new Color(0.16f, 0.30f, 0.62f) };
         static Color Sign(int i) => Theme.Light ? deep[i] : Theme.Gray ? Color.Lerp(deep[i], Color.white, 0.55f) : Color.white;
 
-        // The start button opens a small menu: the theme, the ways into the game and the look of the desktop.
+        // The start button opens a small menu: the ways into the game, the settings and the switch.
         static VisualElement sheet; static bool listed; static int downPick = -1; static readonly List<(VisualElement El, Action Do)> picks = new List<(VisualElement, Action)>();
         static void Close() { if (sheet != null) sheet.RemoveFromHierarchy(); sheet = null; listed = false; picks.Clear(); }
         public static void OpenList()
         {
             Close(); listed = true; sheet = Ui.Box(Theme.C(new Color(0.035f, 0.10f, 0.24f, 1f))); var s = sheet.style; s.position = Position.Absolute; s.width = 460; s.left = new StyleLength(new Length(50f, LengthUnit.Percent)); s.marginLeft = -230; s.bottom = BarH + 12; s.backgroundImage = new StyleBackground(Ui.Tex("s_block.png")); Ui.Radius(sheet, 14); Ui.Border(sheet, Rim(false, 0.38f)); Ui.Pad(sheet, 18, 16);
-            var ink = Theme.C(Color.white); sheet.Add(Line("테마", 15, ink, true)); var three = new VisualElement(); three.style.flexDirection = FlexDirection.Row; three.style.justifyContent = Justify.SpaceBetween; three.style.marginTop = 10; sheet.Add(three);
-            Look(three, "블루", "Blue", new Color(0.05f, 0.17f, 0.40f), new Color(0.12f, 0.50f, 1f)); Look(three, "라이트", "Light", new Color(0.89f, 0.93f, 0.98f), new Color(0.20f, 0.52f, 0.95f)); Look(three, "다크", "Dark", new Color(0.12f, 0.13f, 0.15f), new Color(0.42f, 0.45f, 0.50f));
-            var h = Line("시작", 15, ink, true); h.style.marginTop = 16; h.style.marginBottom = 4; sheet.Add(h);
+            var h = Line("시작", 15, Theme.C(Color.white), true); h.style.marginBottom = 4; sheet.Add(h);
             foreach (var g in goes) { var x = g; Pick(sheet, x.Title, x.Pic, () => { Close(); x.B.SimulateButtonClick(false); }); }
             if (profile != null) Pick(sheet, "감독 프로필", "me", () => { Close(); profile.SimulateButtonClick(false); });
-            var fh = Line("기능", 15, ink, true); fh.style.marginTop = 12; fh.style.marginBottom = 4; sheet.Add(fh);
-            var f1 = Features.Row(Features.Tabs, Core.Enabled.Value, Core.ToggleKey.Value); sheet.Add(f1); picks.Add((f1, () => { Features.SetTabs(!Core.Enabled.Value); OpenList(); })); var f2 = Features.Row(Features.Skin, true, Core.DeskKey.Value); sheet.Add(f2); picks.Add((f2, () => { Close(); Features.SetSkin(false); })); var f3 = Features.Row(Features.Update, Core.Updates.Value, "지금 " + Core.Version); sheet.Add(f3); picks.Add((f3, () => { Updater.Set(!Core.Updates.Value); OpenList(); }));
             var foot = new VisualElement(); foot.style.flexDirection = FlexDirection.Row; foot.style.justifyContent = Justify.SpaceBetween; foot.style.marginTop = 10; foot.style.paddingTop = 8; foot.style.borderTopWidth = 1; foot.style.borderTopColor = Theme.Line; sheet.Add(foot);
-            Pick(foot, open ? "타일 숨기기" : "타일 보이기", null, () => { Close(); open = !open; born = Time.realtimeSinceStartup; }); Pick(foot, Desk.IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", null, () => { Core.DeskStyle.Value = Desk.IsDock ? "Taskbar" : "Dock"; OpenList(); }); Pick(foot, "색상 바꾸기", null, () => { Close(); Picker.Show(); });
-            float k = Mathf.Min(1f, (Css.Area().y - BarH - 24f) / 730f); s.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(50f, LengthUnit.Percent), new Length(100f, LengthUnit.Percent), 0f)); s.scale = new StyleScale(new Scale(new Vector3(k, k, 1f)));
+            Pick(foot, open ? "타일 숨기기" : "타일 보이기", null, () => { Close(); open = !open; born = Time.realtimeSinceStartup; }); Pick(foot, "설정", null, () => { Close(); Settings.Open(); }); Pick(foot, "플러그인 모두 끄기", null, () => { Close(); Settings.Close(); Features.AllOff(); });
+            float k = Mathf.Min(1f, (Css.Area().y - BarH - 24f) / 460f); s.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(50f, LengthUnit.Percent), new Length(100f, LengthUnit.Percent), 0f)); s.scale = new StyleScale(new Scale(new Vector3(k, k, 1f)));
             panel.Add(sheet); Css.Apply(sheet);
         }
         static void Pick(VisualElement into, string text, string pic, Action act)
@@ -189,15 +185,8 @@ namespace FM27Browser
             if (pic != null) { var i = Pic(pic + ".png", 28); if (pic != "me") i.style.unityBackgroundImageTintColor = Theme.C(Color.white); i.style.marginRight = 10; r.Add(i); }
             r.Add(Line(text, 13.5f, Theme.C(Color.white), false)); into.Add(r); picks.Add((r, act));
         }
-        static void Look(VisualElement into, string title, string mode, Color ground, Color bar)
-        {
-            bool on = Theme.Mode == mode; var c = new VisualElement(); c.style.width = 134; c.style.height = 112; Ui.Radius(c, 10); Ui.Pad(c, 7, 7); Ui.Border(c, on ? new Color(0.20f, 0.56f, 1f, 1f) : Rim(false, 0.22f));
-            var v = new VisualElement { pickingMode = PickingMode.Ignore }; v.style.height = 68; v.style.backgroundColor = ground; Ui.Radius(v, 7); v.style.overflow = Overflow.Hidden; v.style.justifyContent = Justify.FlexEnd;
-            var w = new VisualElement(); w.style.position = Position.Absolute; w.style.left = 10; w.style.top = 10; w.style.width = 46; w.style.height = 30; w.style.backgroundColor = Color.Lerp(ground, bar, 0.75f); Ui.Radius(w, 4); v.Add(w); var u = new VisualElement(); u.style.position = Position.Absolute; u.style.left = 62; u.style.top = 10; u.style.width = 34; u.style.height = 30; u.style.backgroundColor = Color.Lerp(ground, bar, 0.35f); Ui.Radius(u, 4); v.Add(u); var b = new VisualElement(); b.style.height = 12; b.style.backgroundColor = Color.Lerp(ground, bar, 0.5f); v.Add(b); c.Add(v);
-            var t = Line(on ? title + "  ✓" : title, 13, Theme.C(Color.white), on); t.style.marginTop = 7; t.style.unityTextAlign = TextAnchor.MiddleCenter; c.Add(t); into.Add(c); picks.Add((c, () => { if (Theme.Mode != mode) { Core.ThemeMode.Value = mode; Repaint(); } }));
-        }
         static readonly List<(string Title, string Pic, SIButton B)> goes = new List<(string, string, SIButton)>();
-        public static string Press(int i) { rows[i].Src.SimulateButtonClick(false); return "pressed " + i; }
+        public static string Press(int i) { if (rows.Count == 0) { var e = Ui.Root?.Q(i == 0 ? "LoadMostRecentSave" : "MainMenuLoadGame", (string)null)?.Q("layout-tile-interaction-button", (string)null)?.TryCast<SIButton>(); if (e == null) return "not there"; e.SimulateButtonClick(false); return "pressed the game's"; } rows[i].Src.SimulateButtonClick(false); return "pressed " + i; }
     }
     // The logo screen from launch until the start screen is ready.
     public static class Splash

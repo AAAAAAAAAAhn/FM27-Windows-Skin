@@ -40,13 +40,13 @@ namespace FM27Browser
             foreach (var c in cards)
             {
                 string t = c.Title.text ?? ""; if (t == c.Was) continue; c.Was = t; int k = Subject(t);
-                c.Head.style.backgroundColor = Top[k]; if (c.Scene != null) c.Scene.style.backgroundImage = new StyleBackground(Ui.Tex("c_" + k + ".png"));
+                c.Head.style.backgroundColor = Top[k]; c.Title.style.color = Color.white; if (c.Scene != null) c.Scene.style.backgroundImage = new StyleBackground(Ui.Tex("c_" + k + ".png"));
                 if (c.Base != null) { c.Base.style.borderTopWidth = 3; c.Base.style.borderTopColor = Line[k]; }
             }
         }
         static void Find(VisualElement e, int depth)
         {
-            if (depth > 70) return;
+            if (depth > 110) return;  // before a match they lie 75 deep
             if (e.name == "tile-pending-state")
             {
                 var h = e.Q("title area frame", (string)null); var t = e.Q("title-text", (string)null); var x = t == null ? null : t.TryCast<TextElement>();
@@ -56,7 +56,7 @@ namespace FM27Browser
         }
         static void Clear(Card c)
         {
-            try { c.Head.style.backgroundColor = StyleKeyword.Null; if (c.Scene != null) c.Scene.style.backgroundImage = StyleKeyword.Null; if (c.Base != null) { c.Base.style.borderTopWidth = StyleKeyword.Null; c.Base.style.borderTopColor = StyleKeyword.Null; } } catch { }
+            try { c.Head.style.backgroundColor = StyleKeyword.Null; c.Title.style.color = StyleKeyword.Null; if (c.Scene != null) c.Scene.style.backgroundImage = StyleKeyword.Null; if (c.Base != null) { c.Base.style.borderTopWidth = StyleKeyword.Null; c.Base.style.borderTopColor = StyleKeyword.Null; } } catch { }
         }
     }
 }

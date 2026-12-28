@@ -7,7 +7,7 @@ using Panel = SI.Bindable.Panel;
 
 namespace FM27Browser
 {
-    public class Win { public Panel P; public uint Ident; public string Title, Screen; public Tab Tab; public Rect R; public bool Min, Max, WasMax; public Vector2 Natural; public VisualElement Layer, Frame, Bar, BMin, BMax, BClose, Grip; public Label Text; public Il2CppSystem.Collections.Generic.List<Panel> OpenList; }
+    public class Win { public Panel P; public uint Ident; public string Title, Screen; public Tab Tab; public Rect R; public bool Min, Max, WasMax; public Vector2 Natural; public VisualElement Layer, Frame, Bar, BMin, BMax, BClose, Grip; public Label Text; public VisualElement Own; public Action Shut; public Func<float, VisualElement> Icon; public Il2CppSystem.Collections.Generic.List<Panel> OpenList; }
 
     // A window holds a live game screen. It is taken out of the game's list of open screens,
     // otherwise the next navigation in the main view would close it.
@@ -36,7 +36,7 @@ namespace FM27Browser
         public static Panel FindByName(string name)
         {
             var l = new Il2CppSystem.Collections.Generic.List<Panel>(); PanelManager.Instance.GetAllOpenPanels(l);
-            for (int i = l.Count - 1; i >= 0; i--) { var p = l[i]; if (p.name == name && !All.Exists(w => w.P.Pointer == p.Pointer) && Settled(p)) return p; }
+            for (int i = l.Count - 1; i >= 0; i--) { var p = l[i]; if (p.name == name && !All.Exists(w => w.P != null && w.P.Pointer == p.Pointer) && Settled(p)) return p; }
             return null;
         }
         static Il2CppSystem.Collections.Generic.List<Panel> OpenListOf(Panel p)
@@ -72,16 +72,35 @@ namespace FM27Browser
             // The main view reopens the same screen under the same number; a shared number would let closing one close the other.
             p._Identifier_k__BackingField = nextIdent; w.Ident = nextIdent++;
             PanelManager.Instance.RegisterElementThatRemainsAliveAfterDetach(p);
+            Make(w); Move(p, w.Frame); Stand(w);
+            Core.L.LogInfo("Window opened: " + title);
+            return true;
+        }
+        // A window of the plugin's own (the settings): moved, sized, put away and shown on the taskbar like every other, but there is no screen of the game in it.
+        public static bool Mine => All.Exists(w => w.Own != null);
+        public static Win Open(string title, VisualElement body, Vector2 natural, Func<float, VisualElement> icon, Action shut)
+        {
+            if (Bar.Host == null) return null; Bar.Ready(); var h = Bar.Host.worldBound; var w = new Win { Own = body, Title = title, Natural = natural, Icon = icon, Shut = shut, Ident = nextIdent++ };
+            float a = h.width > 400f ? h.width : Css.Area().x, b = h.height > 200f ? h.height : Css.Area().y - 110f, k = Mathf.Min(1f, Mathf.Min(a * 0.94f / natural.x, b * 0.94f / (natural.y + TitleH))); w.R = new Rect(0, 0, natural.x * k, natural.y * k + TitleH); w.R.x = (a - w.R.width) / 2; w.R.y = (b - w.R.height) / 2;
+            Make(w); w.Frame.Add(body); Stand(w); return w;
+        }
+        // The game may build its document anew; a window of our own then moves over.
+        public static void Keep(Win w) { if (w.Frame.panel == null && Bar.Host != null && Bar.Host.panel != null) { Bar.Host.Add(w.Frame); Apply(w); } }
+        // The window under a click that somebody else has already used comes to the front all the same.
+        public static void Touch(Vector2 p) { var w = All.FindLast(x => !x.Min && x.Frame.panel != null && x.Frame.worldBound.Contains(p)); if (w != null) { Front(w); Focus = w; } }
+        static void Stand(Win w)
+        {
+            w.Grip = Ui.Box(new Color(0.24f, 0.63f, 1f, 0.9f)); w.Grip.style.position = Position.Absolute; w.Grip.style.right = 0; w.Grip.style.bottom = 0; w.Grip.style.width = 12; w.Grip.style.height = 12; w.Frame.Add(w.Grip);
+            All.Add(w); Focus = w; Apply(w); Bar.Dirty(); Bar.Pop(w);
+        }
+        static void Make(Win w)
+        {
             w.Frame = Ui.Box(Color.clear); Ui.Radius(w.Frame, 12); w.Frame.style.position = Position.Absolute; w.Frame.style.overflow = Overflow.Hidden;
             Ui.Border(w.Frame, new Color(0.49f, 0.72f, 1f, 0.75f));
             w.Bar = Ui.Box(Color.clear); w.Bar.style.height = TitleH; w.Bar.style.flexDirection = FlexDirection.Row; w.Bar.style.flexShrink = 0;
-            w.Text = Ui.Text(title, 12); w.Text.style.flexGrow = 1; w.Text.style.marginLeft = 8; w.Bar.Add(w.Text);
+            w.Text = Ui.Text(w.Title, 12); w.Text.style.flexGrow = 1; w.Text.style.marginLeft = 8; w.Bar.Add(w.Text);
             w.BMin = Bar.Button("–"); w.BMax = Bar.Button("□"); w.BClose = Bar.Button("×"); Dress(w);
-            try { Ui.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); Bar.Host.Add(w.Frame); Move(p, w.Frame);
-            w.Grip = Ui.Box(new Color(0.24f, 0.63f, 1f, 0.9f)); w.Grip.style.position = Position.Absolute; w.Grip.style.right = 0; w.Grip.style.bottom = 0; w.Grip.style.width = 12; w.Grip.style.height = 12; w.Frame.Add(w.Grip);
-            All.Add(w); Focus = w; Apply(w); Bar.Dirty(); Bar.Pop(w);
-            Core.L.LogInfo("Window opened: " + title);
-            return true;
+            try { Ui.ApplyFont(w.Bar); } catch { } w.Frame.Add(w.Bar); Bar.Host.Add(w.Frame);
         }
 
         // Windows style: wide buttons on the right. Dock style: three lights on the left and the title in the middle.
@@ -108,8 +127,8 @@ namespace FM27Browser
             var r = w.Max ? new Rect(Room.Left, Room.Top, h.width - Room.Left - Room.Right, h.height - Room.Top) : w.R;
             f.left = r.x; f.top = r.y; f.width = r.width; f.height = r.height;
             w.Grip.style.display = w.Max ? DisplayStyle.None : DisplayStyle.Flex;
-            float scale = Mathf.Clamp(r.width / w.Natural.x, 0.35f, 1f);
-            var s = w.P.style;
+            float scale = Mathf.Clamp(w.Own != null ? Mathf.Min(r.width / w.Natural.x, (r.height - TitleH) / w.Natural.y) : r.width / w.Natural.x, 0.35f, 1f);
+            var s = (w.Own ?? w.P).style;
             s.position = Position.Absolute; s.left = 0; s.top = TitleH; s.right = StyleKeyword.Auto; s.bottom = StyleKeyword.Auto;
             s.width = r.width / scale; s.height = (r.height - TitleH) / scale;
             s.transformOrigin = new StyleTransformOrigin(new TransformOrigin(new Length(0f), new Length(0f), 0f));
@@ -120,6 +139,7 @@ namespace FM27Browser
         public static void Close(Win w)
         {
             All.Remove(w); if (Focus == w) Focus = null; Bar.Dirty();
+            if (w.Own != null) { w.Frame.RemoveFromHierarchy(); w.Shut?.Invoke(); return; }
             try
             {
                 ClearStyle(w.P);
@@ -130,7 +150,7 @@ namespace FM27Browser
             catch (Exception e) { Core.L.LogWarning("window close: " + e.Message); }
             try { w.Frame.RemoveFromHierarchy(); } catch { }
         }
-        public static void CloseAll() { foreach (var w in All.ToArray()) Close(w); }
+        public static void CloseAll() { foreach (var w in All.ToArray()) if (w.Own == null) Close(w); }
         public static void Forget() => dropAll = true;
         static Vector2 fit;
         // The menu opens its screen in the main view. If a maximised window hides that view, the window steps aside once the new screen is there.

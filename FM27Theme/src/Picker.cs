@@ -7,10 +7,12 @@ using UnityEngine.UIElements;
 namespace FM27Browser
 {
     // The page where the colours are chosen: the three themes, and six colours of one's own with a field, a hue strip and a box for #RRGGBB.
-    // The start menu shows it as a tab. Without a start menu (the Dock, the light edition) it is a window of its own, opened by a key.
+    // The settings window shows it as a page. Without the skin plugin (the light edition) it is a window of its own, opened by a key.
     public static class Picker
     {
-        public static Func<bool> Host;  // the skin's start menu; true when it has opened the page itself
+        public static Func<bool> Host;  // the skin's settings window; true when it has opened the page itself
+        public static Func<Vector2, bool> Free = p => true;  // is the page really on top at this point?
+        public static void Flush() { if (saveAt > 0) Save(); }
         static VisualElement page, window, field, strip, ring, notch, sample; static TextField box; static Label warn; static readonly List<(VisualElement El, Action Do)> hits = new List<(VisualElement, Action)>(); static readonly List<(VisualElement Row, VisualElement Dot, Label Hex)> rows = new List<(VisualElement, VisualElement, Label)>();
         static int slot = 3, drag; static float h, s = 1f, v = 1f, shownHue = -1f, saveAt; static string typed; static Texture2D square, rainbow; static bool again, mine; static readonly Keys.Combo key = new Keys.Combo();
         public static bool Shown => page != null && page.panel != null; public static bool Open => window != null && window.panel != null;
@@ -24,19 +26,24 @@ namespace FM27Browser
         static VisualElement Box(bool row = false) { var e = new VisualElement { pickingMode = PickingMode.Ignore }; if (row) { e.style.flexDirection = FlexDirection.Row; e.style.alignItems = Align.Center; } return e; }
         static Label Say(VisualElement into, string t, float size, Color c, bool bold = false) { var l = Ui.Text(t, size); l.style.color = c; l.style.flexShrink = 0; into.Add(l); Css.Apply(l, bold); return l; }
         static void Press(VisualElement e, Action act) { e.pickingMode = PickingMode.Position; hits.Add((e, act)); }
+        public static bool Press(string text) { if (!Shown) return false; int k = hits.FindIndex(x => (UiFind.Text(x.El) ?? "").Contains(text)); if (k < 0) return false; hits[k].Do(); return true; }
         static VisualElement Button(VisualElement into, string text, Action act) { var e = Box(); var q = e.style; q.height = 32; q.justifyContent = Justify.Center; q.alignItems = Align.Center; q.flexShrink = 0; Ui.Pad(e, 14, 0); Ui.Radius(e, 8); Ui.Border(e, Theme.Line); Say(e, text, 13, Ink); Press(e, act); into.Add(e); return e; }
 
         public static VisualElement Build()
         {
             hits.Clear(); rows.Clear(); drag = 0; box = null; field = strip = null; shownHue = -1f; mine = Theme.Own; page = new VisualElement { name = "FMWindowsColours" }; page.style.width = 692; page.style.minHeight = 432;
             Say(page, "테마", 15, Ink, true).style.marginBottom = 8; var top = Box(true); page.Add(top);
-            for (int i = 0; i < 4; i++)
+            for (int i = 0; i < (Aside.Based ? 3 : 4); i++)
             {
                 int k = i; bool on = i == 3 ? Theme.Own : Theme.Mode == Palette.Presets[i], none = i == 3 && !Palette.Made; var c = Box(true); c.style.height = 46; c.style.flexGrow = 1; c.style.flexBasis = 0; if (i < 3) c.style.marginRight = 8; Ui.Pad(c, 12, 0); Ui.Radius(c, 9); Ui.Border(c, on ? Theme.Accent : Theme.Line); if (on) { c.style.borderBottomWidth = 3; }
                 foreach (int n in new[] { 0, 1, 3 }) { if (!Palette.Parse(none ? "#7A8290" : i == 3 ? Palette.Slots[n].Entry.Value : Palette.Seed(i, n), out var q)) q = Color.gray; var d = Box(); d.style.width = 14; d.style.height = 14; d.style.flexShrink = 0; d.style.backgroundColor = q; Ui.Radius(d, 7); Ui.Border(d, new Color(0.5f, 0.55f, 0.62f, 0.8f)); if (n > 0) d.style.marginLeft = -4; c.Add(d); }
-                var t = Say(c, i == 3 ? "내 색상" : Palette.Titles[i], 13.5f, none ? Soft : Ink, on); t.style.marginLeft = 9; Press(c, () => { if (k < 3) Core.ThemeMode.Value = Palette.Presets[k]; else if (Palette.Made) Core.ThemeMode.Value = "Custom"; else Begin(); }); top.Add(c);
+                var t = Say(c, i == 3 ? "내 색상" : Palette.Titles[i], 13.5f, none ? Soft : Ink, on); t.style.marginLeft = 9; Press(c, () => { if (Aside.Based) Aside.Choose(Palette.Presets[k]); else if (k < 3) Core.ThemeMode.Value = Palette.Presets[k]; else if (Palette.Made) Core.ThemeMode.Value = "Custom"; else Begin(); }); top.Add(c);
             }
-            if (mine) Edit(); else
+            if (Aside.Based)
+            {
+                var w = Say(page, "지금은 게임 환경 설정에서 고른 FM Windows 스킨이 화면을 꾸밉니다. 테마를 누르면 그 스킨이 바뀝니다. 내 색상은 환경 설정에서 게임 기본 스킨을 고르면 쓸 수 있습니다.", 13, Soft).style; w.whiteSpace = WhiteSpace.Normal; w.marginTop = 22;
+            }
+            else if (mine) Edit(); else
             {
                 var b = Box(); b.style.marginTop = 26; page.Add(b); Say(b, "내 색상 만들기", 15, Ink, true).style.marginBottom = 6;
                 var what = Say(b, "메인, 창·카드, 막대, 강조, 글자, 테두리와 중요, 선호, 훈련 능력치 색을 직접 고를 수 있습니다. #FF0000 처럼 색상 값을 적어도 됩니다.", 13, Soft).style; what.whiteSpace = WhiteSpace.Normal; what.marginBottom = 14;
@@ -45,7 +52,7 @@ namespace FM27Browser
             try { Ui.ApplyFont(page); } catch { }
             return page;
         }
-        static void Begin() { int k = Array.IndexOf(Palette.Presets, Theme.Mode); Palette.Start(k < 0 ? 2 : k); Core.ThemeMode.Value = "Custom"; }
+        static void Begin() { if (Aside.Based) return; int k = Array.IndexOf(Palette.Presets, Theme.Mode); Palette.Start(k < 0 ? 2 : k); Core.ThemeMode.Value = "Custom"; }
 
         static void Edit()
         {
@@ -120,7 +127,7 @@ namespace FM27Browser
                 if (drag == 1) { var b = field.worldBound; s = Mathf.Clamp01((p.x - b.x) / b.width); v = Mathf.Clamp01(1f - (p.y - b.y) / b.height); } else { var b = strip.worldBound; h = Mathf.Clamp01((p.x - b.x) / b.width); }
                 Put(); if (up || !held) { drag = 0; Save(); } return true;
             }
-            bool here = page.worldBound.Contains(p); int k = -1; for (int i = 0; i < hits.Count; i++) { bool on = hits[i].El.panel != null && hits[i].El.worldBound.Contains(p); hits[i].El.style.backgroundColor = on ? hot : Color.clear; if (on) k = i; }
+            bool here = page.worldBound.Contains(p); if (!Open && here && !Free(p)) return false; int k = -1; for (int i = 0; i < hits.Count; i++) { bool on = hits[i].El.panel != null && hits[i].El.worldBound.Contains(p); hits[i].El.style.backgroundColor = on ? hot : Color.clear; if (on) k = i; }
             if (down && field != null) { if (field.worldBound.Contains(p)) drag = 1; else if (strip.worldBound.Contains(p)) drag = 2; if (drag > 0) { if (box != null) box.Blur(); if (up) { held = false; } return Pointer(at, false, held, up); } }
             if (up && k >= 0) { hits[k].Do(); return true; }
             if (!Open) return here && (down || up || held); if (down && !window.worldBound.Contains(p)) { Close(); return true; } return window != null && window.worldBound.Contains(p);

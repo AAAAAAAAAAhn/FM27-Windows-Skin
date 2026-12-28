@@ -23,7 +23,7 @@ namespace FM27Browser
 
         public static void Tick(VisualElement root, bool on)
         {
-            var p = on && Core.HomeNew.Value ? Look.Up(root, "PortalScreen") : null; if (page != null && (p == null || page.panel == null || p.Pointer != page.Pointer || grid.panel == null || wide.panel == null || look != Theme.Seal)) Undo(); if (p == null) return;
+            var p = on && Core.HomeNew.Value ? Look.Up(root, "PortalScreen") : null; if (page != null && (p == null || page.panel == null || p.Pointer != page.Pointer || grid.panel == null || wide.panel == null || look != Theme.Seal || (Size(p, grid) - size).sqrMagnitude > 4f)) Undo(); if (p == null) return;
             if (page != null) Press(); float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.1f;
             if (page == null) { if (now < scan) return; scan = now + 0.2f; if (!Adopt(p)) return; }
             if (!Gather()) { Undo(); scan = now + 1f; return; } Place(); Squad.Tick(spare, now);
@@ -31,10 +31,12 @@ namespace FM27Browser
         static bool Adopt(VisualElement p)
         {
             var w = p.Q("PortalAdaptiveContent", (string)null); var g = w?.hierarchy.parent; if (g == null || !(w.layout.width > 200f)) return false; var m = Child(g, "Messages"); if (m == null || !(m.layout.width > 100f)) return false; if (w.Q("LHS", (string)null) == null || w.Q("LeagueTable", (string)null) == null) return false;
-            page = p; grid = g; wide = w; mail = m; look = Theme.Seal; wideWas = w.layout; mailWas = m.layout; tiles.Clear(); int slot = 0; float r = w.layout.xMax;
+            page = p; size = Size(p, g); grid = g; wide = w; mail = m; look = Theme.Seal; wideWas = w.layout; mailWas = m.layout; tiles.Clear(); int slot = 0; float r = w.layout.xMax;
             foreach (var e in Kids(g)) if (e.Pointer != w.Pointer && e.Pointer != m.Pointer && e.layout.width > 40f) tiles.Add(new Tile { E = e, Was = e.layout }); tiles.Sort((a, b) => a.Was.y.CompareTo(b.Was.y)); foreach (var t in tiles) { t.Slot = slot++; r = Mathf.Max(r, t.Was.xMax); }
             if (tiles.Count != 5 && tiles.Count != 3) { page = null; return false; }  // another arrangement (a cup of nations, no club): the game's own page stays
             area = Rect.MinMaxRect(m.layout.xMin, m.layout.yMin, r, m.layout.yMax);
+            // With a few pixels less the game makes its cards a good deal smaller and leaves the rest empty; the three columns take the whole height.
+            float up = p.worldBound.y - g.worldBound.y, full = p.worldBound.height; if (full > 300f) { area.yMin = Mathf.Min(area.yMin, up + 12f); area.yMax = Mathf.Max(area.yMax, up + full - 12f); }
             layer = new VisualElement { name = "FMWindowsHome", pickingMode = PickingMode.Ignore }; var s = layer.style; s.position = Position.Absolute; s.left = 0; s.top = 0; s.right = 0; s.bottom = 0; g.hierarchy.parent.hierarchy.Add(layer); spare = Squad.Make(); spare.AddToClassList(Card); layer.Add(spare);
             for (int i = 0; i < 3; i++) { var a = arrows[i] = new VisualElement { name = "FMWindowsPick" + i, pickingMode = PickingMode.Position }; a.style.position = Position.Absolute; a.style.width = 24; a.style.height = 24; a.style.alignItems = Align.Center; a.style.justifyContent = Justify.Center; Ui.Radius(a, 6); var v = new VisualElement { pickingMode = PickingMode.Ignore }; v.AddToClassList("ui-concepts-chevron-down_small"); v.style.width = 16; v.style.height = 16; a.Add(v); layer.Add(a); }
             Core.L.LogInfo("home: three columns"); return true;
@@ -42,7 +44,7 @@ namespace FM27Browser
         static List<VisualElement> Kids(VisualElement e) { var o = new List<VisualElement>(); for (int i = 0; i < e.hierarchy.childCount; i++) o.Add(e.hierarchy[i]); return o; }
         static VisualElement Child(VisualElement e, string name) => Kids(e).Find(x => x.name == name);
         // The game exchanges parts while the page is open (a tile through its arrow, a table when the competition changes), so they are looked up again.
-        static float gathered;
+        static float gathered; static Vector3 size; static Vector3 Size(VisualElement p, VisualElement g) => new Vector3(p.layout.width, p.layout.height, p.worldBound.y - g.worldBound.y);
         static bool Gather()
         {
             foreach (var t in tiles) if (t.E.panel == null) t.E = null;
@@ -54,14 +56,26 @@ namespace FM27Browser
             var found = new Dictionary<string, VisualElement>(); var lhs = wide.Q("LHS", (string)null); if (lhs == null) return false; var news = Child(lhs, "News"); if (news != null) found["News"] = news;
             var fix = lhs.Q("FixtureSchedule", (string)null); if (fix != null) found["Fixtures"] = fix; var table = wide.Q("LeagueTable", (string)null); if (table != null) found["League"] = table; var stats = wide.Q("IsInCampFinalsVisible", (string)null); if (stats != null) found["Stats"] = stats;
             if (!found.ContainsKey("League") && !found.ContainsKey("Fixtures")) return false;
-            foreach (var x in parts) if (!found.TryGetValue(x.Key, out var y) || y.Pointer != x.Value.Pointer) Free(x.Value); parts.Clear(); foreach (var x in found) { parts[x.Key] = x.Value; x.Value.AddToClassList(Card); }
+            foreach (var x in parts) if (!found.TryGetValue(x.Key, out var y) || y.Pointer != x.Value.Pointer) Free(x.Value); parts.Clear(); foreach (var x in found) { Keep(x.Value); parts[x.Key] = x.Value; x.Value.AddToClassList(Card); }
             // The frames around the blocks become one sheet over the whole page that lets the mouse through.
-            foreach (var x in parts.Values) for (var e = x.hierarchy.parent; e != null; e = e.hierarchy.parent) { if (!chain.Exists(c => c.E.Pointer == e.Pointer)) { chain.Add((e, e.pickingMode)); e.pickingMode = PickingMode.Ignore; if (e.Pointer != wide.Pointer) Sheet(e); foreach (var k in Kids(e)) if (e.Pointer == wide.Pointer ? k.name == "GridElementControls" : !Leads(k)) { chain.Add((k, k.pickingMode)); k.style.display = DisplayStyle.None; } } if (e.Pointer == wide.Pointer) break; }
+            foreach (var x in parts.Values) for (var e = x.hierarchy.parent; e != null; e = e.hierarchy.parent) { if (!chain.Exists(c => c.E.Pointer == e.Pointer)) { Keep(e); chain.Add((e, e.pickingMode)); e.pickingMode = PickingMode.Ignore; if (e.Pointer != wide.Pointer) Sheet(e); foreach (var k in Kids(e)) if (e.Pointer == wide.Pointer ? k.name == "GridElementControls" : !Leads(k)) { Keep(k); chain.Add((k, k.pickingMode)); k.style.display = DisplayStyle.None; } } if (e.Pointer == wide.Pointer) break; }
             return true;
         }
         static bool Leads(VisualElement k) { foreach (var x in parts.Values) for (var e = x; e != null && e.Pointer != wide.Pointer; e = e.hierarchy.parent) if (e.Pointer == k.Pointer) return true; return false; }
         static void Sheet(VisualElement e) { var s = e.style; s.position = Position.Absolute; s.left = s.top = s.right = s.bottom = 0; s.marginLeft = s.marginTop = s.marginRight = s.marginBottom = 0; s.paddingLeft = s.paddingTop = s.paddingRight = s.paddingBottom = 0; s.borderLeftWidth = s.borderTopWidth = s.borderRightWidth = s.borderBottomWidth = 0; s.width = StyleKeyword.Auto; s.height = StyleKeyword.Auto; s.minWidth = 0; s.minHeight = 0; s.maxWidth = StyleKeyword.None; s.maxHeight = StyleKeyword.None; s.backgroundColor = Color.clear; s.backgroundImage = new StyleBackground(StyleKeyword.None); s.overflow = Overflow.Visible; }
-        static void Free(VisualElement e) { try { e.RemoveFromClassList(Card); var s = e.style; var n = StyleKeyword.Null; s.position = n; s.left = n; s.top = n; s.right = n; s.bottom = n; s.width = n; s.height = n; s.marginLeft = n; s.marginTop = n; s.marginRight = n; s.marginBottom = n; s.paddingLeft = n; s.paddingTop = n; s.paddingRight = n; s.paddingBottom = n; s.borderLeftWidth = n; s.borderTopWidth = n; s.borderRightWidth = n; s.borderBottomWidth = n; s.minWidth = n; s.minHeight = n; s.maxWidth = n; s.maxHeight = n; s.backgroundColor = n; s.backgroundImage = n; s.overflow = n; s.display = n; } catch { } }
+        // The game writes places of its own into some of these blocks. They are noted before the first change and given back with the rest: the page may stay open when another skin is chosen.
+        static readonly Dictionary<IntPtr, Action> own = new Dictionary<IntPtr, Action>();
+        static void Keep(VisualElement e)
+        {
+            if (own.ContainsKey(e.Pointer)) return; var s = e.style; var pos = s.position; var dis = s.display; var ove = s.overflow; var a = new[] { s.left, s.top, s.right, s.bottom, s.width, s.height, s.marginLeft, s.marginTop, s.marginRight, s.marginBottom, s.paddingLeft, s.paddingTop, s.paddingRight, s.paddingBottom, s.minWidth, s.minHeight, s.maxWidth, s.maxHeight };
+            own[e.Pointer] = () =>
+            {
+                var t = e.style; if (pos.keyword == StyleKeyword.Undefined) t.position = pos; if (dis.keyword == StyleKeyword.Undefined) t.display = dis; if (ove.keyword == StyleKeyword.Undefined) t.overflow = ove; bool Set(int i) => a[i].keyword != StyleKeyword.Null;
+                if (Set(0)) t.left = a[0]; if (Set(1)) t.top = a[1]; if (Set(2)) t.right = a[2]; if (Set(3)) t.bottom = a[3]; if (Set(4)) t.width = a[4]; if (Set(5)) t.height = a[5]; if (Set(6)) t.marginLeft = a[6]; if (Set(7)) t.marginTop = a[7]; if (Set(8)) t.marginRight = a[8]; if (Set(9)) t.marginBottom = a[9];
+                if (Set(10)) t.paddingLeft = a[10]; if (Set(11)) t.paddingTop = a[11]; if (Set(12)) t.paddingRight = a[12]; if (Set(13)) t.paddingBottom = a[13]; if (Set(14)) t.minWidth = a[14]; if (Set(15)) t.minHeight = a[15]; if (Set(16)) t.maxWidth = a[16]; if (Set(17)) t.maxHeight = a[17];
+            };
+        }
+        static void Free(VisualElement e) { try { e.RemoveFromClassList(Card); var s = e.style; var n = StyleKeyword.Null; s.position = n; s.left = n; s.top = n; s.right = n; s.bottom = n; s.width = n; s.height = n; s.marginLeft = n; s.marginTop = n; s.marginRight = n; s.marginBottom = n; s.paddingLeft = n; s.paddingTop = n; s.paddingRight = n; s.paddingBottom = n; s.borderLeftWidth = n; s.borderTopWidth = n; s.borderRightWidth = n; s.borderBottomWidth = n; s.minWidth = n; s.minHeight = n; s.maxWidth = n; s.maxHeight = n; s.backgroundColor = n; s.backgroundImage = n; s.overflow = n; s.display = n; if (own.TryGetValue(e.Pointer, out var back)) { own.Remove(e.Pointer); back(); } } catch { } }
 
         static bool Off(StyleLength now, float want) => now.keyword != StyleKeyword.Undefined || now.value.unit != LengthUnit.Pixel || Mathf.Abs(now.value.value - want) > 0.4f;
         static void At(VisualElement e, float x, float y, float w, float h) { var s = e.style; if (s.position.keyword != StyleKeyword.Undefined || s.position.value != Position.Absolute) s.position = Position.Absolute; if (Off(s.left, x)) s.left = x; if (Off(s.top, y)) s.top = y; if (Off(s.width, w)) s.width = w; if (Off(s.height, h)) s.height = h; }
@@ -110,8 +124,8 @@ namespace FM27Browser
         }
         static void Undo()
         {
-            Shut(); Squad.Close();
-            try { foreach (var x in parts.Values) Free(x); foreach (var c in chain) if (c.E.panel != null) { if (c.E.Pointer != wide.Pointer) Free(c.E); c.E.pickingMode = c.P; } } catch { } parts.Clear(); chain.Clear();
+            Shut(); Squad.Close(); scan = Time.realtimeSinceStartup + 0.3f;  // not before the game has laid the page out again: until then it still measures as ours
+            try { foreach (var x in parts.Values) Free(x); foreach (var c in chain) if (c.E.panel != null) { if (c.E.Pointer != wide.Pointer) Free(c.E); c.E.pickingMode = c.P; } } catch { } parts.Clear(); chain.Clear(); own.Clear();
             void Back(VisualElement e, Rect r) { if (e == null || e.panel == null) return; var s = e.style; s.left = r.x; s.top = r.y; s.width = r.width; s.height = r.height; s.display = DisplayStyle.Flex; } try { Back(wide, wideWas); Back(mail, mailWas); foreach (var t in tiles) Back(t.E, t.Was); } catch { }
             tiles.Clear(); if (layer != null) layer.RemoveFromHierarchy(); page = grid = wide = mail = layer = spare = null;
         }

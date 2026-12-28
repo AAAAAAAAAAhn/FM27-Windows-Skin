@@ -16,6 +16,8 @@
 /* ---- Title strips ---- */
 .tile-title-frame { background-image: img(s_head.png); border-bottom-width: 1px; border-bottom-color: #5FA4FF33; border-top-left-radius: 12px; border-top-right-radius: 12px; }
 .tile-title-color { color: #DDEBFF; }
+/* the game lets the content begin right at the end of the title, which shows once the title has a ground of its own */
+.states-templates-tile-content { padding-top: 6px; }
 
 /* ---- Buttons ---- */
 .buttons-button-base-default { background-color: #2F7BE833; border-color: #7DB6FF66; border-radius: 7px; }
@@ -95,7 +97,7 @@
 .tactics-visualiser-player-position-type-striker, .tactics-visualiser-player-position-type-striker-colour, .tactics-visualiser-player-simple-position-position-st { background-color: #E23F7D!; }
 .tactics-visualiser-player-role-ability { background-color: #0D3478; }
 .tactics-visualiser-player-bottom { background-color: #081D4A; }
-.tactics-unavailable-player.tactics-visualiser-player-bottom-unavailable { background-color: #7D1832; }
+.tactics-unavailable-player.tactics-visualiser-player-bottom-unavailable { background-color: #B4560F!; border-radius: 0px; margin-top: -3px; padding-top: 3px; }
 .layout-tile-interaction_border_tactics { border-color: #CFE6FF99; border-radius: 8px; }
 .midnight-background-colour { background-color: #07163AE6; }
 .tactics-visualiser-player-simple-position-position-gk, .tactics-visualiser-player-simple-position-position-cb, .tactics-visualiser-player-simple-position-position-dm, .tactics-visualiser-player-simple-position-position-mc, .tactics-visualiser-player-simple-position-position-am, .tactics-visualiser-player-simple-position-position-st { border-color: #FFFFFFB3!; }
@@ -346,6 +348,9 @@
 #TeamNewsPanel #TeamNews, #TeamNewsPanel #StaffAdvice { padding-left: 14px; padding-right: 14px; }
 #TeamNewsPanel #TitleText { font-size: 17px; -unity-font-style: bold; }
 #TeamNewsPanel #TeamNews > .padding-horizontal-global-padding-large { border-width: 0px; padding-left: 0px; padding-right: 0px; }
+/* the line-up shown before a match of the Premier League: the game lets the heads stand out of the cards, which cuts photos with a background in two. The whole photo now stands within the card. */
+.prematch-lineup-tactics-position-layout-premier-league #PersonImage { scale: 0.86 0.86; translate: 0% 7%; }
+.prematch-lineup-tactics-position-layout-premier-league .license-text-premier-league-purple { white-space: nowrap; overflow: visible; }
 #TeamNewsPanel #LineupChanges #Title { background-color: #4FA3FF26; border-left-width: 3px; border-left-color: #4FA3FF; border-radius: 7px; padding: 4px; }
 #TeamNewsPanel #PlayersInTitle { background-color: #35E08A26; border-radius: 7px; }
 #TeamNewsPanel #PlayersOutTitle { background-color: #FF5A6A26; border-radius: 7px; }
@@ -446,8 +451,21 @@
 #CurrentDayWidget #BottomRow #name { margin-bottom: 0px; }
 #CurrentDayWidget #Time { padding-top: 0px; -unity-text-align: middle-center; }
 
+/* the list during a match: only the rating of this match, not the average beside the form */
+#MatchTactics .streamed-table__cell #RatingValue { max-width: 0px; overflow: hidden; opacity: 0; }
+
+/* the row of cards during a match: the sign of a player who came on stands after his shirt number, not under it */
+#PlayersList #SubVisible { position: absolute; left: 19px; top: 0px; bottom: 0px; scale: 0.8 0.8; }
+#PlayersList #PosTitleSwitch { margin-left: 26px; }
+
 /* ---- Status of a player: a quiet tag with a bright edge in place of a filled box ---- */
 .player-status { border-radius: 5px; border-width: 1px; border-left-width: 3px; }
+/* a tag filled with its colour has no bright edge to see: the same width on both sides keeps its sign in the middle */
+.player-status.sub-on, .player-status.sub-off, .player-status.sub-on-off, .player-status.two-yellows, .player-status.red-card { border-left-width: 1px; }
+.player-status .item-text { translate: -1px 0px; }
+.player-status.two-yellows .item-text, .player-status.red-card .item-text { translate: 0px 0px; }
+/* injured: orange, apart from the red of a player sent off or taken off */
+.tactics-row-highlight-unavailable { background-color: #F07A1F40; }
 .player-status #ThemeBorderInside { border-width: 0px; }
 .player-status-preview { border-width: 0px; border-radius: 2px; }
 /* The grade of a scout: a tile in place of the ring. The colours of both come from src/Tags.cs. */

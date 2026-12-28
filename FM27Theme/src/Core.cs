@@ -13,10 +13,10 @@ namespace FM27Browser
     // by an update or by leaving one of the plugins out.
     public static class Core
     {
-        public const string Version = "2.8.4";
+        public const string Version = "2.9.0";
         public static ManualLogSource L; public static ConfigFile File;
         public static ConfigEntry<bool> Enabled, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
-        public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;
+        public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, DeskSide, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;
         public static bool HasBrowser, HasSkin;  // set by those plugins when they load
         public static bool SkinOn => HasSkin && DeskEnabled.Value;
         public static bool InGame { get { var r = Ui.Root; return r != null && Look.Up(r, "OverviewTitleBar") != null; } }
@@ -35,6 +35,7 @@ namespace FM27Browser
             StartKey = c.Bind("Desktop", "StartKey", "Ctrl+Shift+A", "시작 메뉴 여닫기 단축키");
             Pins = c.Bind("Desktop", "Pinned", "", "작업 표시줄/Dock에 고정한 앱과 순서 (게임 안에서 끌거나 오른쪽 클릭으로 바꿈, 비우면 처음 배치)");
             DeskStyle = c.Bind("Desktop", "Style", "Taskbar", "Taskbar: 윈도우식 작업 표시줄 / Dock: 맥식 Dock");
+            DeskSide = c.Bind("Desktop", "Position", "Bottom", "작업 표시줄/Dock의 자리: Bottom, Top, Left, Right (게임 안에서는 설정 > 작업 표시줄)");
             ThemeMode = c.Bind("Desktop", "Theme", "Light", "Blue: 블루 테마 (원본) / Light: 라이트 테마 (밝은 하늘색) / Dark: 다크 테마 (검정·짙은 회색) / Custom: 내 색상 (아래 [Colours])");
             AccentHex = c.Bind("Desktop", "Accent", "#1E8BFF", "블루·라이트·다크 테마의 강조 색 (#RRGGBB)");
             Wallpaper = c.Bind("Desktop", "Wallpaper", "", "비우면 기본 배경, 그림 파일 경로를 쓰면 그 그림, Game 이면 게임 배경 그대로");
@@ -52,7 +53,7 @@ namespace FM27Browser
         // One step of what this plugin does by itself. With the browser plugin that one calls it, so the order of the parts is always the same.
         public static void Step()
         {
-            long t = Cost.Start; Cost.Frame(); Theme.Tick(DeskEnabled.Value); Cost.Lap("Theme", t); var r = Ui.Root; Toast.Tick(r); Updater.Tick(r); Picker.Tick(); Strip.Tick(); Strip.Sheets(DeskEnabled.Value); Guests.Tick(DeskEnabled.Value); Pale.Tick(DeskEnabled.Value); Photos.Tick(DeskEnabled.Value); Tidy.Tick(Clean.Value); if (Debug.Value) Commands.Tick();
+            long t = Cost.Start; Cost.Frame(); Theme.Tick(DeskEnabled.Value); Cost.Lap("Theme", t); var r = Ui.Root; Toast.Tick(r); Updater.Tick(r); Picker.Tick(); Strip.Tick(); Strip.Sheets(DeskEnabled.Value); Guests.Tick(DeskEnabled.Value); bool pages = DeskEnabled.Value && !Aside.Based; Pale.Tick(pages || DeskEnabled.Value && Aside.Look == "Light"); Photos.Tick(pages); Tidy.Tick(Clean.Value); if (Debug.Value) Commands.Tick();
         }
     }
 
@@ -62,7 +63,7 @@ namespace FM27Browser
         public const string Guid = "local.fm27.theme";
         public override void Load()
         {
-            Core.Load(Log); try { Theme.Hook(new Harmony(Guid)); } catch (Exception e) { Log.LogWarning("text patch: " + e.Message); }
+            Core.Load(Log); try { Aside.Hook(new Harmony(Guid + ".aside")); } catch (Exception e) { Log.LogWarning("skin of the game: " + e.Message); } try { Theme.Hook(new Harmony(Guid)); } catch (Exception e) { Log.LogWarning("text patch: " + e.Message); }
             AddComponent<ThemeRunner>(); Log.LogInfo("FM Windows Theme " + Core.Version + " loaded");
         }
     }

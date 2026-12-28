@@ -11,7 +11,7 @@ namespace FM27Browser
     // players, clubs and staff through the game's own search (Finder), whose full page is one more line below.
     public static class Search
     {
-        class Hit { public string Title, Kind, Pic, Image; public App App; public Action Act; public VisualElement El; }
+        class Hit { public string Title, Kind, Pic, Image; public bool Cog; public App App; public Action Act; public VisualElement El; }
         static TextField field; static Label hint; static VisualElement box, results, normal, lens; static readonly List<Hit> all = new List<Hit>(), shown = new List<Hit>();
         static string seen; static int sel, version; static float focusAt; static bool big;
         // Pages of a section, learnt while they are on screen.
@@ -34,7 +34,6 @@ namespace FM27Browser
             Gather(); focusAt = Time.realtimeSinceStartup + 0.05f; KeyGuard.Block(true);
             return box;
         }
-        public static void Rest() { focusAt = 0; }  // the page of the colours has a field of its own
         public static void Drop() { if (field != null) try { field.Blur(); } catch { } field = null; Finder.Close(); box = results = normal = null; hint = null; shown.Clear(); photos.Clear(); all.Clear(); KeyGuard.Block(false); }
 
         static void Gather()
@@ -42,9 +41,10 @@ namespace FM27Browser
             all.Clear();
             foreach (var a in Desk.Apps) { var app = a; all.Add(new Hit { Title = a.Title, Kind = a.Mark ? "책갈피" : "앱", App = a, Act = () => Desk.Launch(app, 0) }); }
             foreach (var kv in pages) { var app = Desk.Apps.Find(x => x.Screen == kv.Key); if (app == null) continue; foreach (string p in kv.Value) { string page = p; all.Add(new Hit { Title = p, Kind = app.Title + " 화면", App = app, Act = () => OpenPage(app, page) }); } }
-            foreach (var w in Windows.All) { var win = w; all.Add(new Hit { Title = w.Title, Kind = "열린 창", Pic = "window.png", Act = () => { win.Min = false; Windows.Front(win); Windows.Focus = win; Windows.Apply(win); Bar.Dirty(); } }); }
+            foreach (var w in Windows.All) { var win = w; all.Add(new Hit { Title = w.Title, Kind = "열린 창", Pic = "window.png", Cog = w.Own != null, Act = () => { win.Min = false; Windows.Front(win); Windows.Focus = win; Windows.Apply(win); Bar.Dirty(); } }); }
             foreach (var v in Tabs.Visited(80)) { var x = v; if (!all.Exists(h => h.Title == x.Title)) all.Add(new Hit { Title = x.Title, Kind = x.Current ? "열린 탭" : "최근 본 화면", Pic = "window.png", Act = () => Tabs.Go(x.Tab, x.Index) }); }
             all.Add(new Hit { Title = Desk.IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", Kind = "설정", Pic = "tile.png", Act = Desk.SwapStyle });
+            all.Add(new Hit { Title = "설정", Kind = "설정", Cog = true, Act = Settings.Open }); foreach (string n in new[] { "색상", "작업 표시줄" }) { string s = n; all.Add(new Hit { Title = n + " 설정", Kind = "설정", Cog = true, Act = () => Settings.Open(s) }); }
             all.Add(new Hit { Title = "원래 화면으로 돌아가기", Kind = "설정", Pic = "tile.png", Act = () => Core.DeskEnabled.Value = false });
             if (Bar.Shown) { all.Add(new Hit { Title = "새 탭", Kind = "명령", Pic = "window.png", Act = Tabs.New }); all.Add(new Hit { Title = "현재 화면을 새 창으로", Kind = "명령", Pic = "window.png", Act = Tabs.PopOut }); }
         }
@@ -80,7 +80,7 @@ namespace FM27Browser
             for (int i = 0; i < shown.Count; i++)
             {
                 var h = shown[i]; bool top = i == 0 && list.Count > 0; var r = new VisualElement(); var s = r.style; s.flexDirection = FlexDirection.Row; s.alignItems = Align.Center; s.height = top ? 64 : 42; Ui.Pad(r, 12, 0); Ui.Radius(r, 8); s.marginBottom = 2;
-                float size = top ? 42 : 26; var pic = h.Image != null ? Photo(h.Image, size + (top ? 0 : 6)) : h.App != null ? Desk.IconOf(h.App, size) : Desk.Picture(h.Pic, size); pic.style.marginRight = 12; r.Add(pic);
+                float size = top ? 42 : 26; var pic = h.Image != null ? Photo(h.Image, size + (top ? 0 : 6)) : h.App != null ? Desk.IconOf(h.App, size)   : h.Cog ? Signs.App(size) : Desk.Picture(h.Pic, size); pic.style.marginRight = 12; r.Add(pic);
                 var c = new VisualElement { pickingMode = PickingMode.Ignore }; c.style.flexGrow = 1; c.style.flexShrink = 1; c.style.flexDirection = top ? FlexDirection.Column : FlexDirection.Row; c.style.justifyContent = top ? Justify.Center : Justify.SpaceBetween; c.style.overflow = Overflow.Hidden;
                 var t = Ui.Text(h.Title, top ? 17 : 14); Css.Apply(t, top); c.Add(t); var k = Ui.Text(h.Kind, 12); k.style.color = Theme.C(new Color(0.66f, 0.76f, 0.90f, 1f)); k.style.flexShrink = 0; Css.Apply(k); c.Add(k); r.Add(c); results.Add(r); h.El = r; var hit = h; Desk.Heat(r, () => hit.Act());
             }

@@ -12,11 +12,11 @@ namespace FM27Browser
     public static partial class Player
     {
         static readonly (string Id, string Name, bool Low)[] Play = {
-            ("Consistency", "일관성", false), ("ImportantMatches", "중요한 경기", false), ("Versatility", "다재다능함", false),
-            ("InjuryProneness", "부상 빈도", true), ("Dirtiness", "거친 플레이", true) };
+            ("Consistency", "꾸준함", false), ("ImportantMatches", "중요 경기", false), ("Versatility", "다재다능", false),
+            ("InjuryProneness", "부상 빈도", true), ("Dirtiness", "더티 플레이", true) };
         static readonly (string Id, string Name, bool Low)[] Mind = {
-            ("AttributeProfessionalism", "프로 의식", false), ("AttributeAmbition", "야망", false), ("AttributePressure", "압박감 대처", false), ("AttributeTemperament", "감정 조절", false),
-            ("AttributeLoyalty", "충성심", false), ("AttributeAdaptability", "적응력", false), ("AttributeSportsmanship", "스포츠맨십", false), ("AttributeControversy", "논란 유발", true) };
+            ("AttributeProfessionalism", "프로 의식", false), ("AttributeAmbition", "포부", false), ("AttributePressure", "압박감 대처", false), ("AttributeTemperament", "참을성", false),
+            ("AttributeLoyalty", "의리", false), ("AttributeAdaptability", "적응력", false), ("AttributeSportsmanship", "스포츠맨십", false), ("AttributeControversy", "논쟁성", true) };
 
         class Line { public string Id; public bool Low; public string Name; public Label Num; public Bindings.Key Min, Max; public Bindings.ValueChangedCallback OnMin, OnMax; public float A = -1, B = -1, GotA = -1, GotB = -1; }
         // Single numbers about the player: ability (of 200).

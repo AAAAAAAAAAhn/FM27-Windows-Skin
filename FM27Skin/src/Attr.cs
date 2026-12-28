@@ -58,7 +58,7 @@ namespace FM27Browser
             rows.RemoveAll(r => r.El.panel == null); inks.RemoveAll(k => k.T.panel == null); frames.RemoveAll(f => f.I.panel == null); strips.RemoveAll(x => x.G.panel == null);
             var panels = new List<VisualElement>();
             foreach (string layer in new[] { "MenuBody", "ReportBody", "CardBody" }) { var l = root.Q(layer, (string)null); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); }
-            foreach (var w in Windows.All) panels.Add(w.P); if (making != null) panels.Add(making);
+            foreach (var w in Windows.All) if (w.P != null) panels.Add(w.P); if (making != null) panels.Add(making);
             var mt = root.Q("MatchTactics", (string)null); if (mt != null) Strip(mt);
             foreach (var p in panels)
             {

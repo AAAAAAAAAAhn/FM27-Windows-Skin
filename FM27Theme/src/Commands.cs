@@ -30,6 +30,14 @@ namespace FM27Browser
                 case "press": { bool did = false; Ui.Each(root, e => { var q = e.TryCast<TextElement>(); if (did || q == null || !(q.text ?? "").Contains(a) || !UiFind.Visible(e)) return; for (var z = e; z != null; z = z.hierarchy.parent) { var b = z.TryCast<SIButton>(); if (b != null) { b.SimulateButtonClick(false); o.AppendLine("pressed " + b.name); did = true; break; } } }, 0, 120); } break;
                 case "buttons": foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { var b = e.TryCast<SIButton>(); if (b != null) o.AppendLine(d.gameObject.name + " | " + b.name + " | " + UiFind.Text(b) + " | " + b.worldBound.ToString()); }); break;
                 case "setres": if (a != "") { var q = a.Split((char)32); Screen.SetResolution(int.Parse(q[0]), int.Parse(q[1]), (FullScreenMode)int.Parse(q[2])); } o.AppendLine("screen " + Screen.width + "x" + Screen.height); break;
+                // tap <word>: a real press on a text. link <name>: the same on a player, a club and so on
+                case "tap": case "link": { VisualElement n = null; if (c == "tap") Ui.Each(UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument").rootVisualElement, e => { var q = e.TryCast<TextElement>(); if (n == null && q != null && (q.text ?? "").Contains(a) && e.name != "PlayerNameText" && UiFind.Visible(e)) n = e; }, 0, 120); foreach (var d in UiFind.Docs()) UiFind.Walk(d.rootVisualElement, (e, _) => { var q = e.TryCast<SI.Bindable.NavigableLink>(); if (n == null && q != null && (UiFind.Text(e) ?? "").Contains(a)) n = q; }, 0, 200); if (n == null) o.AppendLine("not found"); else { VisualElement t = n; UiFind.Walk(n, (e, _) => { if (e.TryCast<TextElement>() != null) t = e; }); Vector2 at = t.worldBound.center; void Send(EventType k) { var u = new Event { type = k, mousePosition = at, button = 0, clickCount = 1 }; EventBase ev = k == EventType.MouseDown ? PointerDownEvent.GetPooled(u) : k == EventType.MouseUp ? PointerUpEvent.GetPooled(u) : PointerMoveEvent.GetPooled(u); ev.target = t.Cast<IEventHandler>(); t.SendEvent(ev); } Send(EventType.MouseMove); Send(EventType.MouseDown); Send(EventType.MouseUp); } } break;
+                case "gameskin":  // the skins the game reads from its own folder: list, choose by id (- is the game's look), or r to read the files again
+                {
+                    var lat = Aside.Game; if (lat == null) { o.AppendLine("no lattice"); break; }
+                    if (a == "r") lat.ReloadSkins(); else if (a != "") lat.SelectSkin(a == "-" ? "" : a);
+                    o.AppendLine("now " + (lat.AppliedSkin == null ? "-" : lat.AppliedSkin.Id)); foreach (var s in lat.Skins.m_skins) o.AppendLine(s.Id + " = " + s.DisplayName); break;
+                }
                 default: o.AppendLine("?"); break;
             }
         }
@@ -39,8 +47,8 @@ namespace FM27Browser
             switch (c)
             {
                 case "upd": o.AppendLine(Updater.Debug(a)); break; case "mem": Memory(o); break; case "old": Look.Old = a == "1"; break; case "cost": o.Append(Cost.Run(a)); break; case "letters": Letters(o); break;
-                case "css": Theme.Reload(); break; case "theme": Core.ThemeMode.Value = a; break; case "colors": File.WriteAllText(Path.Combine(Dir, "colors.txt"), Theme.Usage()); break; case "skin": Features.SetSkin(a == "1"); break;
-                case "pale": Pale.Dump(o); break; case "swap": { var w = a.Split((char)32); int n = 0; Ui.Each(Ui.Root, e => { if (!e.ClassListContains(w[0])) return; e.RemoveFromClassList(w[0]); e.AddToClassList(w[1]); n++; }); o.AppendLine(n + " changed"); break; } case "tidy": Tidy.Clean(GC.GetTotalMemory(false) / 1048576); break; case "gc": GC.Collect(); GC.WaitForPendingFinalizers(); Resources.UnloadUnusedAssets(); break; case "pal": o.AppendLine(Picker.Debug(a)); break;
+                case "css": Theme.Reload(); break; case "theme": if (Aside.Based) Aside.Choose(a); else Core.ThemeMode.Value = a; break; case "signs": File.WriteAllText(Path.Combine(Dir, "signs.txt"), Theme.SignNames()); break; case "colors": File.WriteAllText(Path.Combine(Dir, "colors.txt"), Theme.Usage()); break; case "skin": Features.SetSkin(a == "1"); break;
+                case "pale": Pale.Dump(o); break; case "swap": { var w = a.Split((char)32); int n = 0; Ui.Each(Ui.Root, e => { if (!e.ClassListContains(w[0])) return; e.RemoveFromClassList(w[0]); e.AddToClassList(w[1]); n++; }, 0, 140); o.AppendLine(n + " changed"); break; } case "tidy": Tidy.Clean(GC.GetTotalMemory(false) / 1048576); break; case "gc": GC.Collect(); GC.WaitForPendingFinalizers(); Resources.UnloadUnusedAssets(); break; case "pal": o.AppendLine(Picker.Debug(a)); break;
                 default: return false;
             }
             return true;

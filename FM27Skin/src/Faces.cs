@@ -57,7 +57,7 @@ namespace FM27Browser
         {
             var list = Look.Up(root, "OverviewPrototype")?.Q("PlayersList", (string)null); if (list != null) Shirts(list, false); var fields = UQueryExtensions.Query(root, (string)null, "pitch-lines-fm").ToList(); for (int i = 0; i < fields.Count; i++) Shirts(fields[i], true);
         }
-        // The list beside the tactics board: the photo with the number of the shirt in place of the shirt.
+        // The list beside the tactics board: the photo in place of the shirt.
         static void Table(VisualElement root)
         {
             var tool = Look.Up(root, "TacticalPlannerTool") ?? Look.Up(root, "MatchTactics") ?? Look.Up(root, "FullScreenTeamSelection"); if (tool == null) return; Rows(tool);
@@ -66,7 +66,7 @@ namespace FM27Browser
         }
         static void Rows(VisualElement tool)
         {
-            var rows = UQueryExtensions.Query(tool, (string)null, "streamed-table__row").ToList(); for (int i = 0; i < rows.Count; i++) { var h = rows[i].Q("Shirt", (string)null); if (h == null || cards.ContainsKey(h.Pointer)) continue; Shirts(rows[i], false); if (cards.TryGetValue(h.Pointer, out var c)) { c.List = true; c.Cell = h; for (int k = 0; k < 8 && c.Cell != null && !c.Cell.ClassListContains("streamed-table__cell"); k++) c.Cell = c.Cell.hierarchy.parent; } }
+            var rows = UQueryExtensions.Query(tool, (string)null, "streamed-table__row").ToList(); for (int i = 0; i < rows.Count; i++) { var h = rows[i].Q("Shirt", (string)null); if (h == null || cards.ContainsKey(h.Pointer)) continue; Shirts(rows[i], false); if (cards.TryGetValue(h.Pointer, out var c)) { c.List = true; c.No.style.display = DisplayStyle.None; c.Box.style.left = 0; c.Box.style.right = -6; c.Box.style.top = c.Box.style.bottom = -3;  /* the cell cuts off what stands out at its left */ c.Cell = h; for (int k = 0; k < 8 && c.Cell != null && !c.Cell.ClassListContains("streamed-table__cell"); k++) c.Cell = c.Cell.hierarchy.parent; } }
         }
         static bool Other(Card c, float now)
         {
@@ -81,10 +81,11 @@ namespace FM27Browser
             {
                 var h = found[i]; if (cards.ContainsKey(h.Pointer)) continue; var no = h.Q("fm-tactics-shirt-number", (string)null); if (no == null) continue; if (made >= 4 && !Look.Old) { scan = Time.realtimeSinceStartup + 0.03f; return; } made++;
                 var c = new Card { Small = true, Field = field, Holder = h, From = no.TryCast<TextElement>() }; for (var u = no; u != null && u.Pointer != h.Pointer; u = u.hierarchy.parent) if (u.TryCast<FM.UI.FMTacticsShirt>() != null) c.Shirt = u;
-                var b = new VisualElement { name = "FMWindowsCard", pickingMode = PickingMode.Ignore }; c.Box = b; var s = b.style; s.position = Position.Absolute; s.left = s.right = s.top = s.bottom = -4; if (field) { s.left = s.right = -2; s.top = -9; s.bottom = 5; } s.overflow = Overflow.Hidden; s.backgroundColor = new Color(0.30f, 0.42f, 0.62f); s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = 8;
-                c.Stand = new VisualElement { pickingMode = PickingMode.Ignore }; Fill(c.Stand); var q = c.Stand.style; q.top = 3; q.backgroundImage = new StyleBackground(Ui.Raw("person.png")); q.unityBackgroundImageTintColor = new Color(0.10f, 0.09f, 0.08f, 1f); q.display = DisplayStyle.None; b.Add(c.Stand);
-                c.Photo = new SIImage { pickingMode = PickingMode.Ignore }; Fill(c.Photo); c.Photo.scaleMode = ScaleMode.ScaleAndCrop; b.Add(c.Photo);
-                c.No = Ui.Text("", 10); q = c.No.style; q.position = Position.Absolute; q.left = 0; q.bottom = 0; q.height = 13; q.minWidth = 15; q.paddingLeft = q.paddingRight = 2; q.paddingTop = q.paddingBottom = q.marginLeft = q.marginRight = q.marginTop = q.marginBottom = 0; q.unityTextAlign = TextAnchor.MiddleCenter; q.color = Color.white; q.backgroundColor = new Color(0.03f, 0.07f, 0.17f, 0.88f); q.borderTopRightRadius = 5; b.Add(c.No);
+                var b = new VisualElement { name = "FMWindowsCard", pickingMode = PickingMode.Ignore }; c.Box = b; var s = b.style; s.position = Position.Absolute; s.left = s.right = s.top = s.bottom = -4; if (field) { s.left = s.right = -2; s.top = -9; s.bottom = 5; } var hold = new VisualElement { pickingMode = PickingMode.Ignore }; Fill(hold); s = hold.style; s.overflow = Overflow.Hidden; s.backgroundColor = new Color(0.30f, 0.42f, 0.62f); s.borderTopLeftRadius = s.borderTopRightRadius = s.borderBottomLeftRadius = s.borderBottomRightRadius = 8; b.Add(hold);
+                c.Stand = new VisualElement { pickingMode = PickingMode.Ignore }; Fill(c.Stand); var q = c.Stand.style; q.top = 3; q.backgroundImage = new StyleBackground(Ui.Raw("person.png")); q.unityBackgroundImageTintColor = new Color(0.10f, 0.09f, 0.08f, 1f); q.display = DisplayStyle.None; hold.Add(c.Stand);
+                c.Photo = new SIImage { pickingMode = PickingMode.Ignore }; Fill(c.Photo); c.Photo.scaleMode = ScaleMode.ScaleAndCrop; hold.Add(c.Photo);
+                // A photo this small has no room for a number on it: it goes into the coloured head of the card, and pitches and lists do without.
+                c.No = Ui.Text("", 10); q = c.No.style; q.position = Position.Absolute; q.left = -26; q.top = -40; q.height = 16; q.fontSize = 12; q.unityFontStyleAndWeight = FontStyle.Bold; if (field) q.display = DisplayStyle.None; q.paddingLeft = q.paddingRight = q.paddingTop = q.paddingBottom = q.marginLeft = q.marginRight = q.marginTop = q.marginBottom = 0; q.unityTextAlign = TextAnchor.MiddleLeft; q.color = Color.white; b.Add(c.No);
                 h.Insert(0, b); cards[h.Pointer] = c;
             }
         }

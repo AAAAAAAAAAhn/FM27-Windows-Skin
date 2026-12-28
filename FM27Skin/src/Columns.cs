@@ -24,6 +24,8 @@ namespace FM27Browser
         {
             if (table != null && (table.panel == null || !(table.worldBound.width > 50f))) Undo();
             if (table == null) { var l = UQueryExtensions.Query(tool, (string)null, "tactics-visualiser-table").ToList(); for (int i = 0; i < l.Count; i++) if (l[i].worldBound.width > 300f && l[i].resolvedStyle.display != DisplayStyle.None) table = l[i]; head = table?.Q("column-headers", (string)null); if (head == null) { table = null; return; } }
+            // During a match the average beside the form is hidden (skin.css), so the title does not speak of it either.
+            if (tool.name == "MatchTactics") { var l = UQueryExtensions.Query(head, (string)null, "sitext").ToList(); for (int i = 0; i < l.Count; i++) { var t = l[i].TryCast<TextElement>(); if (t != null && t.text == "경기력 및 평점") t.text = "경기력"; } }
             var panes = Across(head); int n = panes.Count; if (n < 4) return; if (grow.Count != n) { Undo(true); for (int i = 0; i < n; i++) { grow.Add(0); give.Add(0); known.Add(-1f); } }
             float all = head.hierarchy.parent.layout.width, sum = 0f; for (int i = 0; i < n; i++) { float w = panes[i].style.width.keyword == StyleKeyword.Undefined && panes[i].style.width.value.unit == LengthUnit.Pixel ? panes[i].style.width.value.value : panes[i].layout.width - give[i]; if (Mathf.Abs(w - known[i]) > 1f) { if (known[i] >= 0f) grow[i] = 0f; known[i] = w; } sum += w; }
             for (int i = 0; i < n; i++) Need(panes[i], i); var rows = UQueryExtensions.Query(table, (string)null, "streamed-table__row").ToList(); var lines = new List<List<VisualElement>>();

@@ -46,7 +46,7 @@ namespace FM27Browser
                     if (Whole(v)) continue; v.Seen = null; try { Aside(v, now); if (Attach(v)) Core.L.LogInfo("player: areas built anew by the game, taken over"); } catch (Exception e) { Core.L.LogWarning("player attach: " + e.Message); }
                 }
                 if (swept) return;
-                var panels = new List<VisualElement>(); var l = Look.Up(root, "ReportBody"); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); foreach (var w in Windows.All) panels.Add(w.P);
+                var panels = new List<VisualElement>(); var l = Look.Up(root, "ReportBody"); if (l != null) for (int i = 0; i < l.hierarchy.childCount; i++) panels.Add(l.hierarchy[i]); foreach (var w in Windows.All) if (w.P != null) panels.Add(w.P);
                 foreach (var p in panels) if (p.name == "PlayerReport" && !views.Exists(v => v.Panel.Pointer == p.Pointer)) try { Adopt(p); } catch (Exception e) { Core.L.LogWarning("player: " + e.Message); }
             }
             foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); Deals(v); Beside(v); Spider(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }

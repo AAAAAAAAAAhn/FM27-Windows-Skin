@@ -40,16 +40,17 @@ namespace FM27Browser
         static readonly Dictionary<IntPtr, (TextElement E, StyleColor Was, Color Set)> words = new Dictionary<IntPtr, (TextElement, StyleColor, Color)>();
         public static void Tick(bool on)
         {
-            if (!on || !Theme.Light) { if (dark.Count > 0) { foreach (var i in dark.Values) try { if (i.panel != null) i.tintColor = Color.white; } catch { } dark.Clear(); } if (words.Count > 0) { foreach (var w in words.Values) try { if (Near(w.E.style.color.value, w.Set)) w.E.style.color = w.Was; } catch { } words.Clear(); } rest = 0.4f; list.Clear(); at = 0; kind = 99; return; }
+            if (!on || !Theme.Light) { if (dark.Count > 0) { foreach (var i in dark.Values) try { if (i.panel != null) i.tintColor = Color.white; } catch { } dark.Clear(); } if (words.Count > 0) { foreach (var w in words.Values) try { if (Near(w.E.style.color.value, w.Set)) w.E.style.color = w.Was; } catch { } words.Clear(); } if (plates.Count > 0) { foreach (var e in plates.Values) try { e.style.backgroundColor = StyleKeyword.Null; } catch { } plates.Clear(); } rest = 0.4f; list.Clear(); at = 0; kind = 99; return; }
             if (seal != Theme.Seal) { seal = Theme.Seal; Tick(false); return; }
             // A page holds many hundred of them, so they are looked at some at a time: one kind after the other, a part of it in each frame.
             if (at < list.Count) { int to = Mathf.Min(list.Count, at + 30); for (; at < to; at++) try { if (list[at].panel != null) One(list[at]); } catch { } return; }
             if (kind < Kinds.Length) { list.Clear(); at = 0; Collect(Kinds[kind++]); if (kind == Kinds.Length) { rest = done > before ? 0.4f : Mathf.Min(2f, rest * 1.5f); next = Time.realtimeSinceStartup + rest; } return; }
             if (!Look.Turn(ref next, rest)) return; before = done; kind = 0;
             List<IntPtr> gone = null; foreach (var k in dark) if (k.Value.panel == null) (gone ??= new List<IntPtr>()).Add(k.Key); if (gone != null) foreach (var k in gone) { dark[k].tintColor = Color.white; dark.Remove(k); }
+            if (plates.Count > 400) { gone = new List<IntPtr>(); foreach (var k in plates) if (k.Value.panel == null) gone.Add(k.Key); foreach (var g in gone) { plates[g].style.backgroundColor = StyleKeyword.Null; plates.Remove(g); } }
             if (words.Count > 400) { gone = new List<IntPtr>(); foreach (var w in words) if (w.Value.E.panel == null) gone.Add(w.Key); foreach (var g in gone) { var w = words[g]; if (Near(w.E.style.color.value, w.Set)) w.E.style.color = w.Was; words.Remove(g); } }
         }
-        static readonly string[] Kinds = { "CompImage", "ClubImage", "Image", "comp-icon", "badges-generic-competition-league", "badge-text", "text", "InvalidRating", "actions-dropdown" };
+        static readonly string[] Kinds = { "CompImage", "ClubImage", "Image", "comp-icon", "badges-generic-competition-league", "badge-text", "numbers-badge", "text", "InvalidRating", "actions-dropdown" };
         static readonly List<VisualElement> list = new List<VisualElement>(); static int at, kind = 99, done, before; static string seal;
         static void Collect(string name)
         {
@@ -59,8 +60,8 @@ namespace FM27Browser
         }
         static void One(VisualElement e)
         {
-            string name = Kinds[kind - 1];
-            if (name == "badge-text") { Word(e, 0f, Bare(e)); return; } if (name == "text") { Word(e, 0.25f, false); return; } if (name == "InvalidRating") { Word(e.Q((string)null, "unity-text-element"), 0f, true); return; }
+            string name = Kinds[kind - 1]; if (Aside.Based && (name == "badge-text" || name == "numbers-badge")) Unplate(e);
+            if (name == "badge-text") { Word(e, 0f, Bare(e)); return; } if (name == "numbers-badge") { if (Aside.Based) Word(e, 0f, true); return; } if (name == "text") { Word(e, 0.25f, false); return; } if (name == "InvalidRating") { Word(e.Q((string)null, "unity-text-element"), 0f, true); return; }
             if (name == "actions-dropdown")
             {
                 // Dark letters on a blue button.
@@ -78,6 +79,9 @@ namespace FM27Browser
             float light = Palette.Light(c); if (light < 0.24f || light > 0.86f && !white) return; Color.RGBToHSV(c, out _, out float s, out _); if (s < strong || Deep(t)) return;
             var to = Theme.Own ? Palette.Map(c, Palette.Kind.Letter) : Theme.Letter(c); if (!Near(to, c)) Paint(t, to);
         }
+        // The skin of files puts a dark plate below the figures of attributes, for it cannot change their colours. Here they are changed, so the plate goes.
+        static readonly Dictionary<IntPtr, VisualElement> plates = new Dictionary<IntPtr, VisualElement>();
+        static void Unplate(VisualElement e) { var c = e.resolvedStyle.backgroundColor; if (c.a > 0.9f && Palette.Light(c) < 0.01f) { e.style.backgroundColor = Color.clear; plates[e.Pointer] = e; } }
         static void Paint(TextElement t, Color to) { words[t.Pointer] = (t, words.TryGetValue(t.Pointer, out var w) ? w.Was : t.style.color, to); t.style.color = to; done++; }
         // Whether the letters stand on a dark ground of their own.
         static bool Deep(VisualElement e) { int up = 0; for (var p = e; p != null && up < 7; p = p.hierarchy.parent, up++) { var g = p.resolvedStyle.backgroundColor; if (g.a > 0.5f) return Palette.Light(g) < 0.3f; } return false; }

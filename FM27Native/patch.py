@@ -1,11 +1,12 @@
 """Builds the changed screen files out of those the game has. Usage: patch.py <folder with the bundles> <folder for the new ones>"""
 import os
+import struct
 import sys
 from bundle import Bundle
 from template import Template, arg, field, i32, num, put, word
 
-HIDDEN = [('Consistency', '일관성'), ('ImportantMatches', '중요한 경기'), ('Versatility', '다재다능함'), ('InjuryProneness', '부상 빈도'), ('Dirtiness', '거친 플레이'), ('AttributeControversy', '논란 유발'),
-          ('AttributeProfessionalism', '프로 의식'), ('AttributeAmbition', '야망'), ('AttributePressure', '압박감 대처'), ('AttributeTemperament', '감정 조절'), ('AttributeLoyalty', '충성심'), ('AttributeAdaptability', '적응력'), ('AttributeSportsmanship', '스포츠맨십')]
+HIDDEN = [('Consistency', '꾸준함'), ('ImportantMatches', '중요 경기'), ('Versatility', '다재다능'), ('InjuryProneness', '부상 빈도'), ('Dirtiness', '더티 플레이'), ('AttributeControversy', '논쟁성'),
+          ('AttributeProfessionalism', '프로 의식'), ('AttributeAmbition', '포부'), ('AttributePressure', '압박감 대처'), ('AttributeTemperament', '참을성'), ('AttributeLoyalty', '의리'), ('AttributeAdaptability', '적응력'), ('AttributeSportsmanship', '스포츠맨십')]
 HIDE = 'unity-hidden'   # a class of the game itself: what we add stays out of sight until our skin shows it, so other skins and the plugin's look are as before
 QUIET, VALUE = ['body-sm', 'global-text-secondary'], ['body-md', 'global-text-primary']
 
@@ -45,6 +46,24 @@ def chart(b, all):
     top = t.box(box, 'FMWAbility', ['row-direction-normal', 'align-self-stretch'])
     for i, n, path in (('CA', '현재 능력', 'Person.PlayerCurrentAbility'), ('PA', '잠재 능력', 'Person.PlayerPotentialAbility')): r = t.box(top, 'FMWAbility' + i, ['column-direction-normal', 'flex-grow-class', 'fwn-column']); t.text(r, 'FMWName' + i, QUIET, form=n); t.text(r, 'FMWValue' + i, VALUE, form='[%number#1]', path=path)
     rows = [(i, n, 'Person.%s.AttributeMinValue' % i) for i, n in HIDDEN]; two('FMWMind', rows[:7], rows[7:]); t.done()
+
+
+def words(b, all):
+    """Between the player's traits and his bookings: what the club's own staff write down as his strong and weak points, the first lines of the two lists of their report."""
+    t = Template(b, 'PlayerAttributesLargeBlock'); lists = Template(b, 'CoachReportBlock_8x10'); info = t.data('InfoBlockFrame'); before = t.data('layout-divider-solid-horizontal-7')
+    box = t.box(info, 'FMWWords', [HIDE, 'column-direction-normal', 'align-self-stretch'], before)
+    for i, n, own in (('Pros', '강점', 'pros-list'), ('Cons', '보완할 점', 'const-list')):
+        part = t.box(box, 'FMWWords' + i, ['column-direction-normal', 'align-self-stretch']); t.text(part, 'FMWWordsName' + i, QUIET + ['fwn-name'], form=n)
+        e = t.add(part, '', 'FMWWordsList' + i, ['align-self-stretch'], None, lists, like=lists.data(own)); p = field(field(t.values(e), 'Binding'), 'm_direct'); put(p, 'Path', [('m_path', 'Person.PlayerReportForContextTeam.ScoutedProConsList.%sList' % i)])
+    t.done()
+
+
+def state(b, all):
+    """Below the player's name: condition, sharpness and morale as numbers."""
+    t = Template(b, 'report-player-banner-max'); like = Template(all['gameworld'], 'PlayerReportFootednessBlock'); box = t.box(t.data('report-player-banner-max'), 'FMWState', [HIDE, 'row-direction-normal', 'align-self-stretch'])
+    for i, n in (('Condition', '컨디션'), ('Sharpness', '경기력'), ('Morale', '사기')):
+        c = t.box(box, 'FMWState' + i, ['column-direction-normal', 'flex-grow-class', 'fwn-column']); t.text(c, 'FMWStateName' + i, QUIET, form=n, like_in=like); t.text(c, 'FMWStateValue' + i, VALUE, form='[%number#1]', path='person.' + i, like_in=like)
+    t.done()
 
 
 PATH = 'SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]'
@@ -116,18 +135,32 @@ def numbers(b, all):
 def inside(v): return b'' if v is None else v if isinstance(v, (bytes, bytearray)) else v.encode() if isinstance(v, str) else b'|'.join(inside(x[1]) if isinstance(x, tuple) else inside(x) for x in v)
 
 
-FILE = 'ui-visualtreeassets_assets_%svisualtreeassetpreload.bundle'
-WORK = {'gameworld': (feet, chart, pitch, shirts, pictured, numbers), 'global': (names, shirts, pictured)}
+def ink(b, all):
+    """The game wraps every name that can be clicked in a colour of its own, white, then a link, then this style. The style ends the colour at once, so names take the colour
+    of the letters around them: dark on a light skin, pale on the others. The same for the styles below the mouse. The colours for the player's own club and players go with it;
+    the plugin, where it is there, gives them back (Theme.cs, Coloured)."""
+    o = next(o for o in b.obj if b.name(o) == 'EmbeddedDataStyleSheet'); v = b.open(o); done = 0
+    for s in field(v, 'm_StyleList'):
+        if not any(x in ('Norml', 'Hover', 'Click') for _, x in s): continue
+        tag = '</color>' + field(s, 'm_OpeningDefinition'); done += 1
+        put(s, 'm_OpeningDefinition', tag); put(s, 'm_OpeningTagArray', [i32(ord(c)) for c in tag]); put(s, 'm_OpeningTagUnicodeArray', [struct.pack('<I', ord(c)) for c in tag])
+    assert done == 3; b.close(o, v)
 
-def build(old, new):
-    all = {k: Bundle(os.path.join(old, FILE % k)) for k in WORK}
-    for k, work in WORK.items():
-        b = all[k]; before = {o[0]: b.get(o) for o in b.obj}
+
+FILE = 'ui-visualtreeassets_assets_%svisualtreeassetpreload.bundle'
+SCREENS = {'gameworld': (feet, chart, words, pitch, shirts, pictured, numbers), 'global': (names, state, shirts, pictured)}
+LIGHT = {'letters': (ink,)}; WORK = {**SCREENS, **LIGHT}   # the last not with install.py dark
+def file(k): return FILE % k if k in SCREENS else 'initscene-assets_assets_all.bundle'
+
+def build(old, new, light=True):
+    all = {k: Bundle(os.path.join(old, file(k))) for k in WORK if light or k in SCREENS}
+    for k, b in list(all.items()):
+        work = WORK[k]; before = {o[0]: b.get(o) for o in b.obj}
         for w in work: w(b, all)
-        to = os.path.join(new, FILE % k); b.save(to); c = Bundle(to)
+        to = os.path.join(new, file(k)); b.save(to); c = Bundle(to)
         for o in c.obj:
             if o[0] in b.new: assert c.open(o) == b.open(o)
         print(k, 'changed:', [c.name(o) for o in c.obj if c.get(o) != before[o[0]]])
 
 
-if __name__ == '__main__': build(sys.argv[1], sys.argv[2])
+if __name__ == '__main__': build(sys.argv[1], sys.argv[2], 'dark' not in sys.argv[3:])

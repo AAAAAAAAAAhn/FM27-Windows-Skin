@@ -40,10 +40,14 @@ namespace FM27Browser
             {
                 if (mouse.leftButton.wasPressedThisFrame) { pCtrl = Ctrl; pShift = Shift; pAlt = Alt; }
                 if (Updater.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame)) return;
-                if (Picker.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame)) return;
+                if (Picker.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame)) { if (mouse.leftButton.wasPressedThisFrame) Windows.Touch(Ui.ToPanel(mouse.position.ReadValue())); return; }
                 if (Shell.Now.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.wasReleasedThisFrame, mouse.rightButton.wasReleasedThisFrame, mouse.middleButton.wasReleasedThisFrame, pCtrl, pShift)) return;
             }
-            if (!Core.Enabled.Value || !Bar.Shown) { wait = null; return; }
+            if (!Core.Enabled.Value || !Bar.Shown)
+            {
+                // Without tabs there can still be a window of our own.
+                wait = null; if (mouse != null && Windows.Mine) Bar.Pointer(mouse.position.ReadValue(), mouse.leftButton.wasPressedThisFrame, mouse.leftButton.isPressed, mouse.leftButton.wasReleasedThisFrame, false); return;
+            }
 
             if (Ctrl && !Alt && !Typing() && !Shell.Now.Typing && !Picker.Typing)
             {

@@ -1,0 +1,29 @@
+/* The light resource skin only, read last. What the plugin does by looking at each picture and word (Pale.cs) is done here by rule. */
+
+/* the open screen in the sidebar has a pale ground, not a blue one */
+#MenuBar .buttongroup__button--active .sitext { color: #10294D!; }
+#MenuBar .buttongroup__button--active * { -unity-background-image-tint-color: #10294D!; }
+#MenuBar #MainFrame { -unity-background-image-tint-color: #FFFFFF!; }
+/* emblems of competitions, some of them white: a small blue plate below all of them */
+#CompImage { background-color: #34588C!; border-radius: 4px; }
+/* numbers on photos and coloured cards */
+#FMWShirtNumber, #FMWCardNumber { color: #FFFFFF!; }
+#PromiseKeeperSidebarBadgeText { color: #FFFFFF!; }
+/* the figure of the body behind an injury is a white picture */
+#injury-silhouett-base { -unity-background-image-tint-color: #35527F; opacity: 0.55; }
+#CompIcon, .badges-generic-competition-league, #HasDivision #ClubIcon-0 #ClubImage, #dropdown-base-regular-leading-icon-trailing-icon-label-secondary #Image { background-color: #34588C!; border-radius: 4px; }
+/* the double tick for "all read" */
+.game-concepts-message-status-read_small { -unity-background-image-tint-color: #0B7200!; }
+.buttons-button-primary-tactics .sitext { color: #FFFFFF!; }
+.buttons-button-primary-tactics .buttons-button-base-default * { -unity-background-image-tint-color: #FFFFFF!; }
+/* the cards of the instructions are pale here: the plugin colours them by subject, with white titles */
+#tile-pending-state #title-text { color: #1F3655!; }
+/* the line-up of a competition without a page of its own: its ground stays dark, its names stand on white plates */
+.team-lineup-sitv-sub-item-name, .team-lineup-sitv-item-number, .team-lineup-sitv-form-text { color: #FFFFFF!; }
+.prematch-lineup-tactics-position-player-name { color: #232735!; }
+/* the signs on the pale tiles of the start screen, Home.cs `deep` */
+#MainMenu #MainMenuStartNewCareer #layout-tile-base-container { -unity-background-image-tint-color: #176BE0!; }
+#MainMenu #MainMenuLoadGame #layout-tile-base-container { -unity-background-image-tint-color: #0580A8!; }
+#MainMenu #MainMenuOnline #layout-tile-base-container { -unity-background-image-tint-color: #4D54D1!; }
+#MainMenu #MainMenuStartNewCareerShuffleDraft #layout-tile-base-container { -unity-background-image-tint-color: #088785!; }
+#MainMenu #MainMenuStartNewCareerNationalTeam #layout-tile-base-container { -unity-background-image-tint-color: #294D9E!; }

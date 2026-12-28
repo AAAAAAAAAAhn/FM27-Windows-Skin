@@ -18,11 +18,11 @@ namespace FM27Browser
         public static Color Line { get { var c = Own ? Palette.Line : new Color(0.40f, 0.65f, 0.95f); c.a = 0.34f; return c; } }
 
         public static bool Own => Mode == "Custom"; public static bool Light => Mode == "Light" || Own && Palette.Pale; public static bool Gray => Mode == "Dark";
-        public static string Mode { get { string m = Core.ThemeMode.Value; return m.Equals("Light", StringComparison.OrdinalIgnoreCase) ? "Light" : m.Equals("Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : m.Equals("Custom", StringComparison.OrdinalIgnoreCase) ? "Custom" : "Blue"; } }
+        public static string Mode { get { if (Aside.Based) return Aside.Look; string m = Core.ThemeMode.Value; return m.Equals("Light", StringComparison.OrdinalIgnoreCase) ? "Light" : m.Equals("Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : m.Equals("Custom", StringComparison.OrdinalIgnoreCase) ? "Custom" : "Blue"; } }
         static int turn; public static string Seal => Own ? "Custom" + turn : Mode;  // changes whenever something drawn in the old colours has to be made again
         public static string Title => Own ? "내 색상" : Light ? "라이트" : Gray ? "다크" : "블루";
         public static Color C(Color c) => Own ? Palette.Map(c, Palette.Kind.Any) : Light ? Flip(c) : Gray ? Ash(c) : c;
-        public static void Swap() { string m = Mode; Core.ThemeMode.Value = m == "Blue" ? "Light" : m == "Light" ? "Dark" : m == "Dark" && Palette.Made ? "Custom" : "Blue"; }
+        public static void Swap() { string m = Mode; if (Aside.Based) { Aside.Choose(m == "Blue" ? "Light" : m == "Light" ? "Dark" : "Blue"); return; } Core.ThemeMode.Value = m == "Blue" ? "Light" : m == "Light" ? "Dark" : m == "Dark" && Palette.Made ? "Custom" : "Blue"; }
 
         // The dark theme: blue grounds and blue-white letters lose their blue, the lively accents and thin veils keep it.
         public static Color Ash(Color c)
@@ -168,14 +168,24 @@ namespace FM27Browser
             try { var l = new Il2CppSystem.Collections.Generic.List<SI.Bindable.Panel>(); SI.Bindable.PanelManager.Instance.GetAllOpenPanels(l); for (int i = 0; i < l.Count; i++) if (l[i] != null && l[i].worldBound.x < -10000f) return true; } catch { } return false;
         }
 
+        // The panel looks up every style anew.
+        public static void Again() { Restyle(); fresh = 2; }
+        // The resource skin came, went or took another theme: what the plugins draw follows it.
+        static float hold, opened;
+        static void Follow() { if (Aside.Based) { Accent = new Color(0.118f, 0.545f, 1f, 1f); used = null; } Ui.Forget(); turn++; next = 0f; Changed?.Invoke(); }
+
         public static void Tick(bool want)
         {
+            if (Aside.Tick()) { Follow(); hold = Time.realtimeSinceStartup + 0.5f; }
+            // First the other parts put the pages back, then the sheets change: that empties the style cache, and a place that is given up while it is empty keeps its old value.
+            if (Time.realtimeSinceStartup < hold) return; if (Aside.Based) want = false; Dye();
+            // Never longer than three seconds: after a match one panel of the game stays unsettled for good.
+            if (!Opening()) { opened = 0f; Aside.Letters(); } else if (opened == 0f) opened = Time.realtimeSinceStartup; else if (Time.realtimeSinceStartup - opened > 3f) Aside.Letters();
             float now = Time.realtimeSinceStartup; if (now < next) return; next = now + (fresh > 0 ? 0.15f : 0.5f);
             if (applied != want || fresh > 0 || applied && (was != Mode || used != (Own ? "own" + Palette.Stamp : Core.AccentHex.Value))) { if (Opening()) { if (held == 0f) held = now; if (now - held < 3f) { next = now + 0.1f; return; } } else held = 0f; } else held = 0f;
             string ask = Own ? "own" + Palette.Stamp : Core.AccentHex.Value; if (want && used != ask) { used = ask; if (Own) { Palette.Read(); Accent = Palette.Accent; } else if (ColorUtility.TryParseHtmlString(used, out var c)) Accent = c; if (applied) { Restore(); sheet = null; } Ui.Forget(); turn++; next = 0; }
             if (applied && want && was != Mode) { Restore(); sheet = null; }
             if (applied && want && (sheetRoot == null || sheetRoot.panel == null || !sheetRoot.styleSheets.Contains(sheet))) { Attach(true); Restyle(); if (lost++ < 5) Core.L.LogInfo("Style sheet attached again"); }
-            if (applied && want) Aside.Take(sheetRoot);
             if (applied && want) { var a = Css.Area(); if (area == Vector2.zero) area = a; else if (Mathf.Abs(a.x - area.x) > 1f || Mathf.Abs(a.y - area.y) > 1f) { area = a; Reload(); Changed?.Invoke(); Core.L.LogInfo("Screen area now " + a.x + "x" + a.y); } }
             if (fresh > 0 && want == applied && --fresh == 0) Refresh(); if (want != applied) next = now + 0.15f;
             if (tidy > 0f && now > tidy) { tidy = 0f; Ui.Tidy(); }
@@ -205,7 +215,14 @@ namespace FM27Browser
         // Names of players and clubs carry their colour inside the text, so it is changed on the way to the screen.
         static readonly System.Text.RegularExpressions.Regex tag = new System.Text.RegularExpressions.Regex("<color=\"?#([0-9A-Fa-f]{6})([0-9A-Fa-f]{2})?\"?>"); static readonly Dictionary<string, string> flipped = new Dictionary<string, string>(), back = new Dictionary<string, string>();
         public static void Hook(HarmonyLib.Harmony h) { h.Patch(HarmonyLib.AccessTools.PropertySetter(typeof(TextElement), "text"), prefix: new HarmonyLib.HarmonyMethod(typeof(Theme), nameof(Rich))); }
-        public static void Rich(TextElement __instance, ref string __0) { try { if (applied && wasLight && __0 != null && __0.Contains("<color=") && Ours(__instance)) __0 = Recolour(__0, true); } catch { } }
+        public static void Rich(TextElement __instance, ref string __0) { try { if (__0 == null || __0.Length < 40 || !__0.Contains("<style=\"")) { } else if (Core.DeskEnabled.Value) __0 = named.Replace(__0, Coloured); if ((applied && wasLight || dyed) && __0 != null && __0.Contains("<color=") && Ours(__instance)) __0 = Recolour(__0, true); } catch { } }
+        // Where the game's file for names was changed (FM27Native, ink) the style of a name ends its colour, so that it can be read on every skin. That takes the colours of the own club
+        // and players too, so they are written once more inside the style. White ones, and what the light look makes of white, are left as they are: they take the colour of the letters around them.
+        static readonly System.Text.RegularExpressions.Regex named = new System.Text.RegularExpressions.Regex("(<color=\"?#(?!FFFFFF|16263C)[0-9A-Fa-f]{6,8}\"?>)(<link=\"[^\"]*\">)(<style=\"(?:Norml|Hover|Click)\">)(?!<color)(.*?)</style>");
+        static string Coloured(System.Text.RegularExpressions.Match m) => m.Groups[1].Value + m.Groups[2].Value + m.Groups[3].Value + m.Groups[1].Value + m.Groups[4].Value + "</color></style>";
+        // On the light resource skin the names are white too, unless the game's file for them was changed (install.py install): then there is no colour in them and nothing to do here.
+        static bool dyed;
+        static void Dye() { bool on = Aside.Based && Aside.Look == "Light" && Core.DeskEnabled.Value; if (on == dyed || on && applied) return; dyed = on; if (on) Repaint(true); else if (!(applied && wasLight)) Repaint(false); }
         static string Recolour(string t, bool light) => tag.Replace(t, m =>
         {
             string k = m.Groups[1].Value.ToUpperInvariant(), a = m.Groups[2].Value; if (!light) return back.TryGetValue(k, out var o) ? "<color=\"#" + o + a + "\">" : m.Value;
@@ -238,6 +255,18 @@ namespace FM27Browser
 
         // The game's signs are white pictures. A sheet below the game's own gives them a dark colour and leaves every colour with a meaning alone.
         static StyleSheet signs; static VisualElement signRoot;
+        // For the resource skin (FM27Resource/build.py signs).
+        public static string SignNames() { var l = new List<string>(Names()); l.Sort(StringComparer.Ordinal); return string.Join("\n", l) + "\n"; }
+        static HashSet<string> Names()
+        {
+                    var names = new HashSet<string>();
+                    foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>())) { if (o.name == "inlineStyle" || o.name == "FMWindows" || o.name == "") continue; var s = o.Cast<StyleSheet>(); if (s.rules == null) continue; int before = names.Count; foreach (var r in s.rules)
+                    {
+                        bool pic = false, maybe = false; foreach (var p in r.properties) if (p.name == "background-image") foreach (var h in p.values) if (h.valueType == StyleValueType.AssetReference) { if (White(s.assets[h.valueIndex])) pic = true; else if (vague) maybe = true; } if (!(pic || maybe) || r.complexSelectors == null) continue;
+                        foreach (var c in r.complexSelectors) try { foreach (var p in c.selectors[c.selectors.Length - 1].parts) if (p.type == StyleSelectorType.Class && !p.value.Contains("body_language") && !p.value.Contains("-morale-morale") && (pic || System.Text.RegularExpressions.Regex.IsMatch(p.value, "^(game-concepts|ui-concepts|scaling-icons|gn-|nd-|icon-|cross-icon|tick-icon)"))) names.Add(p.value); } catch { }
+                    } if (names.Count > before) Core.L.LogInfo("Signs in " + s.name + ": " + (names.Count - before)); }
+                    foreach (var p in pages.Values) if (p != null) UnityEngine.Object.Destroy(p); pages.Clear(); return names;
+        }
         static void Signs(bool on)
         {
             try
@@ -245,13 +274,7 @@ namespace FM27Browser
                 if (signRoot != null && signs != null) signRoot.styleSheets.Remove(signs); signRoot = null; if (!on) return;
                 if (signs == null)
                 {
-                    var names = new HashSet<string>();
-                    foreach (var o in Resources.FindObjectsOfTypeAll(Il2CppType.Of<StyleSheet>())) { if (o.name == "inlineStyle" || o.name == "FMWindows" || o.name == "") continue; var s = o.Cast<StyleSheet>(); if (s.rules == null) continue; int before = names.Count; foreach (var r in s.rules)
-                    {
-                        bool pic = false, maybe = false; foreach (var p in r.properties) if (p.name == "background-image") foreach (var h in p.values) if (h.valueType == StyleValueType.AssetReference) { if (White(s.assets[h.valueIndex])) pic = true; else if (vague) maybe = true; } if (!(pic || maybe) || r.complexSelectors == null) continue;
-                        foreach (var c in r.complexSelectors) try { foreach (var p in c.selectors[c.selectors.Length - 1].parts) if (p.type == StyleSelectorType.Class && !p.value.Contains("body_language") && !p.value.Contains("-morale-morale") && (pic || System.Text.RegularExpressions.Regex.IsMatch(p.value, "^(game-concepts|ui-concepts|scaling-icons|gn-|nd-|icon-|cross-icon|tick-icon)"))) names.Add(p.value); } catch { }
-                    } if (names.Count > before) Core.L.LogInfo("Signs in " + s.name + ": " + (names.Count - before)); }
-                    foreach (var x in odd) Core.L.LogInfo("Pictures of another kind: " + x.Key + " " + x.Value); var b = new System.Text.StringBuilder(); foreach (var n in names) b.Append('.').Append(n).Append(" { -unity-background-image-tint-color: #FFFFFF; }\n"); signs = Css.Build(b.ToString(), ""); foreach (var p in pages.Values) if (p != null) UnityEngine.Object.Destroy(p); pages.Clear();
+                    var names = Names(); foreach (var x in odd) Core.L.LogInfo("Pictures of another kind: " + x.Key + " " + x.Value); var b = new System.Text.StringBuilder(); foreach (var n in names) b.Append('.').Append(n).Append(" { -unity-background-image-tint-color: #FFFFFF; }\n"); signs = Css.Build(b.ToString(), "");
                 }
                 var d = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument"); if (d == null) return; signRoot = d.rootVisualElement.panel.visualTree; signRoot.styleSheets.Insert(0, signs);
             }
@@ -300,7 +323,7 @@ namespace FM27Browser
         {
             foreach (var q in split) try { q.P.values = q.Was; } catch { } split.Clear(); own.Clear();
             foreach (var s in sheets) if (s != null && originals.TryGetValue(s.GetInstanceID(), out var keep)) { var cols = s.colors; for (int i = 0; i < keep.Length && i < cols.Length; i++) cols[i] = keep[i]; }
-            Aside.Give(sheetRoot); applied = false; Attach(false); Signs(false); if (wasLight) Repaint(false); originals.Clear(); Restyle(); fresh = 2;
+            applied = false; Attach(false); Signs(false); if (wasLight) Repaint(false); originals.Clear(); Restyle(); fresh = 2;
         }
 
         // Grounds of screens that are open keep the colour they had. Setting a colour and taking it away again makes the panel look it up anew.

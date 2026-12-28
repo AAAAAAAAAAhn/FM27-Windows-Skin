@@ -216,7 +216,7 @@ namespace FM27Browser
         }
         public static void Attach(Win w, int at)
         {
-            if (Armed || Cur == null) return; var t = w.Tab; Windows.Close(w); if (t == null || All.Contains(t)) return;
+            if (Armed || Cur == null || w.Own != null) return; var t = w.Tab; Windows.Close(w); if (t == null || All.Contains(t)) return;
             at = Math.Min(Math.Max(at, 0), All.Count); var c = Cur; All.Insert(at, t); Active = All.IndexOf(c); Switch(at);
             Core.L.LogInfo("Window attached: " + t.Title);
         }
