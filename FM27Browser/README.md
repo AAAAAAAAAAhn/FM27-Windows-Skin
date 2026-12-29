@@ -1,4 +1,4 @@
-# FM Browser Plugin 2.9.0
+# FM Browser Plugin 2.9.1
 
 Football Manager 27을 Windows처럼 쓰게 해 주는 BepInEx 플러그인입니다. 화면을 탭과 창으로 여는 **브라우저 기능**과, 게임 전체를 다시 디자인한 **FM Windows 스킨**이 함께 들어 있습니다.
 
