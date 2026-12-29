@@ -234,10 +234,13 @@ namespace FM27Browser
         public static void Unpin(App a) { var ids = Ids(); if (ids.Remove(a.Id)) Save(ids); }
         public static void ResetPins() { Core.Pins.Value = ""; }
         static string BarName => IsDock ? "Dock" : "작업 표시줄";
+        static void Seen(VisualElement e, bool on) { var d = on ? DisplayStyle.Flex : DisplayStyle.None; if (e.style.display != d) e.style.display = d; }
+        // The clock and the date can each be left out (settings, or a right click on the bar).
+        public static void SetClock(bool time, bool date) { Core.ShowClock.Value = time; Core.ShowDate.Value = date; Clock(); }
         static void Clock()
         {
             Narrow(); if (Upright && dock != null) { float y = Title; if (Mathf.Abs(dock.style.top.value.value - y) > 0.5f) dock.style.top = y; }
-            if (clock == null) return;
+            if (clock == null) return; bool c = Core.ShowClock.Value, d = Core.ShowDate.Value; Seen(clock, c); Seen(date1, d); Seen(clockBox, c || d); date1.style.marginTop = c ? -3 : 0;
             var t = DateTime.Now; clock.text = ClockText(t); date1.text = Upright ? t.ToString("MM-dd") + " (" + Days[(int)t.DayOfWeek] + ")" : DateText(t);
         }
 
@@ -453,7 +456,7 @@ namespace FM27Browser
         static void BarMenu()
         {
             var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; for (int i = 0; i < 4; i++) { int k = i; Row(menu, (Side == i ? "●  " : "○  ") + Sides[i] + "에 두기", () => SetSide(k)); }
-            Row(menu, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); Row(menu, BarName + " 설정", () => Settings.Open("작업 표시줄")); Beside(at);
+            Row(menu, IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", SwapStyle); bool c = Core.ShowClock.Value, d = Core.ShowDate.Value; Row(menu, (c ? "●  " : "○  ") + "시계 표시", () => SetClock(!c, d)); Row(menu, (d ? "●  " : "○  ") + "날짜 표시", () => SetClock(c, !d)); Row(menu, BarName + " 설정", () => Settings.Open("작업 표시줄")); Beside(at);
         }
 
         // The switch in the corner of the start menu, like the one of Windows: what can be turned off, and the key that brings it back.
@@ -632,7 +635,7 @@ namespace FM27Browser
                 pressed = null;
             }
             if (it != null && it.El == startEl) { if (rightUp) Context(it); } else if (it != null) { if (rightUp) Context(it); else if (middleUp) { if (it.Win != null) Windows.Close(it.Win); else Launch(it, 1); } }
-            else if (rightUp && !In(clockBox, p)) BarMenu();
+            else if (rightUp) BarMenu();
             return true;
         }
         public static string Dump() { var sb = new System.Text.StringBuilder("shown=" + Shown + " dock=" + IsDock + " parked=" + parked + "\n"); foreach (var i in items) sb.AppendLine(i.Title + " screen=" + i.Screen + " win=" + (i.Win != null) + " " + i.El.worldBound.ToString()); return sb.ToString(); }

@@ -15,7 +15,7 @@ namespace FM27Browser
     {
         public const string Version = "2.9.0";
         public static ManualLogSource L; public static ConfigFile File;
-        public static ConfigEntry<bool> Enabled, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, Updates, DeskEnabled, UseFont, ShowSplash;
+        public static ConfigEntry<bool> Enabled, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, ShowClock, ShowDate, Updates, DeskEnabled, UseFont, ShowSplash;
         public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, DeskSide, KnownMarks, ThemeMode, AccentHex, Wallpaper, SkipVersion, ColourKey;
         public static bool HasBrowser, HasSkin;  // set by those plugins when they load
         public static bool SkinOn => HasSkin && DeskEnabled.Value;
@@ -40,6 +40,7 @@ namespace FM27Browser
             AccentHex = c.Bind("Desktop", "Accent", "#1E8BFF", "블루·라이트·다크 테마의 강조 색 (#RRGGBB)");
             Wallpaper = c.Bind("Desktop", "Wallpaper", "", "비우면 기본 배경, 그림 파일 경로를 쓰면 그 그림, Game 이면 게임 배경 그대로");
             ShowNumbers = c.Bind("Desktop", "Numbers", true, "선수 목록의 컨디션, 경기 감각, 사기 아이콘을 숫자로 표시 (끄면 게임 아이콘)"); UseFont = c.Bind("Desktop", "Pretendard", true, "Pretendard 글꼴 사용 (끄면 게임 글꼴)");
+            ShowClock = c.Bind("Desktop", "Clock", true, "작업 표시줄/Dock에 시계 표시"); ShowDate = c.Bind("Desktop", "Date", true, "작업 표시줄/Dock에 날짜 표시");
             ShowSplash = c.Bind("Desktop", "Splash", true, "게임을 켤 때 FM Windows 로고 화면 보이기");
             Told = c.Bind("Colours", "Told", false, "저사양 구성에서 색상 창 단축키를 이미 알려 주었는지 (자동 저장)");
             HomeNew = c.Bind("Home", "NewLayout", true, "홈 화면을 세 칸 배치로 보기 (false: 게임 원래 홈)"); GameChart = c.Bind("Player", "GameChart", false, "선수 화면의 능력 그래프를 게임 원래의 여덟 항목 그래프로 보기 (false: 스킨의 일곱 항목 그래프, 게임 안에서는 그래프 구석의 단추)"); HomePage = c.Bind("Home", "Blocks", "League,Fixtures,Team", "홈의 큰 칸 셋(왼쪽 위, 왼쪽 아래, 가운데): League, Fixtures, Team, Stats, News, Messages (게임 안에서 칸의 화살표로 바꿈)");

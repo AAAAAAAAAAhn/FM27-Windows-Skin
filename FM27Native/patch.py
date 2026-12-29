@@ -1,9 +1,10 @@
 """Builds the changed screen files out of those the game has. Usage: patch.py <folder with the bundles> <folder for the new ones>"""
+import copy
 import os
 import struct
 import sys
 from bundle import Bundle
-from template import Template, arg, field, i32, num, put, word
+from template import AT_LEAST, IS, Template, arg, field, i32, num, put, word
 
 HIDDEN = [('Consistency', '꾸준함'), ('ImportantMatches', '중요 경기'), ('Versatility', '다재다능'), ('InjuryProneness', '부상 빈도'), ('Dirtiness', '더티 플레이'), ('AttributeControversy', '논쟁성'),
           ('AttributeProfessionalism', '프로 의식'), ('AttributeAmbition', '포부'), ('AttributePressure', '압박감 대처'), ('AttributeTemperament', '참을성'), ('AttributeLoyalty', '의리'), ('AttributeAdaptability', '적응력'), ('AttributeSportsmanship', '스포츠맨십')]
@@ -32,6 +33,7 @@ def feet(b, all):
 def chart(b, all):
     """Two tabs in the place of the chart: the chart, and ability with the attributes the game keeps to itself."""
     t = Template(b, 'PlayerAttributesLargeBlock'); tabs = Template(b, 'RecruitmentWorldKnowledgeTableBlock'); place = t.data('AttributeSpiderChartExpanded')
+    put(place[2], 'm_RuleIndex', i32(-1))   # a least width of 456 is written into the chart's box itself, where no skin can change it: without it its card is as wide as the one below
     old = next(r for r in t.refs if r[1][0] == 'TemplateAsset' and field(r[2], 'm_TemplateAlias') == 'PlayerAttributesSpiderChart' and num(field(field(r[2], 'm_Parent'), 'rid')) == place[0])
     group = t.add(place, 'SI.Bindable.TabGroup', 'FMWTabs', ['flex-grow-class'], like_in=tabs); bar = t.add(group, 'SI.Bindable.ButtonGroup', 'FMWTabBar', [HIDE, 'row-direction-normal'], like_in=tabs, called='TabButtons')
     for i, n in (('Chart', '능력치 그래프'), ('Hidden', '히든 능력치')): t.text(t.add(bar, 'SI.Bindable.SIButton', 'FMWTab' + i, ['fwn-tab'], like_in=tabs), 'FMWTabText' + i, VALUE, form=n)
@@ -43,19 +45,48 @@ def chart(b, all):
         for i, c in enumerate(cols):
             col = t.box(r, name + str(i), ['column-direction-normal', 'flex-grow-class', 'fwn-column'])
             for x in c: line(col, *x)
+    donor = Template(b, 'TacticsPositionCombined'); none = t.when(box, 'FMWHiddenNone', [], 'Person.Consistency.AttributeMinValue', IS, 0, shown(donor, 'has-player'), donor)   # the game gives none of them in a career that does not allow its editor
+    t.text(none, 'FMWHiddenWhy', QUIET, form='게임 내 에디터 사용을 허용한 커리어에서만 나옵니다')
     top = t.box(box, 'FMWAbility', ['row-direction-normal', 'align-self-stretch'])
     for i, n, path in (('CA', '현재 능력', 'Person.PlayerCurrentAbility'), ('PA', '잠재 능력', 'Person.PlayerPotentialAbility')): r = t.box(top, 'FMWAbility' + i, ['column-direction-normal', 'flex-grow-class', 'fwn-column']); t.text(r, 'FMWName' + i, QUIET, form=n); t.text(r, 'FMWValue' + i, VALUE, form='[%number#1]', path=path)
     rows = [(i, n, 'Person.%s.AttributeMinValue' % i) for i, n in HIDDEN]; two('FMWMind', rows[:7], rows[7:]); t.done()
 
 
 def words(b, all):
-    """Between the player's traits and his bookings: what the club's own staff write down as his strong and weak points, the first lines of the two lists of their report."""
-    t = Template(b, 'PlayerAttributesLargeBlock'); lists = Template(b, 'CoachReportBlock_8x10'); info = t.data('InfoBlockFrame'); before = t.data('layout-divider-solid-horizontal-7')
+    """At the top of the card of the facts: what the club's own staff write down as his strong and weak points, the first lines of the two lists of their report. Below his height and his character: his agent."""
+    t = Template(b, 'PlayerAttributesLargeBlock'); lists = Template(b, 'CoachReportBlock_8x10'); info = t.data('InfoBlockFrame'); before = t.data('InfoBlockHeaderFrame')
     box = t.box(info, 'FMWWords', [HIDE, 'column-direction-normal', 'align-self-stretch'], before)
     for i, n, own in (('Pros', '강점', 'pros-list'), ('Cons', '보완할 점', 'const-list')):
         part = t.box(box, 'FMWWords' + i, ['column-direction-normal', 'align-self-stretch']); t.text(part, 'FMWWordsName' + i, QUIET + ['fwn-name'], form=n)
         e = t.add(part, '', 'FMWWordsList' + i, ['align-self-stretch'], None, lists, like=lists.data(own)); p = field(field(t.values(e), 'Binding'), 'm_direct'); put(p, 'Path', [('m_path', 'Person.PlayerReportForContextTeam.ScoutedProConsList.%sList' % i)])
+    facts = by_name(t, info, 'Frame')
+    for i, n, path in AGENT: c = t.box(facts, 'FMWAgent' + i, [HIDE, 'column-direction-normal', 'align-items-start', 'align-self-stretch-class', 'margin-bottom-global-gap-small']); t.text(c, 'FMWAgentName' + i, ['global-text-secondary', 'body-sm', 'margin-bottom-global-gap-small'], form=n); t.text(c, 'FMWAgentValue' + i, VALUE, path=path)
     t.done()
+
+
+AGENT = (('Name', '에이전트', 'Person.Agent.Name'), ('Terms', '에이전트와 나의 관계', 'Person.Agent.RelationshipWithHuman.RelationshipString'))
+MORE = (('Agreed', '약속한 출전 시간', 'Person.FullContract.AgreedPlayingTime.DisplayValue'), ('Actual', '실제 출전 시간', 'Person.ContextTeamContract.ActualPlayingTime.DisplayValue'), ('Rank', '팀 내 영향력', 'Person.HierarchyInfluenceCategoryString'),
+        ('Human', '나와의 관계', 'Person.RelationshipWithHuman.RelationshipString'), ('Sale', '이적 상태', 'Person.TransferStatusDetails.TransferStatusDescription.Text'), ('Suitors', '관심 구단 수', 'Person.ActiveInterestedClubsCount'), ('Press', '언론 평가', 'Person.MediaDescription'))
+
+
+def by_name(t, parent, name):
+    """The child of an element with this name, where the name is used more than once in the template."""
+    kids = [t.by[num(k[0][1])] for k in field(parent[2], 'm_Children')]; f = [k for k in kids if field(t.values(k), 'name') == name]; assert len(f) == 1, (name, len(f)); return f[0]
+
+
+def more(b, all):
+    """Below the card of the positions: how he stands in the club, with the manager and on the market. It hangs in the box of the chart, whose place only the large form of the page has."""
+    t = Template(b, 'PlayerAttributesLargeBlock'); box = t.box(t.data('AttributeSpiderChartExpanded'), 'FMWMore', [HIDE, 'column-direction-normal']); t.text(box, 'FMWMoreTitle', ['body-sm-strong', 'global-text-secondary'], form='팀 내 상황')
+    for i, n, path in MORE: r = t.box(box, 'FMWMore' + i, ['row-direction-normal', 'align-self-stretch', 'fwn-row']); t.text(r, 'FMWMoreName' + i, QUIET + ['fwn-name'], form=n); t.text(r, 'FMWMoreValue' + i, VALUE + ['fwn-end'], path=path)
+    t.done()
+
+
+def term(b, all):
+    """Above what he earns: from when until when his contract runs. The day beside the wage is then not needed."""
+    for name in ('report-player-banner-max', 'report-player-banner-mid', 'report-player-banner-min'):
+        t = Template(b, name); like = Template(all['gameworld'], 'PlayerReportFootednessBlock'); cell = [r for r in t.refs if r[1][0] == 'TemplateAsset' and field(r[2], 'm_TemplateAlias') == 'text-cell-button-medium-secondary-text']; assert len(cell) == 1; cell = cell[0]
+        box = t.box(t.by[num(field(field(cell[2], 'm_Parent'), 'rid'))], 'FMWPaid', ['column-direction-normal', 'align-items-start'], cell); t.text(box, 'FMWTerm', [HIDE] + VALUE, form='[%date#1-short] ~ [%date#2-short]', path=['person.FullContract.StartDate', 'person.FullContract.EndDate'], kind='date', like_in=like)
+        mark(cell, 'fwn-paid'); t.move(cell, box); t.done()
 
 
 def state(b, all):
@@ -132,6 +163,39 @@ def numbers(b, all):
         assert len(sign) == 1, (name, len(sign)); t.text(sign[0], 'FMWNumber', [HIDE, 'fwn-number'], form='[%number#1]', path=path, like_in=words); t.done()
 
 
+# The subject of each instruction, by the game's number for it: 0 passing, 1 running and space, 2 tempo and freedom, 3 shots, box and set pieces, 4 defending and goalkeeper.
+TEAM = {1: 0, 3: 1, 4: 1, 5: 2, 6: 3, 7: 2, 8: 4, 9: 4, 10: 4, 11: 4, 12: 4, 15: 4, 16: 4, 17: 4, 18: 2, 19: 1, 20: 0, 21: 2, 22: 3, 23: 4, 24: 0, 25: 4, 26: 3, 27: 3, 29: 4, 30: 1, 100: 1}
+OWN = {0: 1, 1: 1, 2: 1, 3: 1, 4: 2, 5: 0, 6: 3, 7: 0, 8: 2, 9: 3, 10: 3, 11: 4, 12: 4, 13: 4, 14: 4, 15: 3, 16: 3}
+
+
+def subjects(b, all):
+    """Behind each card of an instruction a ground in the colour of its subject: one for every number, of which only the right one shows."""
+    donor = Template(b, 'TacticsPositionCombined'); like = shown(donor, 'has-player')
+    for name, path, which in (('TeamInstructionTileTemplate_2x2', 'instructiontypeid', TEAM), ('TeamInstructionTileTemplate_2x1', 'instructiontypeid', TEAM), ('PlayerInstructionGroupTileBase_2x2', 'playerinstructiongroupid', OWN)):
+        t = Template(b, name); card = t.data('tile-pending-state'); mark(card, 'fwn-subject'); box = t.add(card, 'UnityEngine.UIElements.VisualElement', 'FMWSubject', [HIDE], t.by[num(field(field(card[2], 'm_Children')[0], 'rid'))], Template(b, 'PlayerCell')); put(t.values(box), 'pickingMode', i32(1))
+        for n, k in which.items(): put(t.values(t.add(t.when(box, 'FMWSubject%d' % n, ['fwn-ground'], path, IS, n, like, donor), 'UnityEngine.UIElements.VisualElement', 'FMWGround%d' % n, ['fwn-scene', 'fwn-ground-%d' % k], None, Template(b, 'PlayerCell'))), 'pickingMode', i32(1))
+        t.done()
+
+
+def tired(b, all):
+    """Fatigue as a number. The game counts it from -500 (rested) to 1000 and cannot do sums in a screen, so the steps of five stand below each other in a window one line high:
+    those that are reached show, and the last of them is the one to be seen."""
+    donor = Template(b, 'TacticsPositionCombined'); like = shown(donor, 'has-player'); words = Template(b, 'PlayerReportFootednessBlock'); t = Template(b, 'PlayerFatigueIconCell')
+    box = t.add(t.kind('SI.Bindable.SIImage'), 'UnityEngine.UIElements.VisualElement', 'FMWTired', [HIDE], None, Template(b, 'PlayerCell')); put(t.values(box), 'pickingMode', i32(1))
+    for n in range(0, 101, 5): t.text(t.when(box, 'FMWTiredStep%d' % n, ['fwn-step'], 'binding', AT_LEAST, -100000 if n == 0 else 15 * n - 537, like, donor), 'FMWTired%d' % n, ['fwn-number'], form=str(n), path='binding', like_in=words)
+    t.done()
+
+
+def beside(b, all):
+    """On the player's page, beside the signs of the cards for happiness, condition and training: the number the sign stands for."""
+    words = Template(all['gameworld'], 'PlayerReportFootednessBlock'); own = ['fwn-beside']
+    def one(t, sign, name, path): e = t.text(sign, name, [HIDE] + own, form='[%number#1]', path=path, like_in=words); put(t.values(e), 'pickingMode', i32(1)); return e
+    if b is all['global']: t = Template(b, 'scaling-icons-condition-medium'); one(t, t.data('ShowHealthCondition'), 'FMWCondition', 'player.Condition'); t.done(); return
+    t = Template(b, 'PlayerHappinessTile_2x2_Content'); one(t, t.kind('SI.Bindable.SIImage'), 'FMWMood', 'Player.Morale'); t.done()
+    t = Template(b, 'TrainingOverviewTile_2x2'); e = one(t, t.data('game-concepts-trends-large-increase-positive_medium'), 'FMWTrained', 'Person'); rated = next(r for r in t.refs if r[1][0] == 'VisualElementAsset' and b'Person.PlayerTraining.TrainingRating' in inside(t.values(r)) and field(r[2], 'm_FullTypeName') == 'SI.Bindable.SIText')
+    put(t.values(e), 'TextBinding', copy.deepcopy(field(t.values(rated), 'TextBinding'))); t.done()
+
+
 def inside(v): return b'' if v is None else v if isinstance(v, (bytes, bytearray)) else v.encode() if isinstance(v, str) else b'|'.join(inside(x[1]) if isinstance(x, tuple) else inside(x) for x in v)
 
 
@@ -147,10 +211,25 @@ def ink(b, all):
     assert done == 3; b.close(o, v)
 
 
+def still(b, all):
+    """The game makes the tiles below the attributes wider to fill the page, another one with every shape of the window, and a rule cannot ask which. So they keep their least width
+    here, and stand at the same place in every window; the skins lay them out from there. Their height grows by one step at most, and not at all in small windows. In the smallest
+    arrangement the season and the career change places, so that the season is where it is in the others."""
+    for n in STILL:
+        o = next(o for o in b.obj if b.name(o) == n); v = b.open(o)
+        for c in field(v, 'm_gridComponents'):
+            if field(c, 'm_elementID') != 'PlayerAttributesBlock': put(field(c, 'm_maxSize'), 'x', field(field(c, 'm_minSize'), 'x')); put(field(c, 'm_maxSize'), 'y', i32(3 if n == STILL[0] else 2))
+            if n == STILL[2] and field(c, 'm_elementID') in MOVED: put(field(c, 'm_location'), 'x', i32(MOVED[field(c, 'm_elementID')]))
+        b.close(o, v)
+MOVED = {'PlayerSeasonStats': 8, 'CareerStats': 6}
+STILL = ['PlayerReportOverviewComposition-' + n for n in ('Large', 'Standard', 'Small')]
+def stands(b): return any(num(field(field(c, 'm_maxSize'), 'x')) == 2 for o in b.obj if b.name(o) == STILL[0] for c in field(b.open(o), 'm_gridComponents'))
+
+
 FILE = 'ui-visualtreeassets_assets_%svisualtreeassetpreload.bundle'
-SCREENS = {'gameworld': (feet, chart, words, pitch, shirts, pictured, numbers), 'global': (names, state, shirts, pictured)}
+SCREENS = {'gameworld': (feet, chart, words, more, pitch, shirts, pictured, numbers, subjects, tired, beside), 'global': (names, state, term, shirts, pictured, beside), 'tiles': (still,)}
 LIGHT = {'letters': (ink,)}; WORK = {**SCREENS, **LIGHT}   # the last not with install.py dark
-def file(k): return FILE % k if k in SCREENS else 'initscene-assets_assets_all.bundle'
+def file(k): return 'ui-tileslayouts_assets_all.bundle' if k == 'tiles' else FILE % k if k in SCREENS else 'initscene-assets_assets_all.bundle'
 
 def build(old, new, light=True):
     all = {k: Bundle(os.path.join(old, file(k))) for k in WORK if light or k in SCREENS}

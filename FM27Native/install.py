@@ -4,7 +4,7 @@
    Keeps what was there in FMWindowsBackup/<build of the game>; the change is always made on that copy, so it can be repeated."""
 import hashlib, json, os, re, shutil, subprocess, sys, tempfile, zlib
 from bundle import Bundle
-from patch import LIGHT, SCREENS, WORK, build, file
+from patch import LIGHT, SCREENS, WORK, build, file, stands
 
 GAME = os.environ.get('FM27_DIR') or 'C:/Program Files (x86)/Steam/steamapps/common/Football Manager 27'
 HERE = 'fm_Data/StreamingAssets/aa'
@@ -33,7 +33,9 @@ class Place:
         for n in os.listdir(root):
             if n.startswith('appmanifest_') and '"%s"' % os.path.basename(os.path.normpath(self.game)) in open(os.path.join(root, n), encoding='utf-8', errors='replace').read(): return n[12:-4]
         raise SystemExit('Steam does not know this folder of the game.')
-    def ours(self, k): s = inside(self.live[k]); return b'</color>' in s if k in LIGHT else b'FMWNumber' in s or b'FMWFace' in s
+    def ours(self, k):
+        if k == 'tiles': return stands(Bundle(self.live[k]))
+        s = inside(self.live[k]); return b'</color>' in s if k in LIGHT else b'FMWNumber' in s or b'FMWFace' in s
 
 
 def inside(path): b = Bundle(path); return b''.join(b.get(o) for o in b.obj if b.name(o) in ('PlayerReportFootednessBlock', 'PlayerNameButton', 'PlayerConditionIconCell', 'EmbeddedDataStyleSheet'))

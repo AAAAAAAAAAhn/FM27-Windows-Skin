@@ -27,7 +27,7 @@ namespace FM27Browser
                 if (!want) { if (panel != null) Drop(); return; }
                 if (menu != m) { if (panel != null) Drop(); menu = m; built = null; }
                 Build();
-                if (time != null) { var t = DateTime.Now; time.text = Desk.ClockText(t); date.text = Desk.DateText(t); }
+                if (time != null) { var t = DateTime.Now; time.text = Desk.ClockText(t); date.text = Desk.DateText(t); time.style.display = Core.ShowClock.Value ? DisplayStyle.Flex : DisplayStyle.None; date.style.display = Core.ShowDate.Value ? DisplayStyle.Flex : DisplayStyle.None; date.style.marginTop = Core.ShowClock.Value ? -3 : 0; }
             }
             if (Shown) Pointer(root);
         }

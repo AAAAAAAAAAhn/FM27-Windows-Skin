@@ -51,8 +51,10 @@ namespace FM27Browser
             if (notify) m.OnHistoryIndexChanged(i);
         }
 
+        public static int Resets { get; private set; }   // the game clears its history when another career comes
         public static void Reset(string why)
         {
+            Resets++;
             Core.L.LogInfo("Tabs reset: " + why);
             armedFrom = null; armedTemp = null; backTo = null; Closed.Clear(); Windows.Forget();
             var keep = Cur; All.Clear(); Active = -1;

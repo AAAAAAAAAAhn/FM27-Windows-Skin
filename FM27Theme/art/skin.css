@@ -26,7 +26,8 @@
 .sibutton.buttons-button-primary-default:hover { background-image: img(s_btn2.png); }
 .buttongroup__button { border-color: #7DB6FF59; }
 .buttongroup__button:hover { background-color: #3D94FF40; }
-.buttongroup__button--active { background-image: img(s_btn.png); border-color: #9CCBFFCC; }
+/* the game draws this picture in nine pieces, and those are not cut to the round corners */
+.buttongroup__button--active { background-image: img(s_btn.png); border-color: #9CCBFFCC; -unity-slice-left: 0; -unity-slice-top: 0; -unity-slice-right: 0; -unity-slice-bottom: 0; }
 .buttons-dropdown-base-regular .si-dropdown__selection-field { background-color: #2F7BE82E; border-color: #7DB6FF59; border-radius: 7px; }
 .buttons-dropdown-base-regular .si-dropdown__selection-field:hover { background-color: #3D94FF59; }
 .embedded-button { background-color: #3D94FF2E; border-radius: 7px; }
@@ -156,7 +157,7 @@
 /* ---- Making a career: the pages before the club is taken ---- */
 #StartJourneyBackground, #GameCreationBackground { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 #StartJourneyBackground > *, #GameCreationBackground > * { opacity: 0; }
-.components-persona-bg.base-template-grow, #GameCreationGameSummaryScreen #BindingRoot, .shuffle-draft-background { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
+.components-persona-bg.base-template-grow, #GameCreationAdvancedSetupChooseTeamScreen #MainInteractionPanel, #GameCreationGameSummaryScreen #BindingRoot, .shuffle-draft-background { background-image: img(wallpaper.jpg); background-size: auto 1050px; background-position-x: center; background-position-y: center; }
 .shuffle-draft-background .shuffle-draft-background-overlay-default { background-color: #FFFFFF00; }
 /* The picture and the foot of these tiles lie under the tile's button, so the plate goes below them. */
 .startnewcareer_custom_bg_tile { background-image: img(s_panel.png); border-radius: 12px; }
@@ -219,10 +220,14 @@
 .fmw-player #report-player-banner-max > #Frame > #Frame { width: 284px; margin-bottom: 8px; margin-right: 0px; flex-shrink: 0; }
 .fmw-player #report-player-banner-max > *, .fmw-player #report-player-banner-max #Frame, .fmw-player #report-player-banner-max #Frame > *, .fmw-player #FrameActions { flex-shrink: 0; height: auto; }
 .fmw-player #report-player-banner-max { height: auto; justify-content: flex-start; }
+/* as wide as the card, what is on it in the middle */
+.fmw-player #report-player-banner-max #FrameActions > * { width: 100%; max-width: none; justify-content: center; }
 .fmw-player #report-player-banner-max > VisualElement, .fmw-player #report-player-banner-max > ComponentElement { margin-bottom: 10px; margin-right: 0px; }
 .fmw-player #layout-divider-solid-vertical-5, .fmw-player #layout-divider-solid-vertical-12 { display: none; }
 .fmw-player #data_display-cell-standard-regular-1 { width: 284px; flex-shrink: 0; }
 .fmw-player #main-frame { width: 100%; min-width: 0px; }
+/* a smaller pitch leaves room for one more role */
+.fmw-player #player-pos-selection-pitch-frame { scale: 0.82 0.82; margin-top: -10px; margin-bottom: -14px; }
 
 .fmw-player #Outfielder > VisualElement, .fmw-player #Outfielder > * { flex-grow: 1; flex-shrink: 1; flex-basis: 0px; min-width: 0px; width: auto; margin-right: 10px; }
 
@@ -331,6 +336,9 @@
 
 /* ---- Instructions of team and player: picture cards (colours by subject come from src/Cards.cs) ---- */
 #tile-pending-state .layout-tile-interaction-button-background { border-radius: 14px; overflow: hidden; background-image: img(s_card.png); }
+/* nothing between the title and the picture: the ground of the card showed there as a grey line */
+#tile-pending-state #states-templates-tile-content { padding-top: 0px; margin-top: 0px; }
+#tile-pending-state #Body { margin-top: 0px; padding-top: 0px; }
 #tile-pending-state .tile-title-frame { background-image: none; border-bottom-width: 0px; border-top-left-radius: 13px; border-top-right-radius: 13px; }
 #tile-pending-state .surfaces-card-tile-border { border-radius: 14px; }
 #tile-pending-state #title-text { color: #FFFFFF!; -unity-font-definition: font(Pretendard-Bold.ttf); }

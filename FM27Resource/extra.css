@@ -52,9 +52,20 @@
 .tactics-nav-secondary-actions-property-1-team-shape { border-width: 0px; border-top-width: 1px; border-top-color: #7DB6FF59; border-radius: 0px; }
 /* the bar above the instructions */
 #PhasesAndTeamInstructions .sink_containment, #TacticalPlannerTool .sink_containment { border-width: 1px; border-color: #7DB6FF59; border-radius: 10px; }
-/* the picture of an instruction leaves the line at both sides free */
 #tile-pending-state .surfaces-card-tile-border { border-color: #7DB6FF73; }
-#tile-pending-state #IconArea { margin-left: 1.3px; margin-right: 1.3px; }
+/* The colour of the subject lies behind the card (FMWSubject, only in the changed screen files), so the card itself is clear. The part with the choice stays free of it. */
+#tile-pending-state.fwn-subject .layout-tile-interaction-button-background { background-image: none; background-color: #FFFFFF00!; }
+#tile-pending-state.fwn-subject .layout-tile-interaction-button-background:hover { background-color: #FFFFFF1F!; }
+#tile-pending-state.fwn-subject #IconArea { background-image: none; }
+#tile-pending-state.fwn-subject #title-text { color: #FFFFFF!; }
+#FMWSubject { display: flex; position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; border-radius: 14px; overflow: hidden; background-image: img(s_card.png); }
+.fwn-ground { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 31px; }
+.fwn-scene { flex-grow: 1; border-bottom-width: 3px; border-top-left-radius: 13px; border-top-right-radius: 13px; background-repeat: no-repeat; background-size: 100% 70%; background-position-y: bottom; }
+.fwn-ground-0 { background-color: #2F7FE0!; background-image: img(c_0.png); border-bottom-color: #4B9BFF!; }
+.fwn-ground-1 { background-color: #258A9C!; background-image: img(c_1.png); border-bottom-color: #35B7C9!; }
+.fwn-ground-2 { background-color: #6A5BD6!; background-image: img(c_2.png); border-bottom-color: #8E7FF5!; }
+.fwn-ground-3 { background-color: #9A4FB0!; background-image: img(c_3.png); border-bottom-color: #C673DC!; }
+.fwn-ground-4 { background-color: #54709A!; background-image: img(c_4.png); border-bottom-color: #7F9CC8!; }
 
 /* ---- Loading a career or a match: the game's neon pitch is a picture on top of the ground. The game holds it visible itself
    (display, opacity and visibility do nothing), but it can be moved: it goes off the screen. ---- */
@@ -71,9 +82,11 @@
 
 /* ---- A player's page: who he is on a card at the left, with a large photo, as with the plugin. The game chooses the arrangement of the areas beside it by the
    size of the screen, not of the room, so they keep the width of the screen and are drawn smaller: right for every shape of screen. ---- */
-#PlayerReport.panel #GridSafeArea { flex-direction: row; align-items: stretch; }
-#PlayerReport.panel #ReportHeader { width: 20%; min-width: 262px; max-width: 460px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; }
-#PlayerReport.panel #content-container { flex-grow: 0; flex-shrink: 0; width: 100%; height: 127.4%; padding-top: 0px; scale: 0.785 0.785; transform-origin: left top; }
+/* The game lays its tiles on as many columns as there is room for, and with 21 of them (a maximised window, a little wider than 16:9) every tile sits one column further than with 20 or 27, the numbers all of this
+   is worked out for. A box of 112% of the screen less 265 points makes the areas 20 columns wide up to there: they are 113% of the box up to 1710 points and never narrower than the box itself. */
+#PlayerReport.panel #GridSafeArea { flex-direction: row; align-items: stretch; margin-right: -12%; margin-left: 265px; left: -265px; }
+#PlayerReport.panel #ReportHeader { width: 21%; min-width: 262px; max-width: 460px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; }
+#PlayerReport.panel #content-container { flex-grow: 0; flex-shrink: 0; width: 113%; max-width: 1710px; min-width: 100%; height: 127.4%; padding-top: 0px; scale: 0.785 0.785; transform-origin: left top; }
 /* as high as it was made for, in the middle of the card: a wider card (very wide screens, the plugin) does not cut the head off */
 #PlayerReport.panel #PersonPictureFrame { width: 100%; height: 318px; padding: 0px; margin-bottom: 8px; flex-shrink: 0; }
 /* the narrower card of small windows and 4:3 */
@@ -81,8 +94,10 @@
 #PlayerReport.panel .report-player-full-header-min-type-player #PersonPictureFrame #PersonPicture, #PlayerReport.panel .report-player-full-header-mid-type-player #PersonPictureFrame #PersonPicture { width: 281px; margin-left: -140px; }
 #PlayerReport.panel #PersonPictureFrame > #PictureTeamRemapper { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
 #PlayerReport.panel #PersonPictureFrame #PersonPicture { position: absolute; left: 50%; width: 336px; margin-left: -168px; top: 0px; bottom: 0px; height: auto; margin-top: 0px; margin-bottom: 0px; margin-right: 0px; padding: 0px; border-width: 0px; border-radius: 14px; background-image: none; }
-#PlayerReport.panel #report-player-banner-max, #PlayerReport.panel #report-player-banner-min { width: 300px; }
-#PlayerReport.panel #report-player-banner-max > *, #PlayerReport.panel #report-player-banner-max .sibutton { max-width: 268px; }
+#PlayerReport.panel #report-player-banner-max { width: 100%; }
+#PlayerReport.panel #report-player-banner-min { width: 300px; }
+/* as wide as the card, what is on it in the middle */
+#PlayerReport.panel #FrameActions > * { width: 100%; max-width: none; justify-content: center; }
 /* The form of the card the game takes on a screen as tall as it is wide (4:3), stacked in the same way. */
 #PlayerReport.panel #report-player-banner-mid { flex-direction: column; align-items: stretch; justify-content: flex-start; width: 300px; height: auto; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
 #PlayerReport.panel #report-player-banner-mid #Frame { flex-shrink: 0; width: auto; height: auto; max-height: none; margin-right: 0px; justify-content: flex-start; }
@@ -103,51 +118,61 @@
 #PlayerReport.panel .report-player-full-header-min-type-player #report-player-banner-mid #data_display-cell-standard-regular-1, #PlayerReport.panel .report-player-full-header-mid-type-player #report-player-banner-mid #data_display-cell-standard-regular-1 { max-width: 224px; }
 
 /* Its areas in the order of the plugin: attributes, below them the season and four small tiles; the game's chart with the position and the roles; facts and career.
-   The game itself writes the place of every tile, in steps of 82 points, on a grid 1647 points wide (16:9 and 16:10), 1320 (small windows and 4:3) or 2222 (21:9).
-   A rule can only add to that place: the tile's box goes beside the screen, where it takes no clicks (below it the page could be scrolled), and is as wide as the grid; what is in it is laid out from there
-   by a share of the grid, a number of points and a limit, worked out so that it comes right on all three. */
-#PlayerReport.panel #Happiness, #PlayerReport.panel #FItness, #PlayerReport.panel #PlayerForm, #PlayerReport.panel #PlayerTrainingOverview, #PlayerReport.panel #PlayerSeasonStats, #PlayerReport.panel #CareerStats { translate: 110% 0; }
+   The game itself writes the place of every tile, and its file (FM27Native, still) keeps them there in windows of every shape: the small ones 164 points apart, the season at 668, the career at
+   1324 (996 and 504 in small windows). A rule can only add to that place: the tile's box goes beside the screen, where it takes no clicks (below it the page could be scrolled), and is as wide as
+   the grid; what is in it is laid out from there by a share of the grid. */
+#PlayerReport.panel #Happiness, #PlayerReport.panel #FItness, #PlayerReport.panel #PlayerForm, #PlayerReport.panel #PlayerTrainingOverview, #PlayerReport.panel #PlayerSeasonStats, #PlayerReport.panel #CareerStats { translate: 110% 0; min-width: 100%; }
 #PlayerReport.panel #Happiness > *, #PlayerReport.panel #FItness > *, #PlayerReport.panel #PlayerForm > *, #PlayerReport.panel #PlayerTrainingOverview > *, #PlayerReport.panel #PlayerSeasonStats > *, #PlayerReport.panel #CareerStats > * { position: absolute; top: 0px; left: -110%; height: 100%; }
-#PlayerReport.panel #Happiness, #PlayerReport.panel #FItness, #PlayerReport.panel #PlayerForm, #PlayerReport.panel #PlayerTrainingOverview, #PlayerReport.panel #PlayerSeasonStats { min-width: 100%; }
 #PlayerReport.panel #Happiness > * > .grid-element--Tile, #PlayerReport.panel #FItness > * > .grid-element--Tile, #PlayerReport.panel #PlayerForm > * > .grid-element--Tile, #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile, #PlayerReport.panel #PlayerSeasonStats > * > .grid-element--Tile, #PlayerReport.panel #CareerStats > * > .grid-element--Tile { height: 100%; }
-/* the four small ones (the limit counts the margin in): the box ends where the tile ends, the tile lies at its right */
-#PlayerReport.panel #Happiness > * > .grid-element--Tile, #PlayerReport.panel #FItness > * > .grid-element--Tile, #PlayerReport.panel #PlayerForm > * > .grid-element--Tile, #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { position: absolute; top: 0px; left: 0px; }
-#PlayerReport.panel #Happiness #TileBindingExpect, #PlayerReport.panel #FItness #TileBindingExpect, #PlayerReport.panel #PlayerForm #TileBindingExpect, #PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { position: absolute; top: 0px; right: 0px; min-width: 154px; }
-#PlayerReport.panel #Happiness > * > .grid-element--Tile { min-width: 150px; right: 81.65%; margin-right: 79px; max-width: 384px; }
-#PlayerReport.panel #Happiness > #GridElementControls { min-width: 148px; right: 191.65%; margin-right: 79px; max-width: 384px; }
-#PlayerReport.panel #Happiness #TileBindingExpect { left: 0px; }
-#PlayerReport.panel #FItness > * > .grid-element--Tile { min-width: 154px; right: 63.3%; margin-right: 310px; max-width: 686px; }
-#PlayerReport.panel #FItness > #GridElementControls { min-width: 148px; right: 173.30%; margin-right: 310px; max-width: 686px; }
-#PlayerReport.panel #FItness #TileBindingExpect { width: 76%; }
-#PlayerReport.panel #PlayerForm > * > .grid-element--Tile { min-width: 154px; right: 44.65%; margin-right: 547px; max-width: 994px; }
-#PlayerReport.panel #PlayerForm > #GridElementControls { min-width: 148px; right: 154.65%; margin-right: 547px; max-width: 994px; }
-#PlayerReport.panel #PlayerForm #TileBindingExpect { width: 61.5%; }
-#PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { right: 26.3%; margin-right: 778px; max-width: 1295px; }
-#PlayerReport.panel #PlayerTrainingOverview > #GridElementControls { right: 136.30%; margin-right: 778px; max-width: 1295px; }
-#PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { width: 51.5%; }
-/* the button in the corner of a tile goes with it */
-#PlayerReport.panel #PlayerSeasonStats > #GridElementControls { right: 136.30%; margin-right: 942px; max-width: 1255px; }
-#PlayerReport.panel #CareerStats > #GridElementControls { right: 310.00%; margin-right: -624px; min-width: 100%; }
-/* the season: above them, as wide as all four (in a small window as wide as there is room) */
-#PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season, #PlayerReport.panel #tile-wide-4x2-season { position: absolute; top: -105%; height: 100%; }
-#PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season { left: -42.8%; margin-left: 49px; right: 85.74%; margin-right: -37px; }
-#PlayerReport.panel #tile-wide-4x2-season { left: -49.7%; right: 122.9%; margin-right: -335px; }
-#PlayerReport.panel #CareerStats #tile-square-2x2 { position: absolute; left: 164px; width: 312px; }
+/* The four small ones share the width of the attributes: a step is 14.29% of the grid, and 175.5 points in small windows, where the cards have a fixed width. The box of the n-th is n steps wide and the
+   tile its last step. Between the two kinds of windows (1566 and 1648 points) the width of the box climbs from the one to the other. */
+#PlayerReport.panel #Happiness > * > .grid-element--Tile, #PlayerReport.panel #FItness > * > .grid-element--Tile, #PlayerReport.panel #PlayerForm > * > .grid-element--Tile, #PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { position: absolute; top: 0px; }
+#PlayerReport.panel #Happiness #TileBindingExpect, #PlayerReport.panel #FItness #TileBindingExpect, #PlayerReport.panel #PlayerForm #TileBindingExpect, #PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { position: absolute; top: 0px; right: 0px; margin-right: 14px; height: 100%; }
+#PlayerReport.panel #Happiness > * > .grid-element--Tile { left: 1562px; right: -10%; min-width: 175.5px; max-width: 14.29%; translate: -1562px 0px; }
+#PlayerReport.panel #Happiness #TileBindingExpect { left: 0%; }
+#PlayerReport.panel #FItness > * > .grid-element--Tile { left: 3125px; right: -120%; min-width: 351px; max-width: 28.58%; translate: -3289px 0px; }
+#PlayerReport.panel #FItness #TileBindingExpect { left: 50%; }
+#PlayerReport.panel #PlayerForm > * > .grid-element--Tile { left: 4688px; right: -230%; min-width: 526.5px; max-width: 42.87%; translate: -5016px 0px; }
+#PlayerReport.panel #PlayerForm #TileBindingExpect { left: 66.6667%; }
+#PlayerReport.panel #PlayerTrainingOverview > * > .grid-element--Tile { left: 6250px; right: -340%; min-width: 702px; max-width: 57.16%; translate: -6742px 0px; }
+#PlayerReport.panel #PlayerTrainingOverview #TileBindingExpect { left: 75%; }
+/* The arrow that puts another tile in the place of this one: rules go by the name of a tile, so another one would lie over its neighbours. It shows only with the plugin (Tiles.cs), which sets any tile right,
+   and on a tile that has been changed already, at the foot of its left end where nothing covers it, to change it back. */
+#PlayerReport.panel #Happiness > #GridElementControls, #PlayerReport.panel #FItness > #GridElementControls, #PlayerReport.panel #PlayerForm > #GridElementControls, #PlayerReport.panel #PlayerTrainingOverview > #GridElementControls, #PlayerReport.panel #PlayerSeasonStats > #GridElementControls, #PlayerReport.panel #CareerStats > #GridElementControls { visibility: hidden; }
+#PlayerReport.panel #TacticalEffectiveness > #GridElementControls, #PlayerReport.panel #PlayerHomegrownStatus > #GridElementControls, #PlayerReport.panel #PlayerLoanReport > #GridElementControls, #PlayerReport.panel #Discipline > #GridElementControls { max-width: 72px; }
+#PlayerReport.panel #TacticalEffectiveness #swap-tile-dropdown, #PlayerReport.panel #PlayerHomegrownStatus #swap-tile-dropdown, #PlayerReport.panel #PlayerLoanReport #swap-tile-dropdown, #PlayerReport.panel #Discipline #swap-tile-dropdown { top: auto; bottom: 8px; }
+/* the season: above them, as wide as all four; in small windows as wide as the card of the attributes there, 688 or 600.
+   A margin would be taken off after the least and the greatest width, so the place is put right with translate. */
+#PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season, #PlayerReport.panel #tile-wide-4x2-season { position: absolute; top: -105%; height: 100%; left: -656px; }
+#PlayerReport.panel #tile-square-8x2-season, #PlayerReport.panel #tile-wide-8x4-season { right: 42.95%; margin-right: 668px; }
+#PlayerReport.panel #tile-wide-4x2-season { left: -387px; right: 78.54%; translate: -269px 0px; min-width: 600px; max-width: 688px; }
+/* the career: below the facts and as wide as they are. The box is as wide as the way the facts have moved from its place, nothing in small windows. */
+#PlayerReport.panel #CareerStats > * > .grid-element--Tile { position: absolute; top: 0px; left: 1172px; right: 28.88%; min-width: 0px; translate: -1172px 0px; }
+#PlayerReport.panel #CareerStats #TileBindingExpect { position: absolute; top: 0px; height: 100%; left: 100%; right: -40.157%; margin-right: -312.6px; }
+#PlayerReport.panel #CareerStats #tile-square-2x2 { position: absolute; left: 492px; width: 312px; }
+/* the season put in a small place with the plugin: no wider than the place, for it would cover its neighbours */
+#PlayerReport.panel #tile-square-2x2-season { position: absolute; top: 0px; left: 0px; width: 148px; height: 100%; }
 
 /* The large area is a sheet over the whole grid with its parts as cards on it. It is wider than the grid: the game builds its chart only where it finds room. */
 #PlayerReport.panel #PlayerAttributesBlock { min-width: 140%; min-height: 98%; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows { background-image: none; background-color: #00000000; border-width: 0px; padding: 0px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .align-self-stretch.flex-no-shrink-class, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #InfoBlockFrame, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > .flex-grow-class { position: absolute; min-width: 0px; max-width: none; margin: 0px; padding: 12px; flex-grow: 0; background-color: #081735C7; background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #layout-divider-solid-vertical-1, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #layout-divider-solid-vertical-2, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows #layout-divider-solid-vertical-3 { display: none; }
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width { left: 0px; right: 59.25%; margin-right: 12px; top: 0px; bottom: 48%; height: auto; }
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .align-self-stretch.flex-no-shrink-class { left: 40.75%; margin-left: 4px; right: 49.2%; margin-right: -124px; top: 43%; bottom: 0px; }
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded { left: 40.75%; margin-left: 4px; top: 0px; bottom: 58.2%; width: 18%; position: absolute; }
-/* the game gives the chart's box a least width of its own: the card is the share of it that is as wide as the roles below */
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > .flex-grow-class { left: 0px; top: 0px; bottom: 0px; width: 77.2%; padding: 6px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width { left: 0px; right: 59.25%; margin-right: 12px; top: 0px; bottom: 490px; height: auto; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .align-self-stretch.flex-no-shrink-class { left: 40.75%; margin-left: 4px; right: 49.2%; margin-right: -124px; top: 33.7%; bottom: 25.5%; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded { left: 40.75%; margin-left: 4px; top: 0px; bottom: 67.5%; width: 18%; min-width: 0px; max-width: none; position: absolute; }
+/* the chart's box is 18% of the sheet and the card of the roles below 10.05% and 120px: the card in the box is given the same width */
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > .flex-grow-class { left: 0px; top: 0px; bottom: 0px; right: 44.17%; margin-right: -120px; width: auto; padding: 6px; }
+/* how he stands in the club (changed screen files): the third card of the column, hung in the box of the chart. In shares of that box: the sheet is 307.7% of it */
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded > #FMWMore { display: flex; position: absolute; left: 0px; right: 44.17%; margin-right: -120px; top: 233%; height: 74.7%; padding: 12px; overflow: hidden; background-color: #081735C7; background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
+#FMWMoreTitle { margin-bottom: 4px; flex-shrink: 0; }
+#PlayerReport.panel #FMWMore .fwn-row { flex-grow: 1; flex-shrink: 1; height: auto; min-height: 20px; max-height: 32px; border-top-width: 1px; border-top-color: #7DB6FF24; }
+#PlayerReport.panel #FMWMore .fwn-name { flex-grow: 0; flex-shrink: 0; margin-right: 10px; }
+#PlayerReport.panel #FMWMore .fwn-end { flex-grow: 1; flex-shrink: 1; flex-basis: 0; -unity-text-align: middle-right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; }
 #PlayerReport.panel .spider-chart-label-name { flex-shrink: 0; overflow: visible; font-size: 13px; letter-spacing: -0.5px; }
 /* the longest name stands at the left of the chart: room for it, and as much at the right so that the chart stays in the middle */
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #AttributeSpiderChartExpanded #SpiderChart { margin-left: 26px; margin-right: 26px; }
-#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #InfoBlockFrame { left: 50.8%; margin-left: 140px; right: 28.8%; margin-right: 18px; top: 0px; bottom: 50.6%; margin-bottom: -290px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > #InfoBlockFrame { left: 50.8%; margin-left: 140px; right: 28.8%; margin-right: 18px; top: 0px; bottom: 244px; }
 /* small windows and 4:3 have another arrangement of the sheet, without the chart */
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact { background-image: none; background-color: #00000000; border-width: 0px; padding: 0px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > .width-25-percent, #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > .bindable-switch-element, #PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact > #InfoBlockFrame { position: absolute; min-width: 0px; max-width: none; margin: 0px; padding: 10px; flex-grow: 0; background-color: #081735C7; background-image: img(s_block.png); border-width: 1px; border-color: #5FA4FF40; border-top-color: #9CCBFF99; border-radius: 12px; }
@@ -161,8 +186,16 @@
 #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #frames-player-attributes-standard-and-min { left: 0px; width: 600px; min-width: 600px; top: 0px; bottom: 320px; height: auto; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > .width-20-percent { left: 616px; width: 280px; top: 0px; height: 424px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact > #InfoBlockFrame { left: 616px; width: 280px; min-width: 280px; top: 440px; bottom: 0px; height: auto; }
+/* a goalkeeper's rating as a field player: the game gives it no height here, and it lay over the free kicks */
+#PlayerReport.panel .frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact #Goalkeeper #Outfielder, #PlayerReport.panel .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact #Goalkeeper #Outfielder { min-height: 48px; flex-shrink: 0; }
 /* The page is drawn at three quarters of its size, so the letters in the cards are larger. */
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width .virtualised-list__item { min-height: 31px; }
+/* with the taskbar there is more height: the plugin says so (Tiles.cs) */
+/* a goalkeeper has more in the third column (free kicks, his rating as a field player), so his rows are lower */
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .player-attributes-block-min-width #Goalkeeper .virtualised-list__item { min-height: 28px; }
+#PlayerReport.panel .fwn-tall.player-attributes-block-min-width { padding-top: 18px; }
+#PlayerReport.panel .frames-player-attributes-full-block-size-max-rows > .fwn-tall.player-attributes-block-min-width #Goalkeeper .virtualised-list__item { min-height: 35px; }
+#PlayerReport.panel .fwn-tall.player-attributes-block-min-width .virtualised-list__item { min-height: 36px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .attributes-row-number #text { font-size: 16px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .attributes-row-number #badge-text { font-size: 17px; }
 #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .condensed-xs-regular, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .body-sm, #PlayerReport.panel .frames-player-attributes-full-block-size-max-rows .body-sm-strong { font-size: 14px; }
@@ -193,6 +226,7 @@
 .fwn-tab:hover { background-color: #3B95FF40; }
 #FMWAbility { margin-bottom: 6px; padding-bottom: 6px; border-bottom-width: 1px; border-color: #FFFFFF1F; }
 #FMWMind0 { margin-right: 18px; }
+#FMWHiddenNone { align-items: center; margin-bottom: 4px; }
 #FMWAbilityCA, #FMWAbilityPA { align-items: center; }
 #PlayerReport.panel #FMWHidden #FMWValueCA, #PlayerReport.panel #FMWHidden #FMWValuePA { font-size: 28px; color: #5CD67A; }
 #FMWHidden { padding-left: 8px; padding-right: 8px; padding-top: 4px; }
@@ -287,6 +321,26 @@
 .streamed-table__cell .scaling-icons-form-morale-19-size-small-16px #FMWNumber { color: #61AADC; }
 .streamed-table__cell .scaling-icons-form-morale-20-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
 .streamed-table__cell .scaling-icons-form-morale-20-size-small-16px #FMWNumber { color: #4F9DFF; }
+/* fatigue: a window one line high on the steps that are reached (FMWTired) */
+#FMWTired { display: none; }
+.streamed-table__cell #FMWTired { position: absolute; left: -10px; right: -10px; top: -5px; height: 26px; overflow: hidden; flex-direction: column; justify-content: flex-end; }
+.fwn-step { height: 26px; flex-shrink: 0; justify-content: center; }
+.fwn-step .fwn-number { -unity-text-align: middle-center; padding: 0px; margin: 0px; }
+.streamed-table__cell .game-concepts-fatigue-exhuasted_small { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .game-concepts-fatigue-exhuasted_small #FMWTired { display: flex; }
+.streamed-table__cell .game-concepts-fatigue-exhuasted_small #FMWTired .fwn-number { color: #FF5C5C; }
+.streamed-table__cell .game-concepts-fatigue-fatigued_small { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .game-concepts-fatigue-fatigued_small #FMWTired { display: flex; }
+.streamed-table__cell .game-concepts-fatigue-fatigued_small #FMWTired .fwn-number { color: #FF8F3F; }
+.streamed-table__cell .game-concepts-fatigue-becoming-fatigued_small { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .game-concepts-fatigue-becoming-fatigued_small #FMWTired { display: flex; }
+.streamed-table__cell .game-concepts-fatigue-becoming-fatigued_small #FMWTired .fwn-number { color: #F0C23C; }
+.streamed-table__cell .game-concepts-fatigue-low_small { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .game-concepts-fatigue-low_small #FMWTired { display: flex; }
+.streamed-table__cell .game-concepts-fatigue-low_small #FMWTired .fwn-number { color: #A6DB5A; }
+.streamed-table__cell .game-concepts-fatigue-fresh_small { -unity-background-image-tint-color: #FFFFFF00; }
+.streamed-table__cell .game-concepts-fatigue-fresh_small #FMWTired { display: flex; }
+.streamed-table__cell .game-concepts-fatigue-fresh_small #FMWTired .fwn-number { color: #4F9DFF; }
 
 /* The position looked at: a thick white ring clear of the dot, in place of the game's thin line that is lost on a light colour. */
 .position-attribute-indicator__selected-ring { top: -7px; right: -7px; bottom: -7px; left: -7px; border-width: 4px; border-color: #FFFFFF; background-color: #00000000; }
@@ -332,8 +386,8 @@
 #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessagesFlipView, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessagesFlipView > *, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessageBindingRoot, #PortalMessagesTool #MessagesListSwitch > #Grid #PortalMessageBindingRoot > #TopArea { overflow: visible; }
 
 /* ---- The player: what the staff write down as strong and weak points, between the traits and the bookings; condition, sharpness and morale as numbers below the stars. ---- */
-#PlayerReport.panel #InfoBlockFrame > #PlayerTraitsFrameList { flex-grow: 0; flex-shrink: 0; flex-basis: auto; height: 88px; overflow: hidden; }
-#PlayerReport.panel #FMWWords { display: flex; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0px; overflow: hidden; margin-top: 8px; }
+#PlayerReport.panel #InfoBlockFrame > #PlayerTraitsFrameList { flex-grow: 0; flex-shrink: 0; flex-basis: auto; height: 106px; overflow: hidden; }
+#PlayerReport.panel #FMWWords { display: flex; flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0px; overflow: hidden; margin-bottom: 8px; }
 #PlayerReport.panel #FMWWords > VisualElement { flex-grow: 1; flex-basis: 0; min-height: 0px; overflow: hidden; margin-bottom: 6px; padding-left: 8px; border-left-width: 3px; }
 #PlayerReport.panel #FMWWordsPros { flex-grow: 1.5; border-left-color: #35E08A; }
 #PlayerReport.panel #FMWWordsCons { border-left-color: #FFB347; }
@@ -341,7 +395,36 @@
 #PlayerReport.panel #FMWState > VisualElement { flex-basis: 0; align-items: center; }
 #PlayerReport.panel #FMWState > VisualElement > .global-text-primary { font-size: 18px; }
 #PlayerReport.panel #FMWWords .fwn-name { flex-grow: 0; flex-shrink: 0; margin-bottom: 2px; }
+#PlayerReport.panel #FMWWords SIImage { flex-shrink: 0; }
 #PlayerReport.panel #FMWWords .streamed-list-view { flex-grow: 1; flex-shrink: 1; flex-basis: 0; min-height: 0px; }
+
+/* The three cards for happiness, condition and training: the number the sign stands for, beside it and in its colour. */
+#PlayerReport.panel .fwn-beside { display: flex; position: absolute; left: 100%; margin-left: 8px; width: 80px; top: 0px; bottom: 0px; padding: 0px; margin-top: 0px; margin-bottom: 0px; -unity-text-align: middle-left; font-size: 18px; color: #6FB1FF; overflow: visible; }
+#PlayerReport.panel .scaling-icons-condition-level-1-size-medium-24px .fwn-beside, #PlayerReport.panel .scaling-icons-morale-happiness-1-size-medium-24px-filled-false .fwn-beside { color: #FF5C5C; }
+#PlayerReport.panel .scaling-icons-condition-level-2-size-medium-24px .fwn-beside, #PlayerReport.panel .scaling-icons-morale-happiness-2-size-medium-24px-filled-false .fwn-beside { color: #FF8F3F; }
+#PlayerReport.panel .scaling-icons-condition-level-3-size-medium-24px .fwn-beside, #PlayerReport.panel .scaling-icons-morale-happiness-3-size-medium-24px-filled-false .fwn-beside { color: #F0C23C; }
+#PlayerReport.panel .scaling-icons-condition-level-4-size-medium-24px .fwn-beside, #PlayerReport.panel .scaling-icons-morale-happiness-4-size-medium-24px-filled-false .fwn-beside { color: #A6DB5A; }
+#PlayerReport.panel .scaling-icons-condition-level-5-size-medium-24px .fwn-beside, #PlayerReport.panel .scaling-icons-morale-happiness-5-size-medium-24px-filled-false .fwn-beside { color: #4F9DFF; }
+#PlayerReport.panel .scaling-icons-form-morale-1-size-medium-24px .fwn-beside { color: #FF5C5C; }
+#PlayerReport.panel .scaling-icons-form-morale-2-size-medium-24px .fwn-beside { color: #FF6756; }
+#PlayerReport.panel .scaling-icons-form-morale-3-size-medium-24px .fwn-beside { color: #FF7150; }
+#PlayerReport.panel .scaling-icons-form-morale-4-size-medium-24px .fwn-beside { color: #FF7C4A; }
+#PlayerReport.panel .scaling-icons-form-morale-5-size-medium-24px .fwn-beside { color: #FF8744; }
+#PlayerReport.panel .scaling-icons-form-morale-6-size-medium-24px .fwn-beside { color: #FE923F; }
+#PlayerReport.panel .scaling-icons-form-morale-7-size-medium-24px .fwn-beside { color: #FB9C3E; }
+#PlayerReport.panel .scaling-icons-form-morale-8-size-medium-24px .fwn-beside { color: #F8A73E; }
+#PlayerReport.panel .scaling-icons-form-morale-9-size-medium-24px .fwn-beside { color: #F5B23D; }
+#PlayerReport.panel .scaling-icons-form-morale-10-size-medium-24px .fwn-beside { color: #F2BD3C; }
+#PlayerReport.panel .scaling-icons-form-morale-11-size-medium-24px .fwn-beside { color: #E8C53F; }
+#PlayerReport.panel .scaling-icons-form-morale-12-size-medium-24px .fwn-beside { color: #D9CA45; }
+#PlayerReport.panel .scaling-icons-form-morale-13-size-medium-24px .fwn-beside { color: #C9CF4C; }
+#PlayerReport.panel .scaling-icons-form-morale-14-size-medium-24px .fwn-beside { color: #B9D452; }
+#PlayerReport.panel .scaling-icons-form-morale-15-size-medium-24px .fwn-beside { color: #AADA58; }
+#PlayerReport.panel .scaling-icons-form-morale-16-size-medium-24px .fwn-beside { color: #98D174; }
+#PlayerReport.panel .scaling-icons-form-morale-17-size-medium-24px .fwn-beside { color: #86C497; }
+#PlayerReport.panel .scaling-icons-form-morale-18-size-medium-24px .fwn-beside { color: #74B7BA; }
+#PlayerReport.panel .scaling-icons-form-morale-19-size-medium-24px .fwn-beside { color: #61AADC; }
+#PlayerReport.panel .scaling-icons-form-morale-20-size-medium-24px .fwn-beside { color: #4F9DFF; }
 
 /* the club's own strip at the left of the title */
 #OverviewTitleBar #PrimaryNavigationBarClubColours { display: none; }
@@ -383,3 +466,15 @@
 #MainMenu #MainMenuStartNewCareer #description { padding-right: 84px; }
 #MainMenu #MainMenuLoadGame #description, #MainMenu #MainMenuOnline #description { opacity: 0; }
 #MainMenu #MainMenuLoadGame #layout-tile-base-container, #MainMenu #MainMenuOnline #layout-tile-base-container { background-size: 60px 60px; background-position-x: left 6px; background-position-y: bottom 12px; }
+/* His agent beside height, reputation and character; from when until when his contract runs, above the wage. */
+#PlayerReport.panel #FMWAgentName, #PlayerReport.panel #FMWAgentTerms { display: flex; }
+#PlayerReport.panel #FMWTerm { display: flex; margin-left: 0px; margin-bottom: 2px; }
+#PlayerReport.panel .fwn-paid #secondary-text { display: none; }
+
+/* Nation and club of the home-grown rows: the game has a cell of its own for each, with other letters and another room at the end. */
+#PlayerReport.panel #FMWFeet #FMWHomeNations *, #PlayerReport.panel #FMWFeet #FMWHomeClubs * { padding-right: 0px; margin-right: 0px; font-size: 15px; }
+#PlayerReport.panel #FMWFeet #FMWHomeNations .margin-right-global-gap-small, #PlayerReport.panel #FMWFeet #FMWHomeClubs .margin-right-global-gap-small { margin-right: 6px; }
+#PlayerReport.panel #FMWFeet #FMWHomeNations .fwn-name, #PlayerReport.panel #FMWFeet #FMWHomeClubs .fwn-name { font-size: 14px; }
+
+/* Numbers another plugin (Attribute Growth) puts before the arrow of an attribute: it measures on the screen, and the page is drawn at three quarters. */
+#PlayerReport.panel #FM27AttributeGrowth-Delta { translate: -14px 0px; }

@@ -17,17 +17,57 @@ namespace FM27Browser
         {
             if (!on || root == null || root.panel == null) { if (set.Count > 0) { foreach (var e in set.Values) try { Free(e); } catch { } set.Clear(); } return; }
             if (!Look.Turn(ref next, Look.Old ? 0.05f : 0.2f)) return; var page = Look.Up(root, "PlayerReport"); if (page == null) { set.Clear(); return; }
-            var sheet = page.Q("PlayerAttributesBlock", (string)null); if (sheet == null) return; Rect? main = null; VisualElement card = null;
+            var sheet = page.Q("PlayerAttributesBlock", (string)null); if (sheet == null) return; try { Told(sheet); } catch (Exception e) { Core.L.LogWarning("hidden: " + e.Message); } Rect? main = null; VisualElement card = null;
             foreach (var x in new[] { sheet.Q((string)null, "player-attributes-block-min-width"), sheet.Q("frames-player-attributes-standard-and-min", (string)null), Mid(sheet) }) if (x != null && Seen(x) && x.resolvedStyle.position == Position.Absolute) { main = x.worldBound; card = x; break; }
-            if (main == null || !(main.Value.width > 100f)) return; var m = main.Value; var row = new List<VisualElement>(); foreach (string n in Small) { var t = page.Q(n, (string)null); if (t != null && Seen(t)) row.Add(t); }
+            if (main == null || !(main.Value.width > 100f)) return; var m = main.Value; var row = new List<VisualElement>(); VisualElement season = null, career = null; Slots(page, sheet, row, ref season, ref career);
             if (row.Count > 0)
             {
                 float k = Scale(row[0]), gap = 14f * k, w = (m.width - gap * (row.Count - 1)) / row.Count;
-                for (int i = 0; i < row.Count; i++) { float x = m.x + i * (w + gap); Put(row[i].Q("TileBindingExpect", (string)null), x, w); Put(row[i].Q("GridElementControls", (string)null), x, w); }
+                for (int i = 0; i < row.Count; i++) { float x = m.x + i * (w + gap); Put((Ours(row[i]) ? row[i].Q("TileBindingExpect", (string)null) : null) ?? Room(row[i]), x, w); Change(row[i], x, w); Low(row[i]); }
             }
-            var season = page.Q("PlayerSeasonStats", (string)null); var games = season == null ? null : Body(season); if (games != null) { Put(games, m.x, m.width); Tall(card, games.worldBound.y - m.y); }
-            var facts = sheet.Q("InfoBlockFrame", (string)null); var career = page.Q("CareerStats", (string)null); if (facts == null || career == null || !Seen(facts) || !Seen(career)) return;
-            var f = facts.worldBound; Put(Body(career), f.x, f.width); Put(career.Q("GridElementControls", (string)null), f.x, f.width);
+            var games = season == null ? null : season.name == "PlayerSeasonStats" ? Body(season) : Room(season); if (games != null) { Put(games, m.x, m.width); if (season.name != "PlayerSeasonStats") { games.style.top = Length.Percent(-105); Low(season, false); } Tall(card, games.worldBound.y - m.y); card.EnableInClassList("fwn-tall", card.layout.height > 636f); }
+            var facts = sheet.Q("InfoBlockFrame", (string)null); if (facts == null || career == null || !Seen(facts) || !Seen(career)) return;
+            var f = facts.worldBound; var past = career.name == "CareerStats" ? Body(career) : Room(career); Put(past, f.x, f.width); if (past != null && facts.resolvedStyle.position == Position.Absolute && past.worldBound.y > f.y) Tall(facts, past.worldBound.y - f.y); Change(career, f.x, f.width); if (career.name != "CareerStats") Low(career, false); Fit(page, sheet, facts);
+        }
+        // The player may put other tiles in these places (the arrow in the corner of a tile), and a tile carries the name of what it shows. So they are taken by their order on the
+        // game's grid: the last two are the season and the career (the wider one is the season, in the smallest arrangement it comes last), the rest are the small ones.
+        static void Slots(VisualElement page, VisualElement sheet, List<VisualElement> small, ref VisualElement season, ref VisualElement career)
+        {
+            var grid = sheet; while (grid != null && !grid.ClassListContains("si-tile")) grid = grid.hierarchy.parent; grid = grid?.hierarchy.parent; if (grid == null) return; var all = new List<VisualElement>();
+            for (int i = 0; i < grid.hierarchy.childCount; i++) { var t = grid.hierarchy[i]; if (t.ClassListContains("si-tile") && t.name != "PlayerAttributesBlock" && Seen(t)) all.Add(t); }
+            all.Sort((a, b) => a.layout.x.CompareTo(b.layout.x)); int n = all.Count; if (n < 3) return; float W(VisualElement e) => e.style.width.value.value; bool turned = W(all[n - 1]) > W(all[n - 2]) + 1f; career = all[turned ? n - 2 : n - 1]; season = all[turned ? n - 1 : n - 2]; for (int i = 0; i < n - 2; i++) small.Add(all[i]);
+        }
+        // A tile in another place than its own: what the rules do to its inside is meant for its own place, so there it only fills the tile. A tile keeps its name until the page is opened again, so what it shows is asked as well.
+        static void Low(VisualElement t, bool small = true)
+        {
+            if (!small && Ours(t) || t.name == "CareerStats") Fill(t.Q("TileBindingExpect", (string)null)); var b = Body(t); if (b != null && ((b.name ?? "").EndsWith("-season") || t.name == "CareerStats")) Fill(b);
+        }
+        static void Fill(VisualElement e)
+        {
+            if (e == null) return; var s = e.style; if (set.ContainsKey(e.Pointer) && s.right.keyword == StyleKeyword.Undefined && s.top.keyword == StyleKeyword.Undefined && s.top.value.value == 0f) return;
+            s.top = 0; s.left = 0; s.right = 0; s.width = StyleKeyword.Auto; s.minWidth = 0; s.maxWidth = StyleKeyword.None; s.marginLeft = 0; s.marginRight = 0; s.translate = new Translate(0, 0); set[e.Pointer] = e;
+        }
+        // In the narrowest windows the cards end behind the edge of the screen: the page is drawn a little smaller there.
+        static void Fit(VisualElement page, VisualElement sheet, VisualElement facts)
+        {
+            var box = page.Q("content-container", (string)null); if (box == null || !(box.layout.width > 1f)) return; float k = Scale(box), to = page.worldBound.xMax, one = Scale(page), need = (facts.worldBound.xMax - box.worldBound.x) / k + 10f, room = (to - box.worldBound.x) / one;
+            if (!(need > 100f) || !(room > 100f)) return; float now = k / one, want = Mathf.Min(0.785f, room / need); if (Mathf.Abs(want - now) < 0.004f || want < 0.6f) return;
+            if (want > 0.784f) { box.style.scale = StyleKeyword.Null; box.style.height = StyleKeyword.Null; } else { box.style.scale = new Scale(new Vector3(want, want, 1f)); box.style.height = Length.Percent(100f / want); } set[box.Pointer] = box;
+        }
+        static bool Ours(VisualElement t) => Array.IndexOf(Small, t.name) >= 0;
+        static VisualElement Room(VisualElement t) => t.Q((string)null, "grid-element--Tile");
+        // The rules hide the arrow, for without the plugin a tile that is changed loses its place.
+        static void Change(VisualElement t, float x, float w) { var e = t.Q("GridElementControls", (string)null); if (e == null) return; Put(e, x, w); if (e.style.visibility.keyword != StyleKeyword.Undefined || e.style.visibility.value != Visibility.Visible) { e.style.visibility = Visibility.Visible; set[e.Pointer] = e; } }
+        // The tab with the hidden attributes stays empty in a career for which the game does not tell them: then they are looked up (Secret) and written into it.
+        static Asking.Q who; static VisualElement asked; static float askedAt;
+        static void Told(VisualElement sheet)
+        {
+            var tab = sheet.Q("FMWHidden", (string)null); var none = tab?.Q("FMWHiddenNone", (string)null); if (none == null || !UiFind.Visible(tab) || !Secret.Always && none.resolvedStyle.display == DisplayStyle.None && !(asked != null && asked.Pointer == none.Pointer)) return;
+            float now = Time.realtimeSinceStartup; uint id = 0; if (who != null && double.TryParse(who.Text, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double f)) id = (uint)f;
+            if (who == null || asked == null || asked.Pointer != none.Pointer || now - askedAt > 1f) { if (asked == null || asked.Pointer != none.Pointer) id = 0; var src = Asking.Source(tab, "Person"); if (src != null) { var old = who; who = Asking.Ask(tab, src, "UniqueId"); Asking.Drop(old); asked = none; askedAt = now; } }
+            if (id == 0) return; var s = Secret.Get(id, now); var why = none.Q("FMWHiddenWhy", (string)null); if (why != null) why.style.display = s == null ? DisplayStyle.Flex : DisplayStyle.None; if (s == null) return;
+            void Write(string name, int n) { var e = tab.Q(name, (string)null); var t = (e?.Q("badge-text", (string)null) ?? e)?.TryCast<TextElement>(); string w = n.ToString(); if (t != null && t.text != w) t.text = w; }
+            Write("FMWValueCA", s.Now); Write("FMWValuePA", s.Most); foreach (var x in s.Of) Write("FMWValue" + x.Key, x.Value);
         }
         static VisualElement Mid(VisualElement sheet) { var s = sheet.Q((string)null, "frames-player-attributes-full-block-size-mid-player-attributes-property-3-compact"); if (s == null) return null; for (int i = 0; i < s.hierarchy.childCount; i++) if (s.hierarchy[i].ClassListContains("bindable-switch-element")) return s.hierarchy[i]; return null; }
         static bool Seen(VisualElement e) => e.layout.width > 1f && e.resolvedStyle.display == DisplayStyle.Flex;
@@ -39,7 +79,7 @@ namespace FM27Browser
             var p = e?.hierarchy.parent; if (p == null || !(p.layout.width > 0f)) return; float k = Scale(p); if (!(k > 0.05f)) return; float l = (x - p.worldBound.x) / k, w = width / k; var s = e.style;
             if (set.ContainsKey(e.Pointer) && s.left.keyword == StyleKeyword.Undefined && Mathf.Abs(s.left.value.value - l) < 0.6f && Mathf.Abs(s.width.value.value - w) < 0.6f) return;
             if (e.resolvedStyle.position != Position.Absolute) { s.position = Position.Absolute; s.top = 0; s.height = Length.Percent(100); }
-            s.left = l; s.right = StyleKeyword.Auto; s.width = w; s.minWidth = 0; s.maxWidth = StyleKeyword.None; s.marginLeft = 0; s.marginRight = 0; set[e.Pointer] = e;
+            s.left = l; s.right = StyleKeyword.Auto; s.width = w; s.minWidth = 0; s.maxWidth = StyleKeyword.None; s.marginLeft = 0; s.marginRight = 0; s.translate = new Translate(0, 0); set[e.Pointer] = e;
         }
         // The attributes end where the season begins.
         static void Tall(VisualElement e, float height)
@@ -47,6 +87,6 @@ namespace FM27Browser
             float k = Scale(e), h = height / k - 9f; if (!(h > 200f)) return; var s = e.style; if (s.height.keyword == StyleKeyword.Undefined && Mathf.Abs(s.height.value.value - h) < 0.6f) return;
             s.height = h; s.bottom = StyleKeyword.Auto; set[e.Pointer] = e;
         }
-        static void Free(VisualElement e) { var s = e.style; s.position = StyleKeyword.Null; s.bottom = s.top = s.left = s.right = s.width = s.height = s.minWidth = s.maxWidth = s.marginLeft = s.marginRight = StyleKeyword.Null; }
+        static void Free(VisualElement e) { e.RemoveFromClassList("fwn-tall"); var s = e.style; s.visibility = StyleKeyword.Null; s.translate = StyleKeyword.Null; s.scale = StyleKeyword.Null; s.position = StyleKeyword.Null; s.bottom = s.top = s.left = s.right = s.width = s.height = s.minWidth = s.maxWidth = s.marginLeft = s.marginRight = StyleKeyword.Null; }
     }
 }

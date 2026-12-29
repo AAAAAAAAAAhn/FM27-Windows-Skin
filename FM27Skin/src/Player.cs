@@ -73,9 +73,13 @@ namespace FM27Browser
             var roles = Child(main); var attrs = Child(field); info = Child(info); if (roles == null || attrs == null || info == null) return false;
             var tiles = new List<(VisualElement E, Rect Was)>(); var grid = block.hierarchy.parent; for (int i = 0; i < grid.hierarchy.childCount; i++) { var t = grid.hierarchy[i]; if (t.layout.width > 40f && t.resolvedStyle.display != DisplayStyle.None && (t.Pointer == block.Pointer || t.layout.y > block.layout.y + 100f)) tiles.Add((t, t.layout)); }
             if (tiles.Count < 3) return false;
-            v.Block = block; v.Roles = roles; v.Attrs = attrs; v.Info = info; v.Season = v.Career = null; v.Tiles.Clear(); v.Tiles.AddRange(tiles); v.Low.Clear();
-            foreach (var t in tiles) { if (t.E.Pointer == block.Pointer) continue; if (t.E.name == "PlayerSeasonStats") v.Season = t.E; else if (t.E.name == "CareerStats") v.Career = t.E; else v.Low.Add(t.E); }
-            string[] order = { "PlayerForm", "PlayerTrainingOverview", "Happiness", "FItness" }; int Rank(VisualElement e) { int i = Array.IndexOf(order, e.name); return i < 0 ? 9 : i; } v.Low.Sort((x, y) => Rank(x).CompareTo(Rank(y))); return true;
+            v.Block = block; v.Roles = roles; v.Attrs = attrs; v.Info = info; v.Season = v.Career = null; var had = new List<(VisualElement E, Rect Was)>(v.Tiles); v.Tiles.Clear(); v.Tiles.AddRange(tiles); v.Low.Clear();
+            // A tile has the name of what it shows, and the player may show something else in its place: so the places go by their order on the game's grid, small ones, season, career.
+            float X((VisualElement E, Rect Was) t) { int i = had.FindIndex(h => h.E.Pointer == t.E.Pointer); return i < 0 ? t.Was.x : had[i].Was.x; }
+            float Wide((VisualElement E, Rect Was) t) { int i = had.FindIndex(h => h.E.Pointer == t.E.Pointer); return i < 0 ? t.Was.width : had[i].Was.width; }
+            var row = tiles.FindAll(t => t.E.Pointer != block.Pointer); row.Sort((a, b) => X(a).CompareTo(X(b))); int n = row.Count;
+            if (n < 4) { foreach (var t in row) if (t.E.name == "PlayerSeasonStats") v.Season = t.E; else if (t.E.name == "CareerStats") v.Career = t.E; else v.Low.Add(t.E); return true; }
+            bool turned = Wide(row[n - 1]) > Wide(row[n - 2]) + 1f; v.Career = row[turned ? n - 2 : n - 1].E; v.Season = row[turned ? n - 1 : n - 2].E; for (int i = 0; i < n - 2; i++) v.Low.Add(row[(i + 2) % (n - 2)].E); return true;  // form and training first
         }
 
         static void Put(VisualElement e, float x, float y, float w, float h)
@@ -111,7 +115,9 @@ namespace FM27Browser
         static void Fix(VisualElement e, float w) { var s = e.style; if (Off(s.width, w)) s.width = w; if (Off(s.minWidth, w)) s.minWidth = w; if (Off(s.maxWidth, w)) s.maxWidth = w; }
         static bool Off(StyleLength now, float want) => now.keyword != StyleKeyword.Undefined || now.value.unit != LengthUnit.Pixel || Mathf.Abs(now.value.value - want) > 0.4f;
 
-        const float Side = 352f, Gap = 12f, Edge = 16f, Pad = 14f, WideAt = 1660f, HighAt = 880f, List = 452f;
+        const float Side = 352f, Gap = 12f, Edge = 16f, Pad = 14f, WideAt = 1660f, HighAt = 880f;
+        // A goalkeeper has more in the third column: his card is higher.
+        static float List(View v) { var k = v.Attrs.Q("Goalkeeper", (string)null); return k != null && k.layout.width > 60f && UiFind.Visible(k) ? 482f : 452f; }
         // Four columns: who he is | attributes, season, state | chart, positions, roles | strengths, facts, career. Below the size they need, the whole screen is drawn smaller.
         static void Layout(View v)
         {
@@ -126,21 +132,28 @@ namespace FM27Browser
             if (v.Area.hierarchy.IndexOf(v.Header) != v.Area.hierarchy.childCount - 1) v.Header.BringToFront(); Put(v.Header, Edge, Edge, Side, full); Large(v); Picture(v, full);
             At(v.Block, x0, Edge, W - Edge - x0, full);
 
-            float top = 12f, attrs = midW - Pad * 2f, headH = top + List + 6f, rest = full - headH - Gap * (v.Low.Count > 0 ? 2 : 1), statH = v.Low.Count > 0 ? Mathf.Floor(rest / 2f) : rest;
+            float top = 12f, attrs = midW - Pad * 2f, list = List(v), headH = top + list + 6f, rest = full - headH - Gap * (v.Low.Count > 0 ? 2 : 1), statH = v.Low.Count > 0 ? Mathf.Floor(rest / 2f) : rest;
             Keep(v); Others(v, true); foreach (var e in new[] { v.Attrs, v.Roles, v.Info }) if (Off(e.style.minWidth, 0f)) { e.style.minWidth = 0; e.style.maxWidth = StyleKeyword.None; }
-            Put(v.Attrs, Pad, top, attrs, List); Columns(v, attrs);
+            Put(v.Attrs, Pad, top, attrs, list); Columns(v, attrs);
             if (v.Season != null) At(v.Season, x0, Edge + headH + Gap, midW, statH);
             float lowY = Edge + headH + Gap + (v.Season == null ? 0f : statH + Gap), lowH = H - Edge - lowY, lowW = v.Low.Count == 0 ? 0f : (midW - Gap * (v.Low.Count - 1)) / v.Low.Count;
             for (int i = 0; i < v.Low.Count; i++) At(v.Low[i], x0 + i * (lowW + Gap), lowY, lowW, lowH);
 
-            float rolesH = Mathf.Min(520f, full - 300f), chartH = full - rolesH - Gap, bx = x2 - x0, fx = x3 - x0;
+            float rolesH = Mathf.Clamp(full * 0.42f, 370f, 470f), moreH = Mathf.Clamp(full * 0.2f, 154f, 214f), chartH = full - rolesH - moreH - Gap * 2f, bx = x2 - x0, fx = x3 - x0;
             Put(v.Chart, x2 + Pad, Edge + 12f + TabRow + 6f, chartW - Pad * 2f, chartH - 20f - TabRow - 6f); Hidden(v, x2 + Pad, Edge + 12f, chartW - Pad * 2f, chartH - 20f); Put(v.Roles, bx + Pad, chartH + Gap + 12f, chartW - Pad * 2f, rolesH - 24f);
-            float pointsH = 232f, careerH = v.Career == null ? 0f : 184f, infoY = pointsH + Gap, infoH = full - infoY - (careerH > 0 ? careerH + Gap : 0f);
-            Put(v.Points, x3 + Pad, Edge + 12f, factW - Pad * 2f, pointsH - 20f); Put(v.Info, fx + Pad, infoY + 12f, factW - Pad * 2f, infoH - 24f);
+            float careerH = v.Career == null ? 0f : 152f, infoH = full - (careerH > 0 ? careerH + Gap : 0f);
+            Words(v); Put(v.Info, fx + Pad, 12f, factW - Pad * 2f, infoH - 24f);
             if (v.Career != null) At(v.Career, x3, H - Edge - careerH, factW, careerH);
 
-            Plate(v, 0, x0, Edge, midW, headH); Plate(v, 1, x2, Edge, chartW, chartH); Plate(v, 2, x2, Edge + chartH + Gap, chartW, rolesH); Plate(v, 3, x3, Edge, factW, pointsH); Facts(v, x3, Edge + infoY, factW, infoH);
+            Plate(v, 0, x0, Edge, midW, headH); Plate(v, 1, x2, Edge, chartW, chartH); Plate(v, 2, x2, Edge + chartH + Gap, chartW, rolesH); Plate(v, 3, x2, H - Edge - moreH, chartW, moreH); Standing(v, x2 + Pad, H - Edge - moreH + 10f, chartW - Pad * 2f, moreH - 18f); Facts(v, x3, Edge, factW, infoH);
             Veil(v.Chart, hiddenTab || v.Seen == null); Veil(v.Points, v.Seen == null);
+        }
+        // The strong and weak points stand at the top of the card of the facts, as on the page of the resource skin.
+        static void Words(View v)
+        {
+            var at = v.Info.Q("InfoBlockHeaderFrame", (string)null); var p = at?.hierarchy.parent; if (p == null || v.Points.hierarchy.parent != null && v.Points.hierarchy.parent.Pointer == p.Pointer) return;
+            v.Points.RemoveFromHierarchy(); p.hierarchy.Insert(p.hierarchy.IndexOf(at), v.Points); var s = v.Points.style; s.alignSelf = Align.Stretch; s.flexGrow = 1; s.flexShrink = 1; s.flexBasis = 0; s.minHeight = 0; s.marginTop = 0; s.marginBottom = 8; s.overflow = Overflow.Hidden;
+            var t = v.Info.Q("PlayerTraitsFrameList", (string)null); if (t != null) { var q = t.style; q.flexGrow = 0; q.flexShrink = 0; q.flexBasis = StyleKeyword.Auto; q.height = 106; q.overflow = Overflow.Hidden; }
         }
         // Parts inside may say of themselves that they are visible (numbers of other plugins do), so what is put away is also made see-through.
         static void Veil(VisualElement e, bool away)
@@ -225,7 +238,7 @@ namespace FM27Browser
         }
         static VisualElement NameRow(View v) { var mine = v.Places == null || v.Places.hierarchy.parent == null ? null : v.Places.hierarchy.parent.hierarchy.parent; var col = mine == null ? null : mine.hierarchy.parent; int at = col == null ? 0 : col.hierarchy.IndexOf(mine); return at > 0 ? col.hierarchy[at - 1] : null; }
         static void NoPlaces(View v) { if (v.Places == null) return; if (v.Places.hierarchy.parent != null && v.Places.hierarchy.parent.hierarchy.parent != null) v.Places.hierarchy.parent.hierarchy.parent.style.marginTop = StyleKeyword.Null; var cell = v.Places.hierarchy.parent; v.Places.RemoveFromHierarchy(); if (cell != null && cell.hierarchy.childCount > 0) cell.hierarchy[0].style.display = StyleKeyword.Null; v.Places = null; v.Where = null; }
-        static void Bare(View v) { NoWeb(v); NoReport(v); NoDeal(v); NoFigures(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
+        static void Bare(View v) { NoWeb(v); NoReport(v); NoDeal(v); NoFigures(v); NoStanding(v); v.Chart.RemoveFromHierarchy(); v.Points.RemoveFromHierarchy(); if (v.Info != null) { var t = v.Info.Q("PlayerTraitsFrameList", (string)null); if (t != null) { var q = t.style; var n = StyleKeyword.Null; q.flexGrow = n; q.flexShrink = n; q.flexBasis = n; q.height = n; q.overflow = n; } } for (int i = 0; i < v.Plates.Length; i++) { if (v.Plates[i] != null) v.Plates[i].RemoveFromHierarchy(); v.Plates[i] = null; } if (v.Ground != null) { v.Ground.RemoveFromHierarchy(); v.Ground = null; } }
 
         // A player without a photo gets the head-and-shoulders picture.
         static void Photo(View v)
@@ -246,7 +259,7 @@ namespace FM27Browser
             var draw = new VisualElement { pickingMode = PickingMode.Ignore }; draw.style.flexGrow = 1; draw.style.flexBasis = 0; draw.style.alignSelf = Align.Stretch; c.Add(draw); v.Draw = draw;
             draw.generateVisualContent = DelegateSupport.ConvertDelegate<Il2CppSystem.Action<MeshGenerationContext>>(new Action<MeshGenerationContext>(m => { try { Draw(v, m, draw.layout.width, draw.layout.height); } catch { } }));
             for (int i = 0; i < Field.Length; i++) { var t = Ui.Text(Field[i].Name, 12); t.name = "axis" + i; t.style.position = Position.Absolute; t.style.width = 76; t.style.height = 30; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.whiteSpace = WhiteSpace.Normal; draw.Add(t); Css.Apply(t, true); }
-            var cols = new VisualElement { name = "FMWindowsPoints", pickingMode = PickingMode.Ignore }; v.Points = cols; frame.Add(cols);
+            var cols = new VisualElement { name = "FMWindowsPoints", pickingMode = PickingMode.Ignore }; v.Points = cols;
             for (int k = 0; k < 2; k++)
             {
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.flexShrink = 0; col.style.marginBottom = 5; cols.Add(col);

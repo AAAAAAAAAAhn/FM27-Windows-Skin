@@ -1,6 +1,8 @@
 """Changes a screen template of the game: finds elements, adds texts of our own bound to the game's values."""
 import struct, copy, zlib
 
+WHEN = 'd52cf0b2ba55c764b9ecda52092aa257'   # the game's function that compares a whole number
+IS, AT_LEAST = 2, 3
 TEXT = 'aeb3536b8c3b6e64b8690d740a14587c'   # the game's function that writes a text with values in it
 
 
@@ -17,8 +19,9 @@ def put(x, name, v):
 def arg(kind, body): k = kind.encode(); b = bytes([len(k)]) + k + body; return struct.pack('<I', len(b)) + b
 def word(s): s = s.encode(); assert len(s) < 128; return bytes([len(s)]) + s
 def written(form, path, kind):
-    """The arguments of TEXT: the text and the one value that goes into it."""
-    return b'\x02' + arg('SI.VisualScripting.StringVisualArg', b'\x01' + word(form)) + arg('SI.VisualScripting.StructListVisualArg`1[SI.Bindable.TranslationArg]', b'\x01\x01' + word(path) + b'\x01' + word('1') + b'\x01' + word(kind) + b'\0')
+    """The arguments of TEXT: the text and the value that goes into it, or a list of paths for several of one kind (#1, #2)."""
+    all = path if isinstance(path, list) else [path]
+    return b'\x02' + arg('SI.VisualScripting.StringVisualArg', b'\x01' + word(form)) + arg('SI.VisualScripting.StructListVisualArg`1[SI.Bindable.TranslationArg]', bytes([len(all)]) + b''.join(b'\x01' + word(p) + b'\x01' + word(str(i + 1)) + b'\x01' + word(kind) + b'\0' for i, p in enumerate(all)))
 
 
 class Template:
@@ -61,4 +64,10 @@ class Template:
         e = self.add(parent, 'SI.Bindable.SIText', name, classes, None, like_in); d = self.values(e); put(d, 'DebugDisplay', ''); put(d, 'TextBinding_UxmlAttributeFlags', b'\x01'); t = field(d, 'TextBinding'); f = field(t, 'm_visualFunction')
         put(t, 'm_kind', i32(2 if form else 1)); put(field(t, 'm_direct'), 'Path', [('m_path', '' if form else path)])
         put(field(f, 'm_target'), 'm_guid', TEXT if form else ''); put(field(field(f, 'm_inputs'), 'm_variable'), 'm_argumentBytes', written(form, path or 'Person.Height', kind or 'number') if form else b''); return e
+    def when(self, parent, name, classes, path, how, number, like, donor):
+        """A box that shows only while the number at the path is equal to (IS), or not below (AT_LEAST), this one. like: an SIVisible of the donor."""
+        e = self.add(parent, '', name, classes, None, donor, like=like); d = self.values(e); put(d, 'pickingMode', i32(1)); put(d, 'InvertDirectBinding', b'\0'); put(d, 'StyleClassToApplyOnVisible', ''); b = field(d, 'Binding'); f = field(b, 'm_visualFunction')
+        put(b, 'm_kind', i32(2)); put(field(b, 'm_direct'), 'Path', [('m_path', '')]); put(field(f, 'm_target'), 'm_guid', WHEN)
+        put(field(field(f, 'm_inputs'), 'm_variable'), 'm_argumentBytes', b'\x04' + arg('SI.VisualScripting.EnumVisualArg`1[SI.VisualScripting.GeneralVisualFunction+ComparisonOperator]', i32(how)) + arg('SI.VisualScripting.Int32VisualArg', i32(number))
+            + arg('SI.Bindable.BindingKeyVisualArg', b'\0') + arg('SI.VisualScripting.GenericVisualArg`1[SI.Bindable.BindingPath]', b'\x01' + word(path))); return e
     def done(self): self.b.close(self.o, self.v)

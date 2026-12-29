@@ -28,8 +28,11 @@ namespace FM27Browser
         }
         static BindingSubsystem Net => SI.Core.GameSubsystems.Get<BindingSubsystem>();
 
-        public static void Tick(VisualElement root, bool on)
+        // tired: only the fatigue. The screens of the resource skin have the others as they are, but the fatigue only in steps of five.
+        static bool just;
+        public static void Tick(VisualElement root, bool on, bool tired = false)
         {
+            if (tired != just) { just = tired; if (signs.Count > 0) Clear(); }
             float now = Time.realtimeSinceStartup; if (now < next) return; next = now + 0.25f;
             if (!on || root == null || root.panel == null) { if (signs.Count > 0) Clear(); return; }
             if (Look.Turn(ref scan, 0.75f)) Scan(root);
@@ -46,8 +49,8 @@ namespace FM27Browser
         }
         static void Take(VisualElement e, bool anywhere = false)
         {
-            if (signs.ContainsKey(e.Pointer) || Level(e, out int kind) < 0) return; VisualElement box = null; bool cell = anywhere; var u = e; for (int i = 0; i < 14 && u != null && !cell; i++, u = u.hierarchy.parent) { cell = u.ClassListContains("streamed-table__cell"); if (cell) box = u; } if (!cell) return;
-            var t = Ui.Text("", 13); t.name = "FMWindowsNumber"; t.pickingMode = PickingMode.Ignore; var s = t.style; s.position = Position.Absolute; s.left = -10; s.right = -10; s.top = -4; s.bottom = -4; s.paddingLeft = 0; s.paddingRight = 0; s.marginLeft = 0; s.marginRight = 0; s.unityTextAlign = TextAnchor.MiddleCenter; s.overflow = Overflow.Visible; s.textOverflow = TextOverflow.Clip; s.visibility = Visibility.Visible; e.Add(t); if (!anywhere) Css.Apply(t, true);  // the bold font of the skin is not drawn in the row of players during a match
+            if (signs.ContainsKey(e.Pointer) || Level(e, out int kind) < 0 || just && kind != 3) return; VisualElement box = null; bool cell = anywhere; var u = e; for (int i = 0; i < 14 && u != null && !cell; i++, u = u.hierarchy.parent) { cell = u.ClassListContains("streamed-table__cell"); if (cell) box = u; } if (!cell) return;
+            var t = Ui.Text("", 13); t.name = "FMWindowsNumber"; t.pickingMode = PickingMode.Ignore; var s = t.style; s.position = Position.Absolute; s.left = -10; s.right = -10; s.top = -4; s.bottom = -4; s.paddingLeft = 0; s.paddingRight = 0; s.marginLeft = 0; s.marginRight = 0; s.unityTextAlign = TextAnchor.MiddleCenter; s.overflow = Overflow.Visible; s.textOverflow = TextOverflow.Clip; s.visibility = Visibility.Visible; e.Add(t); if (!anywhere) Css.Apply(t, !just);  // the other numbers of the resource skin are not bold; the bold font of the skin is not drawn in the row of players during a match
             signs[e.Pointer] = new Sign { Icon = e, Text = t, Kind = kind, Cell = box, Row = anywhere };
         }
         // The step of the sign (of 5, 7 or 20), or -1 when it is none of them.

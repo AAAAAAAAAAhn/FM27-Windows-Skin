@@ -40,9 +40,9 @@ namespace FM27Browser
         static void Press(VisualElement e, Action act, Color rest) { e.pickingMode = PickingMode.Position; e.style.backgroundColor = rest; hits.Add((e, act, rest)); }
         static void Head(string t, float gap = 0) { var l = Say(page, t, 14, Ink, true); l.style.marginTop = gap; l.style.marginBottom = 8; }
 
-        static VisualElement Card(string title, string note, VisualElement end, Action act)
+        static VisualElement Card(string title, string note, VisualElement end, Action act, VisualElement into = null)
         {
-            var r = Box(true); r.style.minHeight = 62; r.style.marginBottom = 6; Ui.Pad(r, 18, 8); Ui.Radius(r, 9); Ui.Border(r, Theme.Line); r.style.backgroundColor = Plate; page.Add(r);
+            var r = Box(true); r.style.minHeight = 62; r.style.marginBottom = 6; Ui.Pad(r, 18, 8); Ui.Radius(r, 9); Ui.Border(r, Theme.Line); r.style.backgroundColor = Plate; (into ?? page).Add(r);
             var c = Box(); c.style.flexGrow = 1; c.style.flexShrink = 1; r.Add(c); Say(c, title, 14, Ink); if (note != null) { var n = Say(c, note, 12, Soft); n.style.marginTop = 3; } if (end != null) { end.style.marginLeft = 16; r.Add(end); }
             if (act != null) Press(r, act, Plate); return r;
         }
@@ -61,7 +61,7 @@ namespace FM27Browser
         }
 
         // What the page shows can also be changed elsewhere, by a key or a menu.
-        static string shows; static string Now => Desk.Side + Core.DeskStyle.Value + (Core.Pins.Value == "") + Core.Enabled.Value + Core.DeskEnabled.Value + Core.Updates.Value + Core.SideBar.Value + Core.HomeNew.Value + Core.GameChart.Value + Core.ShowNumbers.Value + Aside.Based;
+        static string shows; static string Now => Desk.Side + Core.DeskStyle.Value + (Core.Pins.Value == "") + Core.Enabled.Value + Core.DeskEnabled.Value + Core.Updates.Value + Core.SideBar.Value + Core.HomeNew.Value + Core.GameChart.Value + Core.ShowNumbers.Value + Core.ShowClock.Value + Core.ShowDate.Value + Aside.Based;
 
         // ---- the window's content
         static void Fill()
@@ -104,10 +104,13 @@ namespace FM27Browser
         }
         static void Taskbar()
         {
-            Head("모양"); var a = Box(true); a.style.marginBottom = 20; page.Add(a); bool dock = Desk.IsDock; int at = Desk.Side;
+            Head("모양"); var a = Box(true); a.style.flexShrink = 0; a.style.marginBottom = 12; page.Add(a); bool dock = Desk.IsDock; int at = Desk.Side;
             Look(a, "작업 표시줄", !dock, at, false, () => { if (Desk.IsDock) Desk.SwapStyle(); Fill(); }); Look(a, "Dock", dock, at, true, () => { if (!Desk.IsDock) Desk.SwapStyle(); Fill(); });
-            Head("위치"); var b = Box(true); b.style.marginBottom = 20; page.Add(b); for (int i = 0; i < 4; i++) { int k = i; Look(b, Desk.Sides[i], at == i, i, dock, () => { Desk.SetSide(k); Fill(); }); }
-            Head("고정한 앱"); Card("처음 배치로 되돌리기", Core.Pins.Value == "" ? "지금 처음 배치입니다. 앱을 끌어서 순서를 바꾸거나 오른쪽 클릭으로 고정할 수 있습니다." : "직접 고정한 앱과 순서를 지우고 처음 상태로 돌립니다.", null, () => { Desk.ResetPins(); Fill(); });
+            Head("위치"); var b = Box(true); b.style.flexShrink = 0; b.style.marginBottom = 12; page.Add(b); for (int i = 0; i < 4; i++) { int k = i; Look(b, Desk.Sides[i], at == i, i, dock, () => { Desk.SetSide(k); Fill(); }); }
+            Head("시계와 날짜"); var t = Box(true); t.style.flexShrink = 0; page.Add(t);
+            void Half(string name, bool on, Action act) { var r = Card(name, null, Features.Switch(on), () => { act(); Fill(); }, t); r.style.flexGrow = 1; r.style.flexBasis = 0; r.style.minHeight = 48; if (name == "시계") r.style.marginRight = 10; }
+            Half("시계", Core.ShowClock.Value, () => Desk.SetClock(!Core.ShowClock.Value, Core.ShowDate.Value)); Half("날짜", Core.ShowDate.Value, () => Desk.SetClock(Core.ShowClock.Value, !Core.ShowDate.Value));
+            Head("고정한 앱", 8); Card("처음 배치로 되돌리기", Core.Pins.Value == "" ? "지금 처음 배치입니다. 앱을 끌어서 순서를 바꾸거나 오른쪽 클릭으로 고정할 수 있습니다." : "직접 고정한 앱과 순서를 지우고 처음 상태로 돌립니다.", null, () => { Desk.ResetPins(); Fill(); });
         }
 
         // ---- every frame

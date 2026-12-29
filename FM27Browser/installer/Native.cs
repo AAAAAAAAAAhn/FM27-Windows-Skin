@@ -30,6 +30,7 @@ class Native
     }
     static bool Ours(string k, Bundle b)
     {
+        if (k == "tiles") return Screens.Stands(b);
         var names = new[] { "PlayerReportFootednessBlock", "PlayerNameButton", "PlayerConditionIconCell", "EmbeddedDataStyleSheet" };
         return b.Objects.Where(o => names.Contains(b.Name(o))).Any(o => k == "letters" ? B.Has(b.Get(o), "</color>") : B.Has(b.Get(o), "FMWNumber") || B.Has(b.Get(o), "FMWFace"));
     }

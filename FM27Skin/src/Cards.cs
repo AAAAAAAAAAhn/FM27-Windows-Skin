@@ -31,6 +31,8 @@ namespace FM27Browser
             float now = Time.realtimeSinceStartup; if (!Look.Turn(ref next, 0.25f)) return;
             if (!on || root == null || root.panel == null) { if (painted) { foreach (var c in cards) Clear(c); cards.Clear(); painted = false; first = IntPtr.Zero; } return; }
             var one = root.Q("tile-pending-state", (string)null); if (one == null) { cards.Clear(); first = IntPtr.Zero; return; }
+            // The changed screen files bring the colours themselves when the resource skin is chosen.
+            if (Aside.Based && one.Q("FMWSubject", (string)null) != null) { foreach (var c in cards) Clear(c); cards.Clear(); painted = false; first = IntPtr.Zero; return; }
             if (one.Pointer != first || now > scan || cards.Exists(c => c.El.panel == null))
             {
                 first = one.Pointer; scan = now + 3f; cards.Clear();
