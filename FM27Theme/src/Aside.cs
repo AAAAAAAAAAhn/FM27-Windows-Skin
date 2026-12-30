@@ -19,11 +19,16 @@ namespace FM27Browser
         static readonly List<StyleSheet> held = new List<StyleSheet>(); static bool covered; static float next, choose; static string wanted; static StyleSheet letters; static VisualElement lettersOn; static FM.Lattice.LatticeSubsystem lattice;
 
         static string Sign(StyleSheet s, int rule) { try { return s != null && s.rules != null && s.rules.Length > rule ? s.rules[rule].complexSelectors[0].selectors[0].parts[0].value : null; } catch { return null; } }
-        static VisualElement Root { get { var d = UiFind.Docs().Find(x => x.gameObject.name == "MainUIDocument"); return d == null ? null : d.rootVisualElement; } }
+        public static bool Main_(StyleSheet s) => Sign(s, 0) == Main;
+        static VisualElement Root { get { var d = UiFind.Main(); return d == null ? null : d.rootVisualElement; } }
 
         public static void Hook(Harmony h) => h.Patch(AccessTools.Method(typeof(FM.Lattice.LatticeSubsystem), "ApplySelectedSkin"), prefix: new HarmonyMethod(typeof(Aside), nameof(Chosen)));
         // Another skin was chosen in the preferences: what was held belongs to the old one.
         public static void Chosen(FM.Lattice.LatticeSubsystem __instance) { lattice = __instance; held.Clear(); next = 0f; }
+
+        // The resource skin comes up a few seconds after the game's first screen. Until then the plugin put its whole theme on, only to take it off again, which made every start 2 seconds
+        // longer. So when it was in use the last time, the theme waits for it: until the start screen is there, or 40 seconds.
+        static bool known; public static bool Waiting => !known && Core.Stood.Value;
 
         // True when something changed: the skin was chosen or left, or another of its themes.
         public static bool Tick()
@@ -31,9 +36,12 @@ namespace FM27Browser
             float now = Time.realtimeSinceStartup; if (wanted != null && now > choose) { string w = wanted; wanted = null; try { lattice?.SelectSkin(w); } catch (Exception e) { Core.L.LogWarning("skin: " + e.Message); } }
             if (now < next) return false; next = now + 0.25f; var root = Root; if (root == null) return false; bool on = false; string look = Look;
             for (int i = 0; i < root.styleSheets.count; i++) { var s = root.styleSheets[i]; if (Sign(s, 0) != Main) continue; on = true; string t = Sign(s, 1) ?? ""; foreach (var k in Looks) if (t == "fm-windows-" + k.ToLowerInvariant()) look = k; }
+            if (on) known = true; else if (!known && (now > 40f || root.Q("MainMenu", (string)null) != null)) known = true; if (known && Core.Stood.Value != on) Core.Stood.Value = on;
             bool changed = on != Based || on && look != Look; if (on != Based) since = now; Based = on; Look = look; if (changed) Core.L.LogInfo(on ? "Resource skin " + look + ": the screens are left to it" : "No resource skin");
             Cover(root); return changed;
         }
+        // Another font was chosen.
+        public static void Fresh() { if (lettersOn != null) try { lettersOn.styleSheets.Remove(letters); } catch { } lettersOn = null; letters = null; }
         public static void Letters() { var root = Root; if (root != null) Letters(root, Based && Core.DeskEnabled.Value); }
 
         // ---- the side bar

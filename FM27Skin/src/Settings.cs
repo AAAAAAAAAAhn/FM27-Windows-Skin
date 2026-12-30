@@ -9,7 +9,7 @@ namespace FM27Browser
     // to the taskbar, maximised and closed the same way. On the left the sections, on the right what belongs to the chosen one.
     public static class Settings
     {
-        static readonly string[] Names = { "색상", "작업 표시줄", "화면", "탭과 창", "업데이트와 정보" };
+        static readonly string[] Names = { "색상", "글꼴", "배경화면", "작업 표시줄", "화면", "탭과 창", "업데이트와 정보" };
         const float Wide = 980f, High = 640f, Nav = 214f;
         static Win win; static VisualElement body, side, page; static int section; static float again; static bool typing;
         static readonly List<(VisualElement El, Action Do, Color Base)> hits = new List<(VisualElement, Action, Color)>(); static int over = -1, down = -1;
@@ -61,7 +61,7 @@ namespace FM27Browser
         }
 
         // What the page shows can also be changed elsewhere, by a key or a menu.
-        static string shows; static string Now => Desk.Side + Core.DeskStyle.Value + (Core.Pins.Value == "") + Core.Enabled.Value + Core.DeskEnabled.Value + Core.Updates.Value + Core.SideBar.Value + Core.HomeNew.Value + Core.GameChart.Value + Core.ShowNumbers.Value + Core.ShowClock.Value + Core.ShowDate.Value + Aside.Based;
+        static string shows; static string Now => Desk.Side + Core.DeskStyle.Value + (Core.Pins.Value == "") + Core.Enabled.Value + Core.DeskEnabled.Value + Core.Updates.Value + Core.SideBar.Value + Core.HomeNew.Value + Core.GameChart.Value + Core.ShowNumbers.Value + Core.ShowClock.Value + Core.ShowDate.Value + Aside.Based + Core.UseFont.Value + "/" + Core.TextSize.Value + "/" + Core.FontChoice.Value + Core.Wallpaper.Value + Core.MailPhoto.Value + "/" + Core.PlayerPhoto.Value + "/" + Core.PanelClear.Value + "/" + Taste.Turn;
 
         // ---- the window's content
         static void Fill()
@@ -77,17 +77,21 @@ namespace FM27Browser
             switch (section)
             {
                 case 0: page.Add(Picker.Build()); break;
-                case 1: Taskbar(); break;
-                case 2:
+                case 1: Letters(); break;
+                case 2: Walls(); break;
+                case 3: Taskbar(); break;
+                case 4:
                     if (Aside.Based) { var w = Say(page, "홈, 메시지, 선수 화면의 배치와 목록의 숫자는 게임 환경 설정에서 고른 FM Windows 스킨이 맡습니다.", 13, Soft).style; w.whiteSpace = WhiteSpace.Normal; w.marginBottom = 16; }
                     else {
                     Toggle("홈 새 배치", "홈 화면을 세 칸 배치로 봅니다. 끄면 게임 원래 홈입니다.", Core.HomeNew.Value, () => Core.HomeNew.Value = !Core.HomeNew.Value);
                     Toggle("선수 목록 숫자 표시", "컨디션, 경기 감각, 사기를 아이콘 대신 숫자로 봅니다.", Core.ShowNumbers.Value, () => Core.ShowNumbers.Value = !Core.ShowNumbers.Value);
                     Toggle("스킨 능력 그래프", "선수 화면 그래프를 스킨의 일곱 항목으로 봅니다. 끄면 게임 원래 그래프입니다.", !Core.GameChart.Value, () => Core.GameChart.Value = !Core.GameChart.Value); }
-                    Toggle("Pretendard 글꼴", "끄면 게임 글꼴을 씁니다. 게임을 다시 켜면 모두 바뀝니다.", Core.UseFont.Value, () => Core.UseFont.Value = !Core.UseFont.Value);
+                    Percent("수신함 사진 크기", "메시지 화면 왼쪽 위에 나오는 보낸 사람 사진입니다.", Taste.Mail, Taste.Least, Taste.Most, Taste.SetMail);
+                    Percent("선수 프로필 사진 크기", "선수 화면 왼쪽의 큰 사진입니다. 100%가 카드에 들어가는 가장 큰 크기입니다.", Taste.Player, Taste.LeastPlayer, Taste.MostPlayer, Taste.SetPlayer);
+                    Toggle("경기 중 다른 플러그인 단추 숨기기", "톡, 단톡방, 스태프 단추를 경기 중에만 감춥니다. 경기가 끝나면 다시 나옵니다.", Core.QuietMatch.Value, () => Core.QuietMatch.Value = !Core.QuietMatch.Value);
                     Toggle("시작 로고", "게임을 켤 때 FM Windows 로고를 보여 줍니다.", Core.ShowSplash.Value, () => Core.ShowSplash.Value = !Core.ShowSplash.Value);
                     break;
-                case 3:
+                case 5:
                     Toggle("탭과 창", "화면을 탭으로 나누거나 창으로 띄웁니다.  " + Core.ToggleKey.Value, Core.Enabled.Value, () => Features.SetTabs(!Core.Enabled.Value));
                     Toggle("새 탭을 뒤에서 열기", "Ctrl+클릭한 화면을 새 탭에 열고 지금 화면에 머무릅니다.", Core.Background.Value, () => Core.Background.Value = !Core.Background.Value);
                     Toggle("사이드바 남기기", "스킨을 껐을 때 최대화한 창이 다른 스킨의 사이드바를 가리지 않습니다.", Core.SideBar.Value, () => Core.SideBar.Value = !Core.SideBar.Value);
@@ -101,6 +105,52 @@ namespace FM27Browser
                     break;
             }
             try { Ui.ApplyFont(body); } catch { }
+        }
+        // ---- the font, the wallpaper and the picture above the messages
+        static int fontPage = -1, wallPage = -1; static string fontWas, wallWas; const int FontsAt = 15, WallsAt = 8;
+        static VisualElement Button(VisualElement into, string text, Action act, bool can = true)
+        {
+            var e = Box(); var q = e.style; q.height = 34; q.justifyContent = Justify.Center; q.alignItems = Align.Center; q.flexShrink = 0; q.marginRight = 8; Ui.Pad(e, 15, 0); Ui.Radius(e, 8); Ui.Border(e, Theme.Line); Say(e, text, 13, can ? Ink : Soft); if (can) Press(e, act, Plate); else e.style.opacity = 0.45f; into.Add(e); return e;
+        }
+        static VisualElement Grid() { var g = Box(true); g.style.flexWrap = Wrap.Wrap; g.style.alignItems = Align.FlexStart; g.style.alignContent = Align.FlexStart; g.style.marginRight = -10; g.style.flexShrink = 0; page.Add(g); return g; }
+        static VisualElement Tile(VisualElement into, bool on, float width, float high, Action act)
+        {
+            var c = Box(); c.style.width = Length.Percent(width); c.style.height = high; c.style.paddingRight = 10; c.style.paddingBottom = 8; var i = Box(); i.style.flexGrow = 1; Ui.Radius(i, 9); Ui.Border(i, on ? Theme.Accent : Theme.Line); if (on) i.style.borderBottomWidth = 3; c.Add(i); into.Add(c); Press(i, act, Plate); return i;
+        }
+        static void Foot(string add, bool font, string folder, int at, int pages, Action<int> turn)
+        {
+            var f = Box(true); f.style.marginTop = 8; f.style.flexShrink = 0; page.Add(f); Button(f, add, () => Taste.Add(font)); Button(f, "폴더 열기", () => Taste.Open(folder)); var n = Say(f, Taste.Note, 12.5f, Ink); n.style.flexGrow = 1; n.style.flexShrink = 1;
+            if (pages > 1) { Button(f, "‹", () => { turn(at - 1); Fill(); }, at > 0); var t = Say(f, (at + 1) + " / " + pages, 13, Soft); t.style.marginRight = 8; Button(f, "›", () => { turn(at + 1); Fill(); }, at < pages - 1).style.marginRight = 0; }
+        }
+        static void Letters()
+        {
+            Fonts.Look(); var all = Fonts.All ?? new List<Fonts.Family>(); string now = Core.UseFont.Value + Core.FontChoice.Value + all.Count; int pages = Mathf.Max(1, (all.Count + 2 + FontsAt - 1) / FontsAt);
+            if (fontPage < 0 || fontWas != now) { fontWas = now; int k = all.FindIndex(Taste.Uses); fontPage = k < 0 ? 0 : (k + 2) / FontsAt; } fontPage = Mathf.Clamp(fontPage, 0, pages - 1);
+            Percent("글자 크기", "모든 화면의 글자를 키우거나 줄입니다. 크게 하면 긴 글자가 잘릴 수 있습니다.", Taste.Letters, Taste.LeastText, Taste.MostText, Taste.SetText, 5); var g = Grid();
+            for (int i = fontPage * FontsAt; i < Mathf.Min(all.Count + 2, (fontPage + 1) * FontsAt); i++)
+            {
+                var f = i > 1 ? all[i - 2] : null; bool on = f != null ? Taste.Uses(f) : i == 0 ? Taste.FontTitle == "" : Taste.FontTitle == null; string set = f != null ? f.Text : i == 0 ? "" : null; var c = Tile(g, on, 33.33f, 74, () => { if (!on) { Taste.SetFont(set); } Fill(); }); Ui.Pad(c, 14, 0); c.style.justifyContent = Justify.Center;
+                var t = Say(c, f != null ? f.Title : i == 0 ? "Pretendard" : "게임 글꼴", 16, Ink); var n = Say(c, i == 0 ? "기본" : i == 1 ? "스킨 글꼴을 쓰지 않습니다" : f.Added ? "직접 추가한 글꼴" : "가나다 라마바 Abc 0123", 12, Soft); n.style.marginTop = 3; foreach (var l in new[] { t, n }) { l.style.overflow = Overflow.Hidden; l.style.textOverflow = TextOverflow.Ellipsis; }
+                UnityEngine.TextCore.Text.FontAsset face = null; try { face = i == 0 ? Css.Font("Pretendard-Medium.ttf!") : f != null ? Css.Load(f.Plain.Path, f.Plain.Index, 40, 512) : null; } catch { } if (face != null) foreach (var l in new[] { t, n }) l.style.unityFontDefinition = new StyleFontDefinition(FontDefinition.FromSDFFont(face));
+            }
+            if (Fonts.All == null) Say(page, "이 컴퓨터의 글꼴을 찾는 중입니다", 13, Soft); Foot("글꼴 파일 추가", true, Fonts.Folder, fontPage, pages, k => fontPage = k);
+        }
+        static void Walls()
+        {
+            var all = Taste.Files(); var l = new List<string> { "" }; if (!Aside.Based) l.Add("Game"); l.AddRange(all); string now = Core.Wallpaper.Value; int at = l.FindIndex(x => x.Equals(now, StringComparison.OrdinalIgnoreCase)); if (at < 0) at = 0; int pages = (l.Count + WallsAt - 1) / WallsAt;
+            if (wallPage < 0 || wallWas != now) { wallWas = now; wallPage = at / WallsAt; } wallPage = Mathf.Clamp(wallPage, 0, pages - 1);
+            Percent("패널 투명도", "화면의 칸을 비치게 해서 배경이 보이게 합니다. 메뉴와 창은 그대로입니다.", Taste.Clear, 0, Taste.MostClear, Taste.SetClear, 10, 0); var g = Grid();
+            for (int i = wallPage * WallsAt; i < Mathf.Min(l.Count, (wallPage + 1) * WallsAt); i++)
+            {
+                string f = l[i]; bool on = i == at; var c = Tile(g, on, 25f, 138, () => { if (!on) Taste.SetWall(f); Fill(); }); Ui.Pad(c, 7, 7); var v = Box(); v.style.height = 88; Ui.Radius(v, 6); v.style.overflow = Overflow.Hidden; v.style.backgroundColor = new Color(0f, 0f, 0f, 0.25f); v.style.backgroundSize = new StyleBackgroundSize(new BackgroundSize(BackgroundSizeType.Cover)); c.Add(v);
+                v.style.backgroundPositionX = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center)); v.style.backgroundPositionY = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center));
+                if (f == "") v.style.backgroundImage = new StyleBackground(Ui.Tex("wallpaper.jpg")); else if (f != "Game") Taste.Small(f, v); var t = Say(c, f == "" ? "기본 배경" : f == "Game" ? "게임 원래 배경" : System.IO.Path.GetFileNameWithoutExtension(f), 12.5f, Ink, on); t.style.marginTop = 7; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.overflow = Overflow.Hidden; t.style.textOverflow = TextOverflow.Ellipsis;
+            }
+            Foot("사진 추가", false, Taste.Pictures, wallPage, pages, k => wallPage = k);
+        }
+        static void Percent(string title, string note, int n, int least, int most, Action<int> set, int step = 10, int usual = 100)
+        {
+            var b = Box(true); void Set(int v) { set(v); Fill(); } b.style.flexShrink = 0; if (n != usual) Button(b, "기본값", () => Set(usual)); Button(b, "−", () => Set(n - step), n > least); var t = Say(b, n + "%", 14, Ink, true); t.style.width = 50; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.marginRight = 8; Button(b, "+", () => Set(n + step), n < most).style.marginRight = 0; var card = Card(title, note, b, null); var words = card.hierarchy[0]; words.style.flexBasis = 0; words.style.overflow = Overflow.Hidden; words.hierarchy[1].style.whiteSpace = WhiteSpace.Normal;
         }
         static void Taskbar()
         {
@@ -118,7 +168,7 @@ namespace FM27Browser
         public static bool Free(Vector2 p) => Mine(p) && !Desk.MenuOpen;
         public static void Tick()
         {
-            if (win == null) return; Windows.Keep(win); if (again > 0 && Time.realtimeSinceStartup > again || section > 0 && !win.Min && shows != Now) Fill(); bool t = Shown && Picker.Typing; if (t != typing) { typing = t; KeyGuard.Block(t); }
+            if (win == null) return; Windows.Keep(win); if (Shown && !win.Min) { if (section == 2) Taste.Watch(); else if (section == 1) Taste.WatchFonts(); } if (again > 0 && Time.realtimeSinceStartup > again || section > 0 && !win.Min && shows != Now) Fill(); bool t = Shown && Picker.Typing; if (t != typing) { typing = t; KeyGuard.Block(t); }
             // Put away it can only be found again on a bar; without one the button is not there.
             var way = Desk.Shown || Bar.Shown ? DisplayStyle.Flex : DisplayStyle.None; if (win.BMin.style.display != way) win.BMin.style.display = way; if (win.Min && way == DisplayStyle.None && !Home.Shown) Open(section);
             var m = UnityEngine.InputSystem.Mouse.current; if (m == null) return; var p = Ui.ToPanel(m.position.ReadValue()); int k = !Bar.Busy && Free(p) ? At(p) : -1; if (k == over) return;

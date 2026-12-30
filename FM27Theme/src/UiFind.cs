@@ -30,11 +30,11 @@ namespace FM27Browser
             return r;
         }
         // The game's own document. Looking through all objects takes several milliseconds, so it is remembered while it is on the screen.
-        static UIDocument main;
+        static UIDocument main; static float again;
         public static UIDocument Main()
         {
             if (!FM27Browser.Look.Old) try { if (main != null && main.isActiveAndEnabled && main.rootVisualElement != null && main.rootVisualElement.panel != null) return main; } catch { }
-            main = Docs().Find(x => x.gameObject.name == "MainUIDocument"); return main;
+            if (Time.realtimeSinceStartup < again) return null; main = Docs().Find(x => x.gameObject.name == "MainUIDocument"); if (main == null) again = Time.realtimeSinceStartup + 0.2f; return main;
         }
         static float Order(UIDocument d) => (d.panelSettings != null ? d.panelSettings.sortingOrder * 1000f : 0f) + d.sortingOrder;
 

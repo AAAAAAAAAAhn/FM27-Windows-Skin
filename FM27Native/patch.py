@@ -89,6 +89,21 @@ def term(b, all):
         mark(cell, 'fwn-paid'); t.move(cell, box); t.done()
 
 
+MONEY = (('Transfer', '이적 자금', 'club.TransferBudget'), ('Left', '남은 급여 예산 (주당)', 'club.RemainingWageBudget'), ('Wages', '현재 급여 지출 (주당)', 'club.CurrentWageSpending'), ('Balance', '구단 잔고', 'club.OverallBalance'), ('Status', '재정 상태', 'club.FinancialStatus.DisplayValue'))
+def money(b, all):
+    """On the page of a club, below the line about it: what it can spend, what it pays and what it has. Small windows have a page without that column: there it stands above the transfers."""
+    for page in ('ClubSiteBlock', 'ClubSiteBlockMidRes'):
+        t = Template(b, page); small = page != 'ClubSiteBlock'; view = t.data('TransferHistory') if small else t.by[num(field(field(t.data('ClubInfoText')[2], 'm_Parent'), 'rid'))]
+        kids = [num(k[0][1]) for k in field(view[2], 'm_Children')]; after = t.by[kids[1 if small else kids.index(t.data('ClubInfoText')[0]) + 1]]
+        box = t.box(view, 'FMWMoney', [HIDE, 'column-direction-normal', 'align-self-stretch', 'greyed-out-background-colour', 'sitiles-padding', 'report-states-card-states-save-load-generic', 'margin-bottom-12'], after)
+        t.text(box, 'FMWMoneyTitle', ['heading-xsmall-14px'], form='구단 재정', path=MONEY[0][2])   # a text waits for its value, so the names go by one of the club
+        for i, n, path in MONEY:
+            r = t.box(box, 'FMWMoney' + i, ['row-direction-normal', 'align-self-stretch', 'fwn-row']); t.text(r, 'FMWMoneyName' + i, QUIET + ['fwn-name'], form=n, path=path); w = VALUE + ['fwn-end']
+            if i == 'Status': t.text(r, 'FMWMoneyValue' + i, w, path=path)
+            else: t.text(r, 'FMWMoneyValue' + i, w, form='[%cash#1]', path=path, kind='cash')
+        t.done()
+
+
 def state(b, all):
     """Below the player's name: condition, sharpness and morale as numbers."""
     t = Template(b, 'report-player-banner-max'); like = Template(all['gameworld'], 'PlayerReportFootednessBlock'); box = t.box(t.data('report-player-banner-max'), 'FMWState', [HIDE, 'row-direction-normal', 'align-self-stretch'])
@@ -227,7 +242,7 @@ def stands(b): return any(num(field(field(c, 'm_maxSize'), 'x')) == 2 for o in b
 
 
 FILE = 'ui-visualtreeassets_assets_%svisualtreeassetpreload.bundle'
-SCREENS = {'gameworld': (feet, chart, words, more, pitch, shirts, pictured, numbers, subjects, tired, beside), 'global': (names, state, term, shirts, pictured, beside), 'tiles': (still,)}
+SCREENS = {'gameworld': (feet, chart, words, more, money, pitch, shirts, pictured, numbers, subjects, tired, beside), 'global': (names, state, term, shirts, pictured, beside), 'tiles': (still,)}
 LIGHT = {'letters': (ink,)}; WORK = {**SCREENS, **LIGHT}   # the last not with install.py dark
 def file(k): return 'ui-tileslayouts_assets_all.bundle' if k == 'tiles' else FILE % k if k in SCREENS else 'initscene-assets_assets_all.bundle'
 

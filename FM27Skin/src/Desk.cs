@@ -76,7 +76,7 @@ namespace FM27Browser
                 bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); bool off = matchDay && !day; matchDay = day; if (want || day) Strips(true); else if (off) Strips(false);
                 if (want || match || Home.Shown || day || Look.Up(root, "GameCreationBackground") != null) loading = false;
                 if (want) FindParts();
-                Wall(Aside.Based ? null : want ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : !inGame && Home.Shown ? "home.jpg" : day ? (string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value) : loading && Core.DeskEnabled.Value ? "wallpaper.jpg" : null);
+                string pic = string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value; Wall(Aside.Based ? null : want ? pic : !inGame && Home.Shown ? "home.jpg" : day ? pic : loading && Core.DeskEnabled.Value ? pic : null);
                 Waiting = day && apps.Count > 0 && Back() != null; bool stand = want || Waiting; career = want;
                 if (stand != Shown || (want && !parked)) Show(stand); else if (!stand && Away()) { menuBar = null; FindParts(); Show(false); }
                 if (Waiting) Clock(); else if (Shown) { Learn(); Collect(); if (built != null && blank == 0f && Stale()) { blank = now; tries = 0; } Clock(); try { Profile(); } catch (Exception e) { Core.L.LogWarning("profile: " + e.Message); stepUntil = 0; } }
@@ -162,16 +162,17 @@ namespace FM27Browser
             if (!Shown || !Upright) return; float w = Css.Area().x - Thick; foreach (string n in Bodies) { var e = Find(n); if (e == null) continue; var m = e.style; if (m.width.keyword == StyleKeyword.Undefined && Mathf.Abs(m.width.value.value - w) < 0.5f) continue; m.width = w; m.alignSelf = Align.Stretch; }
         }
         static readonly string[] Bodies = { "MenuBody", "ReportBody", "CardBody" };
+        static int wallCut;
         static void Wall(string want)
         {
             if (want == null) { if (wall != null) wall.RemoveFromHierarchy(); wall = null; wallUsed = null; return; }
-            if (wall != null && wall.panel != null && wallUsed == want) { var up = wall.hierarchy.parent; if (up.hierarchy[up.hierarchy.childCount - 1].Pointer != wall.Pointer) wall.BringToFront(); return; }
-            wallUsed = want; if (wall != null) wall.RemoveFromHierarchy(); wall = null;
+            if (wall != null && wall.panel != null && wallUsed == want && wallCut == Taste.Cuts) { var up = wall.hierarchy.parent; if (up.hierarchy[up.hierarchy.childCount - 1].Pointer != wall.Pointer) wall.BringToFront(); return; }
+            wallUsed = want; wallCut = Taste.Cuts; if (wall != null) wall.RemoveFromHierarchy(); wall = null;
             if (want.Equals("Game", StringComparison.OrdinalIgnoreCase)) return;
             var bg = Find("Background"); if (bg == null) return;
             wall = new VisualElement { name = "FM27DesktopWallpaper", pickingMode = PickingMode.Ignore }; var s = wall.style;
             s.position = Position.Absolute; Spread();
-            Texture2D t; try { t = Tex(want == "home.jpg" || File.Exists(want) ? want : "wallpaper.jpg"); } catch (Exception e) { Core.L.LogWarning("wallpaper: " + e.Message); t = Tex("wallpaper.jpg"); }
+            var t = want == "home.jpg" ? Tex(want) : Ui.WallTex();
             s.backgroundImage = new StyleBackground(t); s.backgroundSize = new StyleBackgroundSize(new BackgroundSize(BackgroundSizeType.Cover));
             s.backgroundPositionX = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center)); s.backgroundPositionY = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center));
             bg.Add(wall);

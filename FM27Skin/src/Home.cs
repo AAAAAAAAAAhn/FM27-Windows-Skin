@@ -193,6 +193,7 @@ namespace FM27Browser
     {
         static float born = -1, end = -1; static bool done; public static bool Done => done; static float menuSeen = -1;
         public static void Ready() { if (menuSeen < 0) menuSeen = Time.realtimeSinceStartup; }
+        static Texture2D ground, sign;  // held: the theme may turn while the logo stands, and painting both pictures anew takes a third of a second
         static readonly GUIStyle style = new GUIStyle();
         static void Fill(Rect r, Texture2D t) { style.normal.background = t; style.Draw(r, false, false, false, false); }
         public static void Draw()
@@ -200,11 +201,11 @@ namespace FM27Browser
             if (done || Event.current.type != EventType.Repaint) return;
             float now = Time.realtimeSinceStartup; if (born < 0) born = now;
             if (!Core.DeskEnabled.Value || !Core.ShowSplash.Value) { done = true; return; }
-            if (end < 0 && ((menuSeen > 0 && now > menuSeen + 0.8f && now > born + 3f) || now > born + 60f || (now > born + 2f && Keyboard.current != null && Keyboard.current.escapeKey.isPressed))) end = now;
-            float a = end < 0 ? Mathf.Clamp01((now - born) / 0.5f + 0.3f) : 1f - (now - end) / 0.6f; if (a <= 0) { done = true; return; }
-            float w = Screen.width, h = Screen.height, lw = w * 0.34f, lh = lw * 176f / 608f; GUI.depth = -1000;
-            GUI.color = new Color(1f, 1f, 1f, end < 0 ? 1f : a); float ch = Mathf.Max(h, w * 9f / 16f), cw = ch * 16f / 9f; Fill(new Rect((w - cw) / 2, (h - ch) / 2, cw, ch), Ui.Tex("wallpaper.jpg"));
-            GUI.color = new Color(1f, 1f, 1f, a); Fill(new Rect((w - lw) / 2, h * 0.44f - lh / 2, lw, lh), Ui.Logo());
+            if (end < 0 && ((menuSeen > 0 && now > menuSeen + 0.3f && now > born + 3f) || now > born + 60f || (now > born + 2f && Keyboard.current != null && Keyboard.current.escapeKey.isPressed))) end = now;
+            float a = end < 0 ? Mathf.Clamp01((now - born) / 0.5f + 0.3f) : 1f - (now - end) / 0.35f; if (a <= 0) { done = true; return; }
+            float w = Screen.width, h = Screen.height, lw = w * 0.34f, lh = lw * 176f / 608f; GUI.depth = -1000; if (ground == null) ground = Ui.Tex("wallpaper.jpg"); if (sign == null) sign = Ui.Logo();  // not ??=: a theme that turns destroys its old pictures, and only == sees that
+            GUI.color = new Color(1f, 1f, 1f, end < 0 ? 1f : a); float ch = Mathf.Max(h, w * 9f / 16f), cw = ch * 16f / 9f; Fill(new Rect((w - cw) / 2, (h - ch) / 2, cw, ch), ground);
+            GUI.color = new Color(1f, 1f, 1f, a); Fill(new Rect((w - lw) / 2, h * 0.44f - lh / 2, lw, lh), sign);
             // A bar with a light that runs along it.
             float bw = lw * 0.62f, bh = Mathf.Max(3f, h * 0.0035f), x = (w - bw) / 2, y = h * 0.62f, t = Mathf.Repeat(now - born, 1.6f) / 1.6f, sw = bw * 0.34f, sx = x - sw + (bw + sw) * t, l = Mathf.Max(x, sx), r = Mathf.Min(x + bw, sx + sw);
             GUI.color = Theme.Light ? new Color(0.10f, 0.30f, 0.60f, 0.20f * a) : new Color(1f, 1f, 1f, 0.18f * a); Fill(new Rect(x, y, bw, bh), Texture2D.whiteTexture);

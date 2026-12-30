@@ -50,7 +50,7 @@ namespace FM27Browser
         {
             var g = new Web(); var d = g.Draw = new VisualElement { name = "FMWindowsWeb", pickingMode = PickingMode.Ignore }; var s = d.style; s.position = Position.Absolute; s.left = 0; s.right = 0; s.top = 24; s.bottom = 0; s.display = DisplayStyle.None; v.Chart.Add(d);
             d.generateVisualContent = DelegateSupport.ConvertDelegate<Il2CppSystem.Action<MeshGenerationContext>>(new Action<MeshGenerationContext>(m => { try { Weave(g, m, d.layout.width, d.layout.height); } catch { } }));
-            for (int i = 0; i < 8; i++) { var t = g.Side[i] = Ui.Text("", 12); Tight(t); t.enableRichText = true; t.style.position = Position.Absolute; t.style.width = 76; t.style.height = 34; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.whiteSpace = WhiteSpace.Normal; d.Add(t); Css.Apply(t, true); }
+            for (int i = 0; i < 8; i++) { var t = g.Side[i] = Ui.Text("", Sizes.Fit(12)); Tight(t); t.enableRichText = true; t.style.position = Position.Absolute; t.style.width = 76; t.style.height = 34; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.whiteSpace = WhiteSpace.Normal; d.Add(t); Css.Apply(t, true); }
             var b = g.Chip = new VisualElement { name = "FMWindowsWebChip", pickingMode = PickingMode.Position }; var c = b.style; c.position = Position.Absolute; c.right = -4; c.bottom = -4; c.height = 22; c.paddingLeft = 7; c.paddingRight = 7; c.justifyContent = Justify.Center; c.backgroundColor = new Color(0.30f, 0.60f, 1f, 0.16f); Ui.Radius(b, 6); var l = g.Says = Ui.Text("", 11); Tight(l); l.style.color = Theme.C(new Color(0.80f, 0.87f, 0.97f, 1f)); b.Add(l); Css.Apply(l); v.Chart.Add(b); return g;
         }
         static void Weave(Web g, MeshGenerationContext m, float w, float h)

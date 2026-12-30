@@ -79,8 +79,7 @@ namespace FM27Browser
         // The wallpaper of the settings, or the one of the skin when that file is missing.
         public static Texture2D WallTex()
         {
-            string w = Core.Wallpaper.Value; if (string.IsNullOrEmpty(w) || !File.Exists(w)) return Tex("wallpaper.jpg");
-            try { return Tex(w); } catch { return Tex("wallpaper.jpg"); }
+            var t = Taste.Wall(); return t != null ? t : Tex("wallpaper.jpg");
         }
 
         public static void Each(VisualElement e, Action<VisualElement> f, int depth = 0, int max = 40) { if (e == null || depth > max) return; f(e); for (int i = 0; i < e.hierarchy.childCount; i++) Each(e.hierarchy[i], f, depth + 1, max); }
@@ -98,7 +97,7 @@ namespace FM27Browser
             s.borderTopColor = c; s.borderBottomColor = c; s.borderLeftColor = c; s.borderRightColor = c;
         }
         // The document default font has no Hangul, so borrow the font of a game text that shows some.
-        static VisualElement fontSource;
+        static VisualElement fontSource; public static void NoFont() => fontSource = null;
         public static void ApplyFont(VisualElement e)
         {
             if (Css.Apply(e)) return;

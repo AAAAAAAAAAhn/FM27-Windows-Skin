@@ -89,7 +89,7 @@ class Screens
         var s = new Screens(old);
         foreach (string k in Work)
         {
-            var b = s.all[k]; Action<Bundle>[] work = k == "gameworld" ? new Action<Bundle>[] { s.Feet, s.Chart, s.Words, s.More, s.Pitch, s.Shirts, s.Pictured, s.Numbers, s.Subjects, s.Tired, s.Beside } : k == "global" ? new Action<Bundle>[] { s.Names, s.State, s.Term, s.Shirts, s.Pictured, s.Beside } : k == "tiles" ? new Action<Bundle>[] { s.Still } : new Action<Bundle>[] { s.Ink };
+            var b = s.all[k]; Action<Bundle>[] work = k == "gameworld" ? new Action<Bundle>[] { s.Feet, s.Chart, s.Words, s.More, s.Money, s.Pitch, s.Shirts, s.Pictured, s.Numbers, s.Subjects, s.Tired, s.Beside } : k == "global" ? new Action<Bundle>[] { s.Names, s.State, s.Term, s.Shirts, s.Pictured, s.Beside } : k == "tiles" ? new Action<Bundle>[] { s.Still } : new Action<Bundle>[] { s.Ink };
             foreach (var w in work) w(b); string p = Path.Combine(to, FileOf(k)); b.Save(p);
             var c = new Bundle(p); if (c.Objects.Count != b.Objects.Count) throw new Bad("check of " + k);
             for (int i = 0; i < c.Objects.Count; i++) { var x = c.Objects[i]; var is_ = c.Get(x); if (x.Id != b.Objects[i].Id || !B.Same(is_, b.Get(b.Objects[i])) || b.New.ContainsKey(x.Id) && !B.Same(is_, c.Pack(x, c.Open(x)))) throw new Bad("check of " + k); }
@@ -179,6 +179,23 @@ class Screens
     }
     static readonly string[] Standing = { "Agreed", "약속한 출전 시간", "Person.FullContract.AgreedPlayingTime.DisplayValue", "Actual", "실제 출전 시간", "Person.ContextTeamContract.ActualPlayingTime.DisplayValue", "Rank", "팀 내 영향력", "Person.HierarchyInfluenceCategoryString",
         "Human", "나와의 관계", "Person.RelationshipWithHuman.RelationshipString", "Sale", "이적 상태", "Person.TransferStatusDetails.TransferStatusDescription.Text", "Suitors", "관심 구단 수", "Person.ActiveInterestedClubsCount", "Press", "언론 평가", "Person.MediaDescription" };
+    static readonly string[] Funds = { "Transfer", "이적 자금", "club.TransferBudget", "Left", "남은 급여 예산 (주당)", "club.RemainingWageBudget", "Wages", "현재 급여 지출 (주당)", "club.CurrentWageSpending", "Balance", "구단 잔고", "club.OverallBalance", "Status", "재정 상태", "club.FinancialStatus.DisplayValue" };
+    void Money(Bundle b)
+    {
+        foreach (string page in new[] { "ClubSiteBlock", "ClubSiteBlockMidRes" })
+        {
+            var t = new Template(b, page); bool small = page != "ClubSiteBlock"; var line = small ? null : t.Data("ClubInfoText"); var view = small ? t.Data("TransferHistory") : t.By[line.V.In("m_Parent").Id];
+            var kids = view.V.List("m_Children").Select(k => ((Fields)k).Id).ToList(); var after = t.By[kids[small ? 1 : kids.IndexOf(line.Id) + 1]];
+            var box = t.Box(view, "FMWMoney", L(Hide, "column-direction-normal", "align-self-stretch", "greyed-out-background-colour", "sitiles-padding", "report-states-card-states-save-load-generic", "margin-bottom-12"), after);
+            t.Text(box, "FMWMoneyTitle", L("heading-xsmall-14px"), "구단 재정", Funds[2]);
+            for (int i = 0; i < Funds.Length; i += 3)
+            {
+                string n = Funds[i]; var r = t.Box(box, "FMWMoney" + n, L("row-direction-normal", "align-self-stretch", "fwn-row")); t.Text(r, "FMWMoneyName" + n, Quiet("fwn-name"), Funds[i + 1], Funds[i + 2]); var w = Value; w.Add("fwn-end");
+                if (n == "Status") t.Text(r, "FMWMoneyValue" + n, w, null, Funds[i + 2]); else t.Text(r, "FMWMoneyValue" + n, w, "[%cash#1]", Funds[i + 2], "cash");
+            }
+            t.Done();
+        }
+    }
     void More(Bundle b)
     {
         var t = new Template(b, "PlayerAttributesLargeBlock"); var box = t.Box(t.Data("AttributeSpiderChartExpanded"), "FMWMore", L(Hide, "column-direction-normal")); t.Text(box, "FMWMoreTitle", L("body-sm-strong", "global-text-secondary"), "팀 내 상황");

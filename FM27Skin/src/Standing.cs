@@ -36,8 +36,8 @@ namespace FM27Browser
             var h = Ui.Text("팀 내 상황", 12.5f); Tight(h); h.style.height = 20; h.style.flexShrink = 0; h.style.color = grey; o.Add(h); Css.Apply(h, true);
             for (int i = 0; i < Standings.Length; i++)
             {
-                bool cell = i >= InCard; var r = Flat(!cell); var n = Ui.Text(Standings[i].Name, cell ? 12.5f : 13f); Tight(n); n.style.flexShrink = 0; n.style.color = grey; r.Add(n); Css.Apply(n);
-                var x = Ui.Text("…", 14); Tight(x); x.style.overflow = Overflow.Hidden; x.style.textOverflow = TextOverflow.Ellipsis; x.style.whiteSpace = WhiteSpace.NoWrap; r.Add(x); Css.Apply(x, !cell); g.Says.Add(x);
+                bool cell = i >= InCard; var r = Flat(!cell); var n = Ui.Text(Standings[i].Name, cell ? 12.5f : Sizes.Fit(13f)); Tight(n); n.style.flexShrink = 0; n.style.color = grey; r.Add(n); Css.Apply(n);
+                var x = Ui.Text("…", cell ? 14f : Sizes.Fit(14f)); Tight(x); x.style.overflow = Overflow.Hidden; x.style.textOverflow = TextOverflow.Ellipsis; x.style.whiteSpace = WhiteSpace.NoWrap; r.Add(x); Css.Apply(x, !cell); g.Says.Add(x);
                 if (cell) { r.name = "FMWindowsAgent"; r.style.width = Length.Percent(50); r.style.marginBottom = 6; n.style.marginBottom = 4; g.Cells.Add(r); }
                 else { r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.C(new Color(0.50f, 0.72f, 1f, 0.14f)); r.style.flexShrink = 0; x.style.flexGrow = 1; x.style.flexShrink = 1; x.style.flexBasis = 0; x.style.marginLeft = 10; x.style.unityTextAlign = TextAnchor.MiddleRight; o.Add(r); g.Rows.Add(r); }
             }

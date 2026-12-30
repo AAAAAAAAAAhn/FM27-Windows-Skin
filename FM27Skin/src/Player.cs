@@ -33,8 +33,9 @@ namespace FM27Browser
         public static void Tick(VisualElement root, bool on)
         {
             float now = Time.realtimeSinceStartup; if (on && root != null && root.panel != null) Press(root);
-            if (!on || root == null || root.panel == null) { if (views.Count > 0) { foreach (var v in views) Undo(v); views.Clear(); } if (roomed.Count > 0) { foreach (var e in roomed) if (e.panel != null) Natural(e); roomed.Clear(); } return; }
-            if (now > nextScan)
+            if (!on || root == null || root.panel == null) { Show(); if (views.Count > 0) { foreach (var v in views) Undo(v); views.Clear(); } if (roomed.Count > 0) { foreach (var e in roomed) if (e.panel != null) Natural(e); roomed.Clear(); } return; }
+            Cover(root, now);
+            if (now > nextScan || covered != null)
             {
                 nextScan = now + 0.15f; bool swept = false;
                 // The game builds the areas below the header anew when their room changes size or the player changes. They are taken over where they are;
@@ -52,6 +53,18 @@ namespace FM27Browser
             foreach (var v in views) if (v.Block.panel != null && v.Attrs.panel != null && v.Header.panel != null) try { if (v.Look != Theme.Seal && v.Chart.hierarchy.parent != null) { var f = v.Chart.hierarchy.parent; Bare(v); v.Seen = null; Panel(v, f); } Layout(v); Photo(v); Numbers(v); Reports(v); Deals(v); Beside(v); Spider(v); } catch (Exception e) { Core.L.LogWarning("player layout: " + e.Message); }
         }
 
+        // When the window changes its size the game lays the page out anew, three or four times, and its parts and ours stood in the wrong places meanwhile, one over the other.
+        // So the page stays unseen from the change until it keeps its size and everything is taken over again (Tiles.cs does the same beside a resource skin).
+        static VisualElement covered; static Vector2 screen, size; static int still; static float until, since;
+        static void Cover(VisualElement root, float now)
+        {
+            var to = new Vector2(Screen.width, Screen.height); bool turn = screen != Vector2.zero && screen != to; screen = to; if (covered == null && !turn) return;
+            var body = Look.Up(root, "ReportBody"); VisualElement page = null; for (int i = 0; body != null && i < body.hierarchy.childCount; i++) if (body.hierarchy[i].name == "PlayerReport") page = body.hierarchy[i]; body = page?.Q("CardContent", (string)null); if (body == null) { Show(); return; }  // the wallpaper hangs around it and stays
+            var r = page.worldBound; var at = new Vector2(r.width, r.height); still = turn || (at - size).sqrMagnitude > 4f ? 0 : still + 1; size = at; if (covered == null) { until = now + 4f; since = now; }
+            if (covered != null && (now > until || still > 2 && views.Exists(v => v.Panel.Pointer == page.Pointer && Whole(v)))) { if (Core.Debug.Value) Core.L.LogInfo("player: unseen for " + (now - since).ToString("0.0") + " s" + (now > until ? ", time over" : "")); Show(); return; }
+            if (covered != null && covered.Pointer != body.Pointer) Show(); if (covered == null) { covered = body; body.style.opacity = 0f; }
+        }
+        static void Show() { if (covered != null) try { covered.style.opacity = StyleKeyword.Null; } catch { } covered = null; }
         static bool Whole(View v) { if (v.Block.panel == null || v.Attrs.panel == null || v.Roles.panel == null || v.Info.panel == null) return false; foreach (var t in v.Tiles) if (t.E.panel == null) return false; return true; }
         static void Adopt(VisualElement p)
         {
@@ -218,7 +231,7 @@ namespace FM27Browser
             if (v.Banner == null || v.Banner.panel == null) { v.Banner = v.Header.Q("report-player-banner-max", (string)null); if (v.Banner != null) NoPlaces(v); } Places(v);
             if (v.PicFrame == null || v.PicFrame.panel == null || v.Pic == null || v.Pic.panel == null) { v.PicFrame = v.Header.Q("PersonPictureFrame", (string)null); v.Pic = v.Header.Q("PersonPicture", (string)null); } var f = v.PicFrame; var p = v.Pic; if (f == null || p == null) return; float side = Mathf.Clamp(h - 500f, 150f, Side - 2f);
             // What the card says below the photo comes first: the photo gives way so that the row at the foot stays free.
-            if (v.Banner != null && v.Banner.layout.height > 200f) side = Mathf.Clamp(Mathf.Round(h - v.Banner.layout.height - DealH - 24f), 180f, side); if (Mathf.Abs(side - f.style.height.value.value) < 3f) side = f.style.height.value.value;
+            if (v.Banner != null && v.Banner.layout.height > 200f) side = Mathf.Clamp(Mathf.Round(h - v.Banner.layout.height - DealH - 24f), 180f, side); side = Mathf.Round(side * Taste.Player / 100f); if (Mathf.Abs(side - f.style.height.value.value) < 3f) side = f.style.height.value.value;
             // The game writes a margin inside the frame on the element itself; it would push the photo to the right, past the edge of the card.
             if (Off(f.style.paddingLeft, 0f)) { f.style.paddingLeft = 0f; f.style.paddingRight = 0f; }
             if (Off(f.style.height, side)) f.style.height = side; float pic = side - 16f; if (Off(p.style.width, pic)) p.style.width = pic; if (Off(p.style.height, pic)) p.style.height = pic;
@@ -258,7 +271,7 @@ namespace FM27Browser
             v.Style = Ui.Text("", 16); v.Style.style.height = 24; v.Style.style.flexShrink = 0; v.Style.style.unityTextAlign = TextAnchor.MiddleCenter; c.Add(v.Style); Css.Apply(v.Style, true);
             var draw = new VisualElement { pickingMode = PickingMode.Ignore }; draw.style.flexGrow = 1; draw.style.flexBasis = 0; draw.style.alignSelf = Align.Stretch; c.Add(draw); v.Draw = draw;
             draw.generateVisualContent = DelegateSupport.ConvertDelegate<Il2CppSystem.Action<MeshGenerationContext>>(new Action<MeshGenerationContext>(m => { try { Draw(v, m, draw.layout.width, draw.layout.height); } catch { } }));
-            for (int i = 0; i < Field.Length; i++) { var t = Ui.Text(Field[i].Name, 12); t.name = "axis" + i; t.style.position = Position.Absolute; t.style.width = 76; t.style.height = 30; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.whiteSpace = WhiteSpace.Normal; draw.Add(t); Css.Apply(t, true); }
+            for (int i = 0; i < Field.Length; i++) { var t = Ui.Text(Field[i].Name, Sizes.Fit(12)); t.name = "axis" + i; t.style.position = Position.Absolute; t.style.width = 76; t.style.height = 30; t.style.unityTextAlign = TextAnchor.MiddleCenter; t.style.whiteSpace = WhiteSpace.Normal; draw.Add(t); Css.Apply(t, true); }
             var cols = new VisualElement { name = "FMWindowsPoints", pickingMode = PickingMode.Ignore }; v.Points = cols;
             for (int k = 0; k < 2; k++)
             {

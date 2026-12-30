@@ -9,7 +9,7 @@ namespace FM27Browser
     // Messages: who sent the open message stands above the list, a large picture with the names below it, and the message itself starts higher.
     public static class Inbox
     {
-        const float Pic = 260f, Room = 80f; const string Mark = "fmw-inbox";
+        const float Usual = 260f, Room = 80f; const string Mark = "fmw-inbox"; static float Part => Taste.Mail / 100f; static float Pic => Usual * Part;
         static VisualElement page, box, frame, stand, side; static SIImage photo; static Label name, role, title; static string look, shown; static float next, since; static long id = -1; static VisualElement sender; static readonly List<Asking.Q> asked = new List<Asking.Q>(); static bool waiting; static string job = ""; static int tries;
 
         public static void Tick(VisualElement root, bool on)
@@ -18,7 +18,7 @@ namespace FM27Browser
             if (page != null && (p == null || p.Pointer != page.Pointer || page.panel == null)) Undo(); if (p == null || p.panel == null) return;
             if (box == null || box.panel == null || look != Theme.Seal) { Undo(); var head = p.Q("MessagesList", (string)null)?.Q("Heading", (string)null) ?? p.Q("MessagesListSmall", (string)null)?.Q("Content", (string)null); if (head == null || head.hierarchy.parent == null) return; page = p; Make(head.hierarchy.parent); page.AddToClassList(Mark); }
             // On a narrow or low screen the picture leaves the names and the list their room.
-            float broad = box.layout.width, tall = page.layout.height, size = broad > 50f && tall > 50f ? Mathf.Round(Mathf.Clamp(Mathf.Min(broad * 0.62f, tall * 0.28f), 120f, Pic)) : Pic; if (Mathf.Abs(frame.style.width.value.value - size) > 1.5f) { frame.style.width = size; frame.style.height = size; box.style.height = size + Room; }
+            float broad = box.layout.width, tall = page.layout.height, size = broad > 50f && tall > 50f ? Mathf.Round(Mathf.Min(Mathf.Clamp(Mathf.Min(broad * 0.62f, tall * 0.28f), 120f, Usual) * Part, Mathf.Max(120f, Mathf.Min(broad * 0.92f, tall * 0.42f)))) : Pic; if (Mathf.Abs(frame.style.width.value.value - size) > 1.5f) { frame.style.width = size; frame.style.height = size; box.style.height = size + Room; }
             // While the pages turn there are two messages; the one in place counts.
             if (sender == null || sender.panel == null || !Here(sender)) { sender = null; var l = UQueryExtensions.Query(p, "SenderArea", (string)null).ToList(); for (int i = 0; i < l.Count; i++) if (Here(l[i])) sender = l[i]; }
             var see = sender != null ? DisplayStyle.Flex : DisplayStyle.None; if (box.style.display.keyword != StyleKeyword.Undefined || box.style.display.value != see) box.style.display = see; if (sender == null) { shown = null; return; }

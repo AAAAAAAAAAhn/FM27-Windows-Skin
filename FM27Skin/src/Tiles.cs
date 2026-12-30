@@ -15,8 +15,9 @@ namespace FM27Browser
 
         public static void Tick(VisualElement root, bool on)
         {
-            if (!on || root == null || root.panel == null) { if (set.Count > 0) { foreach (var e in set.Values) try { Free(e); } catch { } set.Clear(); } return; }
-            if (!Look.Turn(ref next, Look.Old ? 0.05f : 0.2f)) return; var page = Look.Up(root, "PlayerReport"); if (page == null) { set.Clear(); return; }
+            if (!on || root == null || root.panel == null) { Show(); if (set.Count > 0) { foreach (var e in set.Values) try { Free(e); } catch { } set.Clear(); } return; }
+            Cover(root);
+            if (covered.Count == 0 && !Look.Turn(ref next, Look.Old ? 0.05f : 0.2f)) return; var page = Look.Up(root, "PlayerReport"); if (page == null) { set.Clear(); return; }
             var sheet = page.Q("PlayerAttributesBlock", (string)null); if (sheet == null) return; try { Told(sheet); } catch (Exception e) { Core.L.LogWarning("hidden: " + e.Message); } Rect? main = null; VisualElement card = null;
             foreach (var x in new[] { sheet.Q((string)null, "player-attributes-block-min-width"), sheet.Q("frames-player-attributes-standard-and-min", (string)null), Mid(sheet) }) if (x != null && Seen(x) && x.resolvedStyle.position == Position.Absolute) { main = x.worldBound; card = x; break; }
             if (main == null || !(main.Value.width > 100f)) return; var m = main.Value; var row = new List<VisualElement>(); VisualElement season = null, career = null; Slots(page, sheet, row, ref season, ref career);
@@ -29,11 +30,27 @@ namespace FM27Browser
             var facts = sheet.Q("InfoBlockFrame", (string)null); if (facts == null || career == null || !Seen(facts) || !Seen(career)) return;
             var f = facts.worldBound; var past = career.name == "CareerStats" ? Body(career) : Room(career); Put(past, f.x, f.width); if (past != null && facts.resolvedStyle.position == Position.Absolute && past.worldBound.y > f.y) Tall(facts, past.worldBound.y - f.y); Change(career, f.x, f.width); if (career.name != "CareerStats") Low(career, false); Fit(page, sheet, facts);
         }
+        // When the window changes its size the game lays the page out anew, three or four times, and what is new is drawn once before it can be set in line: for a moment the career
+        // lay over the card beside it. So the tiles stay unseen from the change until the page keeps its size and they stand in their places.
+        static readonly List<VisualElement> covered = new List<VisualElement>(); static Vector2 screen, size; static int still; static float until;
+        static void Cover(VisualElement root)
+        {
+            var now = new Vector2(Screen.width, Screen.height); var page = Look.Up(root, "PlayerReport"); if (page == null || page.panel == null) { Show(); screen = now; size = Vector2.zero; return; }
+            var r = page.worldBound; var to = new Vector2(r.width, r.height); bool turn = screen != Vector2.zero && screen != now, grew = size != Vector2.zero && (size - to).sqrMagnitude > 4f; screen = now; size = to;
+            if (turn || grew) { still = 0; if (covered.Count == 0) until = Time.realtimeSinceStartup + 4f; } else if (covered.Count == 0) return; else still++;
+            if (still >= 2 && Set(page) || Time.realtimeSinceStartup > until) { Show(); return; }
+            var grid = Grid(page.Q("PlayerAttributesBlock", (string)null)); if (grid == null) return;
+            for (int i = 0; i < grid.hierarchy.childCount; i++) { var t = grid.hierarchy[i]; if (!t.ClassListContains("si-tile") || t.name == "PlayerAttributesBlock" || t.style.opacity.keyword == StyleKeyword.Undefined && t.style.opacity.value == 0f) continue; t.style.opacity = 0f; covered.Add(t); }
+        }
+        static void Show() { foreach (var t in covered) try { t.style.opacity = StyleKeyword.Null; } catch { } covered.Clear(); }
+        // Whether what the tiles of the season and the career show has been set in line.
+        static bool Set(VisualElement page) { foreach (string n in new[] { "PlayerSeasonStats", "CareerStats" }) { var t = page.Q(n, (string)null); if (t == null || !Seen(t)) continue; var b = Body(t); if (b == null || !set.ContainsKey(b.Pointer) && !(Room(t) is VisualElement m && set.ContainsKey(m.Pointer))) return false; } return true; }
+        static VisualElement Grid(VisualElement sheet) { while (sheet != null && !sheet.ClassListContains("si-tile")) sheet = sheet.hierarchy.parent; return sheet?.hierarchy.parent; }
         // The player may put other tiles in these places (the arrow in the corner of a tile), and a tile carries the name of what it shows. So they are taken by their order on the
         // game's grid: the last two are the season and the career (the wider one is the season, in the smallest arrangement it comes last), the rest are the small ones.
         static void Slots(VisualElement page, VisualElement sheet, List<VisualElement> small, ref VisualElement season, ref VisualElement career)
         {
-            var grid = sheet; while (grid != null && !grid.ClassListContains("si-tile")) grid = grid.hierarchy.parent; grid = grid?.hierarchy.parent; if (grid == null) return; var all = new List<VisualElement>();
+            var grid = Grid(sheet); if (grid == null) return; var all = new List<VisualElement>();
             for (int i = 0; i < grid.hierarchy.childCount; i++) { var t = grid.hierarchy[i]; if (t.ClassListContains("si-tile") && t.name != "PlayerAttributesBlock" && Seen(t)) all.Add(t); }
             all.Sort((a, b) => a.layout.x.CompareTo(b.layout.x)); int n = all.Count; if (n < 3) return; float W(VisualElement e) => e.style.width.value.value; bool turned = W(all[n - 1]) > W(all[n - 2]) + 1f; career = all[turned ? n - 2 : n - 1]; season = all[turned ? n - 1 : n - 2]; for (int i = 0; i < n - 2; i++) small.Add(all[i]);
         }

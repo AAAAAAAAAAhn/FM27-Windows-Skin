@@ -206,7 +206,13 @@
 
 /* Parts that only the changed screen files have (FM27Native): the tab of the hidden attributes beside the chart, and in the place of the feet
    their numbers, home-grown and the asking price. The files keep all of it hidden; it shows only here. */
-#FMWFeet, #FMWTabs > #TabButtons, #FMWCardFace, #FMWShirtFace { display: flex; }
+#FMWFeet, #FMWTabs > #TabButtons, #FMWCardFace, #FMWShirtFace, #FMWMoney { display: flex; }
+/* what the club can spend and has, on its page; small windows have it above the transfers, in lower rows */
+#FMWMoney { flex-grow: 0; flex-shrink: 0; height: auto; }
+#FMWMoneyTitle { margin-bottom: 6px; }
+#FMWMoney .fwn-row { height: 28px; border-top-width: 1px; border-top-color: #7DB6FF24; }
+#TransferHistory #FMWMoney .fwn-row { height: 23px; }
+#FMWMoney .fwn-end { -unity-text-align: middle-right; white-space: nowrap; }
 .fwn-game { display: none; }
 .fwn-row { height: 25px; align-items: center; flex-shrink: 0; }
 .fwn-column { flex-basis: 0; }

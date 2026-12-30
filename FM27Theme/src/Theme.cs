@@ -19,7 +19,7 @@ namespace FM27Browser
 
         public static bool Own => Mode == "Custom"; public static bool Light => Mode == "Light" || Own && Palette.Pale; public static bool Gray => Mode == "Dark";
         public static string Mode { get { if (Aside.Based) return Aside.Look; string m = Core.ThemeMode.Value; return m.Equals("Light", StringComparison.OrdinalIgnoreCase) ? "Light" : m.Equals("Dark", StringComparison.OrdinalIgnoreCase) ? "Dark" : m.Equals("Custom", StringComparison.OrdinalIgnoreCase) ? "Custom" : "Blue"; } }
-        static int turn; public static string Seal => Own ? "Custom" + turn : Mode;  // changes whenever something drawn in the old colours has to be made again
+        static int turn, dress; public static string Seal => (Own ? "Custom" + turn : Mode) + (dress > 0 ? "/" + dress : "");  // changes whenever something drawn in the old colours has to be made again
         public static string Title => Own ? "내 색상" : Light ? "라이트" : Gray ? "다크" : "블루";
         public static Color C(Color c) => Own ? Palette.Map(c, Palette.Kind.Any) : Light ? Flip(c) : Gray ? Ash(c) : c;
         public static void Swap() { string m = Mode; if (Aside.Based) { Aside.Choose(m == "Blue" ? "Light" : m == "Light" ? "Dark" : "Blue"); return; } Core.ThemeMode.Value = m == "Blue" ? "Light" : m == "Light" ? "Dark" : m == "Dark" && Palette.Made ? "Custom" : "Blue"; }
@@ -174,11 +174,14 @@ namespace FM27Browser
         static float hold, opened;
         static void Follow() { if (Aside.Based) { Accent = new Color(0.118f, 0.545f, 1f, 1f); used = null; } Ui.Forget(); turn++; next = 0f; Changed?.Invoke(); }
 
+        // The player chose another font or wallpaper: the same colours, but every sheet and everything drawn by the plugins is made again.
+        public static void Redress() { dress++; Aside.Fresh(); if (applied) Reload(); else Again(); next = 0f; Changed?.Invoke(); }
+
         public static void Tick(bool want)
         {
             if (Aside.Tick()) { Follow(); hold = Time.realtimeSinceStartup + 0.5f; }
             // First the other parts put the pages back, then the sheets change: that empties the style cache, and a place that is given up while it is empty keeps its old value.
-            if (Time.realtimeSinceStartup < hold) return; if (Aside.Based) want = false; Dye();
+            if (Time.realtimeSinceStartup < hold) return; if (Aside.Based || Aside.Waiting) want = false; Dye();
             // Never longer than three seconds: after a match one panel of the game stays unsettled for good.
             if (!Opening()) { opened = 0f; Aside.Letters(); } else if (opened == 0f) opened = Time.realtimeSinceStartup; else if (Time.realtimeSinceStartup - opened > 3f) Aside.Letters();
             float now = Time.realtimeSinceStartup; if (now < next) return; next = now + (fresh > 0 ? 0.15f : 0.5f);

@@ -93,7 +93,7 @@ namespace FM27Browser
             for (int i = 0; i < 3; i++)
             {
                 var c = Flat(true); c.name = "FMWindowsState" + i; c.style.flexGrow = 1; c.style.flexBasis = 0; c.style.height = 38; c.style.justifyContent = Justify.Center; c.style.backgroundColor = new Color(0.30f, 0.60f, 1f, 0.12f); Ui.Radius(c, 7); if (i < 2) c.style.marginRight = 6; d.State.Add(c);
-                var p = d.Pic[i] = Flat(); p.style.width = 16; p.style.height = 16; p.style.flexShrink = 0; p.style.marginRight = 5; p.style.alignSelf = Align.Center; c.Add(p); var n = Ui.Text(names[i], 11.5f); Tight(n); Middle(n); n.style.color = grey; n.style.marginRight = 5; c.Add(n); Css.Apply(n); var x = d.Num[i] = Ui.Text("–", 15); Tight(x); Middle(x); c.Add(x); Css.Apply(x, true);
+                var p = d.Pic[i] = Flat(); p.style.width = 16; p.style.height = 16; p.style.flexShrink = 0; p.style.marginRight = 5; p.style.alignSelf = Align.Center; c.Add(p); var n = Ui.Text(names[i], Sizes.Fit(11.5f)); Tight(n); Middle(n); n.style.color = grey; n.style.marginRight = 5; c.Add(n); Css.Apply(n); var x = d.Num[i] = Ui.Text("–", Sizes.Fit(15)); x.style.flexShrink = 0; Tight(x); Middle(x); c.Add(x); Css.Apply(x, true);
             }
             return d;
         }

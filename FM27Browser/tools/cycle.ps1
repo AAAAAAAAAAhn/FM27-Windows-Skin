@@ -8,6 +8,6 @@ $to = "$Game\BepInEx\plugins\FM27Browser"; if (-not (Test-Path $to)) { New-Item 
 $parts = @('FM27Theme.dll'); if (-not $Lite) { $parts += 'FM27Browser.dll', 'FM27Skin.dll' } else { foreach ($n in 'FM27Browser.dll', 'FM27Skin.dll') { if (Test-Path "$to\$n") { Remove-Item "$to\$n" -Confirm:$false } } }
 foreach ($n in $parts + 'Pretendard-Medium.ttf', 'Pretendard-Bold.ttf', 'LICENSE.txt') { Copy-Item "$Project\bin\$n" $to -Force }
 Start-Process 'steam://rungameid/4530370'
-$e = (Get-Date).AddSeconds(60); $o = $null; do { Start-Sleep 1; if (Get-Process fm -ErrorAction SilentlyContinue) { $o = & "$Tools\fm.ps1" 'hist' -Timeout 2 } } while ((Get-Date) -lt $e -and -not ($o -match 'MainMenu layer'))
+$e = (Get-Date).AddSeconds(120); $o = $null; do { Start-Sleep 1; if (Get-Process fm -ErrorAction SilentlyContinue) { $o = & "$Tools\fm.ps1" 'hist' -Timeout 2 } } while ((Get-Date) -lt $e -and -not ($o -match 'MainMenu layer'))
 if (-not ($o -match 'MainMenu layer')) { 'NO MENU (is testmode on?)'; exit 1 }
 if (-not $NoLoad) { Start-Sleep 1; & "$Tools\fm.ps1" 'home 0' -Timeout 4 | Out-Null }; 'menu ok'

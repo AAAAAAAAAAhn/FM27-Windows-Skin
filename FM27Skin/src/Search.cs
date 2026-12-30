@@ -44,7 +44,7 @@ namespace FM27Browser
             foreach (var w in Windows.All) { var win = w; all.Add(new Hit { Title = w.Title, Kind = "열린 창", Pic = "window.png", Cog = w.Own != null, Act = () => { win.Min = false; Windows.Front(win); Windows.Focus = win; Windows.Apply(win); Bar.Dirty(); } }); }
             foreach (var v in Tabs.Visited(80)) { var x = v; if (!all.Exists(h => h.Title == x.Title)) all.Add(new Hit { Title = x.Title, Kind = x.Current ? "열린 탭" : "최근 본 화면", Pic = "window.png", Act = () => Tabs.Go(x.Tab, x.Index) }); }
             all.Add(new Hit { Title = Desk.IsDock ? "작업 표시줄로 바꾸기" : "Dock으로 바꾸기", Kind = "설정", Pic = "tile.png", Act = Desk.SwapStyle });
-            all.Add(new Hit { Title = "설정", Kind = "설정", Cog = true, Act = Settings.Open }); foreach (string n in new[] { "색상", "작업 표시줄" }) { string s = n; all.Add(new Hit { Title = n + " 설정", Kind = "설정", Cog = true, Act = () => Settings.Open(s) }); }
+            all.Add(new Hit { Title = "설정", Kind = "설정", Cog = true, Act = Settings.Open }); foreach (string n in new[] { "색상", "글꼴", "배경화면", "작업 표시줄" }) { string s = n; all.Add(new Hit { Title = n + " 설정", Kind = "설정", Cog = true, Act = () => Settings.Open(s) }); }
             all.Add(new Hit { Title = "원래 화면으로 돌아가기", Kind = "설정", Pic = "tile.png", Act = () => Core.DeskEnabled.Value = false });
             if (Bar.Shown) { all.Add(new Hit { Title = "새 탭", Kind = "명령", Pic = "window.png", Act = Tabs.New }); all.Add(new Hit { Title = "현재 화면을 새 창으로", Kind = "명령", Pic = "window.png", Act = Tabs.PopOut }); }
         }
