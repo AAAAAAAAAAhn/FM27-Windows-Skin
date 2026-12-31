@@ -13,7 +13,7 @@ namespace FM27Browser
     // by an update or by leaving one of the plugins out.
     public static class Core
     {
-        public const string Version = "2.11.0";
+        public const string Version = "2.11.1";
         public static ManualLogSource L; public static ConfigFile File;
         public static ConfigEntry<bool> Enabled, LiveManOn, HomeNew, GameChart, Background, Debug, Clean, Told, SideBar, ShowNumbers, ShowClock, ShowDate, Updates, DeskEnabled, UseFont, ShowSplash, QuietMatch, Stood, WallAll;
         public static ConfigEntry<string> HomePage, SideKey, StartKey, Pins, ToggleKey, DeskKey, DeskStyle, DeskSide, KnownMarks, ThemeMode, AccentHex, Wallpaper, FontChoice, SkipVersion, ColourKey, NumberShape, NewFor, LiveManAt, WallTurns, WallLast;
@@ -42,7 +42,7 @@ namespace FM27Browser
             ("Scouted", "스카우트에게 맡긴 선수 표시", "선수 검색과 후보 목록에서 이미 스카우트가 보고 있는 선수의 이름 옆에 표시를 붙입니다."),
             ("Song", "작업 표시줄에서 음악 넘기기", "컴퓨터에서 재생 중인 음악의 제목을 작업 표시줄에 보여 주고, 멈추거나 앞뒤 곡으로 넘깁니다. 재생 중인 것이 없으면 나오지 않습니다."),
             ("OwnPhoto", "선수 사진 직접 넣기", "사진을 오른쪽 클릭하면 내 컴퓨터의 사진으로 바꾸거나 되돌립니다. 게임이 그 사람을 보여 주는 모든 곳에 나옵니다."),
-            ("GoalFace", "골 알림에 득점자 사진", "경기 중 골 알림 위에 넣은 선수의 사진을 보여 줍니다."),
+            ("GoalFace", "골 알림에 득점자 사진", "골 알림 안에 넣은 선수의 사진을 함께 보여 줍니다. 대회마다 다른 알림의 색과 모양을 따릅니다."),
             ("Pens", "승부차기 한 줄", "승부차기에서 누가 넣고 놓쳤는지를 위아래 한 줄로 보여 주고, 마지막에 찬 선수의 사진을 옆에 띄웁니다."),
             ("LiveMan", "경기 중 선수를 누르면 오늘 기록", "아래 선수 줄이나 포메이션의 선수를 누르면 그 경기의 평점, 기록과 움직인 자리를 옆에 보여 줍니다."),
             ("Sheet", "경기가 끝나면 결과를 한 장으로", "경기가 끝나면 점수, 득점자, 최우수 선수와 주요 기록을 한 장에 모읍니다. 바깥을 누르거나 다음으로 넘어가면 사라집니다."),

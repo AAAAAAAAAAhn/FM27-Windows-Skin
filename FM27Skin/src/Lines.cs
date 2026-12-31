@@ -38,9 +38,10 @@ namespace FM27Browser
         // ---- new players
         static void Names(VisualElement root, VisualElement table)
         {
-            if (Look.Up(root, "SquadScreen") == null && Look.Up(root, "TacticalPlannerTool") == null) return; Roster.Want(); if (!Roster.Ready) return; if (turn != Roster.Turn || months != Core.NewFor.Value) { turn = Roster.Turn; months = Core.NewFor.Value; int days = months == "3" ? 92 : months == "12" ? 366 : 183; lately = new Dictionary<string, Roster.Man>(); foreach (var m in Roster.Men) if (m.Days >= 0f && m.Days <= days && m.Name != "") lately[m.Name] = m; foreach (var f in fresh.Values) f.Sign.RemoveFromHierarchy(); fresh.Clear(); }
+            if (!Inside(table, "SquadScreen", "TacticalPlannerTool", "TeamSquadReport")) return; Roster.Want(); if (!Roster.Ready) return; if (turn != Roster.Turn || months != Core.NewFor.Value) { turn = Roster.Turn; months = Core.NewFor.Value; int days = months == "3" ? 92 : months == "12" ? 366 : 183; lately = new Dictionary<string, Roster.Man>(); foreach (var m in Roster.Men) if (m.Days >= 0f && m.Days <= days && m.Name != "") lately[m.Name] = m; foreach (var f in fresh.Values) f.Sign.RemoveFromHierarchy(); fresh.Clear(); }
             var rows = UQueryExtensions.Query(table, (string)null, "streamed-table__row").ToList(); for (int i = 0; i < rows.Count; i++) { if (!UiFind.Visible(rows[i])) continue; var cell = rows[i].Q((string)null, "streamed-table__cell"); if (cell == null) continue; foreach (var t in Numbers.NamesOf(cell)) if (!fresh.ContainsKey(t.Pointer) && lately.ContainsKey(Finder.Plain(t.text ?? "").Trim())) New(t); }
         }
+        public static bool Inside(VisualElement e, params string[] pages) { for (var u = e; u != null; u = u.hierarchy.parent) if (Array.IndexOf(pages, u.name) >= 0) return true; return false; }
         static void New(TextElement t)
         {
             bool yes = lately != null && lately.ContainsKey(Finder.Plain(t.text ?? "").Trim()); if (fresh.TryGetValue(t.Pointer, out var f)) { f.Sign.style.display = yes ? DisplayStyle.Flex : DisplayStyle.None; fresh[t.Pointer] = (t, f.Sign, t.text); return; } if (!yes || t.hierarchy.parent == null) return;

@@ -35,29 +35,52 @@ namespace FM27Browser
         public static VisualElement Bar(float part, Color c, float high = 6f, bool fromRight = false) { var b = Box(); b.style.height = high; Ui.Radius(b, high / 2f); b.style.backgroundColor = Theme.C(new Color(0.5f, 0.72f, 1f, 0.14f)); b.style.overflow = Overflow.Hidden; b.style.flexDirection = fromRight ? FlexDirection.RowReverse : FlexDirection.Row; var i = Box(); i.style.height = high; i.style.width = new Length(Mathf.Clamp01(part) * 100f, LengthUnit.Percent); i.style.backgroundColor = c; Ui.Radius(i, high / 2f); b.Add(i); return b; }
     }
 
-    // The photo of the scorer above the sign of a goal, whatever sign the competition has.
+    // The photo of the scorer as a part of the sign of a goal: a field of its own between the club and the names, in the colour of the club, so that it moves, comes and goes with the sign.
     public static class GoalFace
     {
-        static VisualElement box, sign; static Person who; static float next, since;
+        // The signs of a goal the game has, one for each kind of competition; the one of the Bundesliga shows the player already.
+        static readonly Dictionary<string, string> kinds = new Dictionary<string, string> { { "6b546152947941449aed100ccf9434d3", "EPL" }, { "e3dc6a8d290dd4f4db8b266ee33c3716", "Any" }, { "01f56168e56813548941e004ad4641a8", "EFL" }, { "420e8e58ec3d14d408f9811ead219753", "UCL" }, { "4f6954b8ac801fa478b785fa7fc86fe9", "UEL" }, { "eae3a363aaebcfb4f932df6f662e2abc", "UECL" }, { "eaca055f4063acd4ab703e2eea2b2a52", "USC" }, { "ddd78f1669bf40545aec0e14020437a9", "UWCL" }, { "2f5011d6d1137be4b812aeee3c9e8bac", "WC" } };
+        static VisualElement place, sign, row, beside; static Person who; static string kind = ""; static float next; public static VisualElement Tried;  // where a sign is tried out, for checking
         public static void Tick(VisualElement root, bool on)
         {
-            if (!Look.Turn(ref next, 0.1f)) return; var m = on ? Live.Match : null; VisualElement g = null; if (m != null) g = Sign(root); if (g == null) { if (box != null) Undo(); return; }
-            if (sign == null || sign.Pointer != g.Pointer) { Undo(); sign = g; since = Time.realtimeSinceStartup; } if (box == null) { if (Time.realtimeSinceStartup - since < 0.15f) return; Make(root, m); } who.Tick(); Place(root);
+            var m = on ? Live.Match : null; if (m == null || root == null) { if (sign != null) Undo(); place = null; return; }
+            if (Tried != null) place = Tried; if (place == null || place.panel == null) { place = null; if (!Look.Turn(ref next, 0.1f)) return; place = Live.Page?.Q("LowerThirdSelector", (string)null); if (place == null) { if (sign != null) Undo(); return; } }
+            var g = Find(place, 7, out string k); if (g == null) { if (sign != null) Undo(); return; } if (sign == null || sign.Pointer != g.Pointer) { Undo(); sign = g; kind = k; }
+            if (who == null && !Make(m)) return; who.Tick(); Fit();
         }
-        static VisualElement Sign(VisualElement root)
+        static VisualElement Find(VisualElement e, int deep, out string kind) { kind = null; for (int i = 0; i < e.hierarchy.childCount; i++) { var c = e.hierarchy[i]; string n = c.name; if (n != null && n.Length == 32 && kinds.TryGetValue(n, out kind)) return c; if (deep > 0) { var f = Find(c, deep - 1, out kind); if (f != null) return f; } } return null; }
+        static bool Make(TypedValue m)
         {
-            var l = UQueryExtensions.Query(root, "GoalIcon", (string)null).ToList(); for (int i = 0; i < l.Count; i++) { if (!UiFind.Visible(l[i])) continue; VisualElement top = null; bool list = false; for (var u = l[i]; u != null; u = u.hierarchy.parent) { if (u.name == "PlayersList" || u.name == "MatchEvents" || u.name == "ListParent" || u.ClassListContains("streamed-object-list-item")) { list = true; break; } if (u.name == "RootElement") { top = u; break; } var r = u.worldBound; if (r.width > 640f || r.height > 200f) break; top = u; } if (!list && top != null && top.worldBound.width > 120f && Opaque(top)) return top; } return null;
+            strap = straps.TryGetValue(kind, out look); if (strap) { row = beside = null; if (!UiFind.Visible(sign) || !Bar(out var r)) return false; New(r.height, m); who.Frame.style.position = Position.Absolute; if (look.Line.a > 0f) { var l = Live.Box(); l.style.position = Position.Absolute; l.style.left = l.style.right = l.style.bottom = 0; l.style.height = 2.5f; l.style.backgroundColor = look.Line; who.Frame.Add(l); } who.Frame.style.backgroundColor = look.Ground; sign.hierarchy.Add(who.Frame); return true; }
+            row = sign.Q("RootElement", (string)null); if (row == null || row.hierarchy.childCount < 2 || !UiFind.Visible(sign) || row.layout.height < 20f || float.IsNaN(row.layout.height)) return false;
+            beside = row.hierarchy[1]; New(row.layout.height, m); who.Frame.style.height = StyleKeyword.Auto; who.Frame.style.alignSelf = Align.Stretch; row.hierarchy.Insert(1, who.Frame); return true;
         }
-        public static Rect At => sign == null ? default : sign.worldBound;
-        static bool Opaque(VisualElement e) { float a = 1f; for (var u = e; u != null; u = u.hierarchy.parent) a *= u.resolvedStyle.opacity; return a > 0.35f; }
-        static void Make(VisualElement root, TypedValue m)
+        static void New(float size, TypedValue m) { who = new Person(size, 12f, 0f); who.Frame.name = "FMWindowsGoal"; who.Photo.scaleMode = ScaleMode.ScaleAndCrop; var p = who.Photo.style; p.left = p.top = p.right = p.bottom = -size * 0.04f;  /* many photos have round corners of their own */ who.From(Live.At, m, "MatchLowerThirdPlayer1.Person"); }
+        // The signs of UEFA and FIFA are one strap with the badge of the club over its left end: the photo is the right end of the strap, in the colours of the competition.
+        static readonly Dictionary<string, (Color Ground, Color Line)> straps = new Dictionary<string, (Color, Color)> { { "UCL", (new Color(0.03f, 0.06f, 0.32f), default) }, { "UEL", (new Color(0.05f, 0.05f, 0.05f), new Color(1f, 0.41f, 0f)) }, { "UECL", (new Color(0.05f, 0.05f, 0.05f), new Color(0f, 0.75f, 0.08f)) }, { "USC", (new Color(0.02f, 0.09f, 0.22f), default) }, { "UWCL", (new Color(0.18f, 0.31f, 0.62f), default) }, { "WC", (new Color(0.09f, 0.08f, 0.05f), new Color(0.79f, 0.64f, 0.29f)) } };
+        static bool strap; static (Color Ground, Color Line) look;
+        // The strap itself, without the badge that hangs over it.
+        static bool Bar(out Rect all) { all = default; Painted(sign, 7, ref all); return all.width > 60f && all.height > 20f && all.height < 160f; }
+        static void Painted(VisualElement e, int deep, ref Rect all)
         {
-            float h = Mathf.Clamp(sign.worldBound.height, 48f, 110f); box = Live.Box(); box.name = "FMWindowsGoal"; box.style.position = Position.Absolute; box.style.width = box.style.height = h; box.style.opacity = 0; who = new Person(h, 12f, 8f); who.Frame.style.backgroundColor = Color.white; who.From(Live.At, m, "MatchLowerThirdPlayer1.Person"); box.Add(who.Frame); root.Add(box); Place(root);
+            for (int i = 0; i < e.hierarchy.childCount; i++)
+            {
+                var c = e.hierarchy[i]; if (who != null && c.Pointer == who.Frame.Pointer || c.name == "ClubIcon" || c.name == "ClubRatioFitter") continue; var s = c.resolvedStyle; if (s.display == DisplayStyle.None) continue; var r = c.worldBound;
+                if (r.width > 60f && r.height > 8f && (s.backgroundColor.a > 0.2f || s.backgroundImage.texture != null || s.backgroundImage.sprite != null || c.TryCast<SIGradient>() != null)) all = all.width == 0f ? r : Rect.MinMaxRect(Mathf.Min(all.xMin, r.xMin), Mathf.Min(all.yMin, r.yMin), Mathf.Max(all.xMax, r.xMax), Mathf.Max(all.yMax, r.yMax)); if (deep > 0) Painted(c, deep - 1, ref all);
+            }
         }
-        // Beside the sign and as high as it, so that the two read as one strip; under it on the right when there is no room on the left.
-        static void Place(VisualElement root) { var r = sign.worldBound; var o = root.worldBound; if (r.width < 10f) return; float h = box.resolvedStyle.width, x = r.xMin - h - 5f; if (x < o.xMin + 4f) x = r.xMax + 5f; box.style.left = x - o.xMin; box.style.top = r.center.y - h / 2f - o.yMin; box.style.opacity = who.Id > 0 && Opaque(sign) ? 1f : 0f; box.BringToFront(); }
-        static void Undo() { who?.Clear(); who = null; if (box != null) box.RemoveFromHierarchy(); box = sign = null; }
-        public static string Dump() => sign == null ? "no sign" : "sign " + sign.worldBound + " who=" + who?.Says + " " + who?.Id;
+        // As high as the names beside it, a square, on the colour of the club.
+        static void Fit()
+        {
+            if (strap) { if (!Bar(out var r)) return; var w = who.Frame.style; var o = sign.worldBound; if (Mathf.Abs(w.width.value.value - r.height) > 0.5f || Mathf.Abs(w.left.value.value - (r.xMax - o.xMin - 0.5f)) > 0.5f || Mathf.Abs(w.top.value.value - (r.yMin - o.yMin)) > 0.5f) { w.width = w.height = r.height; w.left = r.xMax - o.xMin - 0.5f; w.top = r.yMin - o.yMin; sign.style.left = -r.height / 2f; } return; }
+            var n = beside.resolvedStyle; var f = who.Frame; float h = beside.layout.height; if (h > 10f && Mathf.Abs(f.style.width.value.value - h) > 0.5f) f.style.width = h; if (f.resolvedStyle.marginLeft != n.marginLeft) f.style.marginLeft = n.marginLeft; if (f.resolvedStyle.marginTop != n.marginTop) f.style.marginTop = n.marginTop;
+            var c = Ground(row.hierarchy[0], 3); if (c.a > 0.5f && f.resolvedStyle.backgroundColor != c) f.style.backgroundColor = c;
+        }
+        static Color Ground(VisualElement e, int deep) { var c = e.resolvedStyle.backgroundColor; if (c.a > 0.5f) return c; if (deep > 0) for (int i = 0; i < e.hierarchy.childCount; i++) { c = Ground(e.hierarchy[i], deep - 1); if (c.a > 0.5f) return c; } return default; }
+        static void Undo() { if (who != null) { who.Clear(); who.Frame.RemoveFromHierarchy(); if (strap) sign.style.left = StyleKeyword.Null; } who = null; sign = row = beside = null; kind = ""; }
+        public static string Named(string kind) { foreach (var k in kinds) if (k.Value == kind) return k.Key; return kind == "BUN" ? "a0aaf0fefd2fcc84a90451a9d66b68b5" : null; }
+        public static Rect At => sign == null || !UiFind.Visible(sign) ? default : row != null ? row.worldBound : sign.worldBound;
+        public static string Dump() => sign == null ? "no sign" : "sign " + kind + " " + sign.worldBound + " who=" + who?.Says + " " + who?.Id;
     }
 
     // Pressing a player during the match: what he has done today, beside the card or the shirt that was pressed.
