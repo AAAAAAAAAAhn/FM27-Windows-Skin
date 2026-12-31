@@ -11,16 +11,23 @@ namespace FM27Browser
         public static bool Yes(string said) => string.Equals(said, "true", StringComparison.OrdinalIgnoreCase);
         public static string Picture(long id, bool made) => (made ? "newgen_" : "person_") + id;
 
-        // Whether the person at an address is one of them; follows when the page puts somebody else there.
+        // Whether the person at an address is one of them; follows when the page puts somebody else there. A player in a match (MatchPlayerReference) does not
+        // know it himself, only the person behind him does, so both are asked and the one that answers counts.
         public sealed class Flag
         {
-            Bindings.Key key; Bindings.ValueChangedCallback call; bool on; public bool Known, Made;
+            static readonly string[] Ways = { ".Regenerated", ".Person.Regenerated" };
+            readonly Bindings.Key[] keys = new Bindings.Key[2]; readonly Bindings.ValueChangedCallback[] calls = new Bindings.ValueChangedCallback[2]; readonly bool[] on = new bool[2]; readonly bool?[] said = new bool?[2];
+            public bool Known => said[0] != null || said[1] != null; public bool Made => said[0] ?? said[1] ?? false;
             public void Bind(VisualElement at, string person)
             {
-                Free(); call = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { Known = t != null && !t.IsNull; Made = Known && Yes(t.AsString()); } catch { Known = Made = false; } }));
-                var path = BindingPath.Create(person + ".Regenerated"); key = BindingUtils.BindWithinScopeIfValid(at, ref path, at, call); on = key.IsValid();
+                Free(); for (int i = 0; i < 2; i++)
+                {
+                    int n = i; calls[n] = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { said[n] = t != null && !t.IsNull ? Yes(t.AsString()) : (bool?)null; } catch { said[n] = null; } }));
+                    var path = BindingPath.Create(person + Ways[n]); keys[n] = BindingUtils.BindWithinScopeIfValid(at, ref path, at, calls[n]); on[n] = keys[n].IsValid();
+                }
             }
-            public void Free() { try { if (on) { var k = key; BindingUtils.UnbindIfValid(ref k, call); } } catch { } on = Known = Made = false; }
+            public void Free() { for (int i = 0; i < 2; i++) { try { if (on[i]) { var k = keys[i]; BindingUtils.UnbindIfValid(ref k, calls[i]); } } catch { } on[i] = false; said[i] = null; } }
+            public override string ToString() => (said[0]?.ToString() ?? "-") + "/" + (said[1]?.ToString() ?? "-");
         }
     }
 }
