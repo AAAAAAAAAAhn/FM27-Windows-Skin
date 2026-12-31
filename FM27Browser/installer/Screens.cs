@@ -89,7 +89,7 @@ class Screens
         var s = new Screens(old);
         foreach (string k in Work)
         {
-            var b = s.all[k]; Action<Bundle>[] work = k == "gameworld" ? new Action<Bundle>[] { s.Feet, s.Chart, s.Words, s.More, s.Money, s.Pitch, s.Shirts, s.Pictured, s.Numbers, s.Subjects, s.Tired, s.Beside } : k == "global" ? new Action<Bundle>[] { s.Names, s.State, s.Term, s.Shirts, s.Pictured, s.Beside } : k == "tiles" ? new Action<Bundle>[] { s.Still } : new Action<Bundle>[] { s.Ink };
+            var b = s.all[k]; Action<Bundle>[] work = k == "gameworld" ? new Action<Bundle>[] { s.Feet, s.Chart, s.Words, s.More, s.Money, s.Pitch, s.Shirts, s.Pictured, s.Numbers, s.Subjects, s.Tired, s.Beside } : k == "global" ? new Action<Bundle>[] { s.Names, s.State, s.Term, s.Shirts, s.Pictured, s.Beside, s.Unplated } : k == "tiles" ? new Action<Bundle>[] { s.Still } : new Action<Bundle>[] { s.Ink };
             foreach (var w in work) w(b); string p = Path.Combine(to, FileOf(k)); b.Save(p);
             var c = new Bundle(p); if (c.Objects.Count != b.Objects.Count) throw new Bad("check of " + k);
             for (int i = 0; i < c.Objects.Count; i++) { var x = c.Objects[i]; var is_ = c.Get(x); if (x.Id != b.Objects[i].Id || !B.Same(is_, b.Get(b.Objects[i])) || b.New.ContainsKey(x.Id) && !B.Same(is_, c.Pack(x, c.Open(x)))) throw new Bad("check of " + k); }
@@ -179,7 +179,7 @@ class Screens
     }
     static readonly string[] Standing = { "Agreed", "약속한 출전 시간", "Person.FullContract.AgreedPlayingTime.DisplayValue", "Actual", "실제 출전 시간", "Person.ContextTeamContract.ActualPlayingTime.DisplayValue", "Rank", "팀 내 영향력", "Person.HierarchyInfluenceCategoryString",
         "Human", "나와의 관계", "Person.RelationshipWithHuman.RelationshipString", "Sale", "이적 상태", "Person.TransferStatusDetails.TransferStatusDescription.Text", "Suitors", "관심 구단 수", "Person.ActiveInterestedClubsCount", "Press", "언론 평가", "Person.MediaDescription" };
-    static readonly string[] Funds = { "Transfer", "이적 자금", "club.TransferBudget", "Left", "남은 급여 예산 (주당)", "club.RemainingWageBudget", "Wages", "현재 급여 지출 (주당)", "club.CurrentWageSpending", "Balance", "구단 잔고", "club.OverallBalance", "Status", "재정 상태", "club.FinancialStatus.DisplayValue" };
+    static readonly string[] Funds = { "Transfer", "이적 자금", "club.TransferBudget", "Left", "남은 급여 예산 (주당)", "club.RemainingWageBudget", "Wages", "현재 급여 지출 (주당)", "club.CurrentWageSpending", "Balance", "구단 잔고", "club.OverallBalance", "In", "이달 수입", "club.TotalIncomeThisMonth", "Out", "이달 지출", "club.TotalExpenditureThisMonth", "LastIn", "지난달 수입", "club.TotalIncomeLastMonth", "LastOut", "지난달 지출", "club.TotalExpenditureLastMonth", "End", "시즌 말 예상 잔고", "club.ProjectionBalance.ProjectionEndOfSeasonOne.PropertyValue", "Status", "재정 상태", "club.FinancialStatus.DisplayValue" };
     void Money(Bundle b)
     {
         foreach (string page in new[] { "ClubSiteBlock", "ClubSiteBlockMidRes" })
@@ -190,7 +190,7 @@ class Screens
             t.Text(box, "FMWMoneyTitle", L("heading-xsmall-14px"), "구단 재정", Funds[2]);
             for (int i = 0; i < Funds.Length; i += 3)
             {
-                string n = Funds[i]; var r = t.Box(box, "FMWMoney" + n, L("row-direction-normal", "align-self-stretch", "fwn-row")); t.Text(r, "FMWMoneyName" + n, Quiet("fwn-name"), Funds[i + 1], Funds[i + 2]); var w = Value; w.Add("fwn-end");
+                string n = Funds[i]; if (small && (n == "In" || n == "Out" || n == "LastIn" || n == "LastOut" || n == "End")) continue; var r = t.Box(box, "FMWMoney" + n, L("row-direction-normal", "align-self-stretch", "fwn-row")); t.Text(r, "FMWMoneyName" + n, Quiet("fwn-name"), Funds[i + 1], Funds[i + 2]); var w = Value; w.Add("fwn-end");
                 if (n == "Status") t.Text(r, "FMWMoneyValue" + n, w, null, Funds[i + 2]); else t.Text(r, "FMWMoneyValue" + n, w, "[%cash#1]", Funds[i + 2], "cash");
             }
             t.Done();
@@ -255,7 +255,7 @@ class Screens
         var faces = new Template(all["global"], "WhereAreTheyNowPlayerThumbnail"); var words = new Template(all["gameworld"], "PlayerCell"); var list = b == all["gameworld"] ? InWorld : InGlobal;
         for (int i = 0; i < list.Length; i += 2)
         {
-            var t = new Template(b, list[i]); var shirt = ShirtOf(t); var box = t.Add(shirt, Plain, "FMWShirtFace", L(Hide), null, words); t.Picture(box, "FMWShirtPhoto", list[i + 1], faces); t.Text(box, "FMWShirtNumber", L("body-xs-strong"), null, NumberOf(t, shirt), null, words); t.Done();
+            var t = new Template(b, list[i]); var shirt = ShirtOf(t); var box = t.Add(shirt, Plain, "FMWShirtFace", L(Hide), null, words); t.Picture(box, "FMWShirtPhoto", list[i + 1], faces); t.Text(list[i] == "SquadOverviewPlayerBlock" ? t.Data("title area frame") : box, "FMWShirtNumber", L(Hide, "body-xs-strong"), null, NumberOf(t, shirt), null, words); t.Done();
         }
     }
     void Pictured(Bundle b)
@@ -272,6 +272,10 @@ class Screens
     static readonly string[] Signs = { "PlayerConditionIconCell", "player.Condition", "PlayerConditionIconCellNoBorder", "player.Condition", "PlayerConditionCellInMatch", "binding.Condition", "PlayerFitnessCell", "binding.Condition", "PlayerSharpnessCell", "binding.Sharpness", "PlayerSharpnessCellNoBorder", "binding.Sharpness",
         "PlayerSharpnessCellInMatch", "binding.Sharpness", "PlayerSharpnessCellNoBorderInMatch", "binding.Sharpness", "PlayerMoraleCellNoText", "binding.Morale", "PlayerMoraleCellNoTextInMatch", "binding.Morale", "PlayerMoraleCell", "binding.Morale",
         "SquadOverviewPlayerBlock", "playerinfo.Condition", "SquadOverviewPlayerBlock-Compact", "playerinfo.Condition", "SquadOverviewPlayerBlockSmall", "playerinfo.Condition" };
+    void Unplated(Bundle b)
+    {
+        var t = new Template(b, "data_display-player-report-header-squad number"); t.Text(t.Refs[1], "FMWSquadNumber", L(Hide, "body-md", "global-text-primary"), Number, "person.SquadNumber", null, new Template(all["gameworld"], "PlayerReportFootednessBlock")); t.Done();
+    }
     void Numbers(Bundle b)
     {
         var words = new Template(b, "PlayerReportFootednessBlock");

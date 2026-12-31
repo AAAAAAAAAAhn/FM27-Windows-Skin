@@ -42,7 +42,7 @@ namespace FM27Browser
         }
         // Another font was chosen.
         public static void Fresh() { if (lettersOn != null) try { lettersOn.styleSheets.Remove(letters); } catch { } lettersOn = null; letters = null; }
-        public static void Letters() { var root = Root; if (root != null) Letters(root, Based && Core.DeskEnabled.Value); }
+        public static void Letters() { var root = Root; if (root == null) return; bool on = Based && Core.DeskEnabled.Value; Signs(root, on); Letters(root, on); }
 
         // ---- the side bar
         public static void Cover(bool on) { covered = on; var root = Root; if (root != null) Cover(root); }
@@ -53,18 +53,26 @@ namespace FM27Browser
         }
 
         // ---- the letters: a skin of files that names a font makes the game crash, so they come from here, out of the same skin.css
+        // Whole rules for marks that are set in code. A skin of files has none of them.
+        static StyleSheet signs; static VisualElement signsOn;
+        static void Signs(VisualElement root, bool on)
+        {
+            if (signsOn != null && (!on || signsOn.Pointer != root.Pointer)) { try { signsOn.styleSheets.Remove(signs); } catch { } signsOn = null; }
+            if (!on || signsOn != null && root.styleSheets.Contains(signs)) return; if (signs == null) { var b = new StringBuilder(); foreach (Match m in Rules(Ui.TextFile("skin.css"))) if (m.Groups[1].Value.Contains("fmw-folded") || m.Groups[1].Value.Contains("fmw-staff")) b.Append(m.Value); signs = Css.Build(b.ToString()); } root.styleSheets.Add(signs); signsOn = root;
+        }
+        static MatchCollection Rules(string css) => Regex.Matches(Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline), @"([^{}]+)\{([^{}]*)\}");
         static void Letters(VisualElement root, bool on)
         {
             on &= Core.UseFont.Value;
             if (lettersOn != null && (!on || lettersOn.Pointer != root.Pointer)) { try { lettersOn.styleSheets.Remove(letters); } catch { } lettersOn = null; if (!on) Theme.Again(); }
             if (!on || lettersOn != null && root.styleSheets.Contains(letters)) return; if (letters == null) letters = Css.Build(Only(Ui.TextFile("skin.css"))); root.styleSheets.Add(letters); lettersOn = root; Theme.Again();
         }
-        // Of every rule the font; and whole those for marks that are set in code.
+        // Of every rule the font.
         static string Only(string css)
         {
-            var b = new StringBuilder(); foreach (Match m in Regex.Matches(Regex.Replace(css, @"/\*.*?\*/", "", RegexOptions.Singleline), @"([^{}]+)\{([^{}]*)\}"))
+            var b = new StringBuilder(); foreach (Match m in Rules(css))
             {
-                string to = m.Groups[1].Value.Replace(".fmw-player", "#PlayerReport.panel"); if (to.Contains("fmw-folded")) { b.Append(m.Value); continue; }
+                string to = m.Groups[1].Value.Replace(".fmw-player", "#PlayerReport.panel");
                 foreach (var line in m.Groups[2].Value.Split(';')) if (line.TrimStart().StartsWith("-unity-font-definition")) b.Append(to).Append(" {").Append(line).Append("; }\n");
             }
             return b.ToString();

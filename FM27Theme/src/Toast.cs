@@ -54,6 +54,8 @@ namespace FM27Browser
             if (Core.HasSkin || Core.Told.Value || root == null || root.panel == null || !Core.DeskEnabled.Value || Look.Up(root, "PortalScreen") == null) return; float now = Time.realtimeSinceStartup; if (hint == 0) { hint = now + 6f; return; } if (now < hint) return;
             Core.Told.Value = true; Say(root, "FM Windows 저사양 구성", Core.ColourKey.Value + "로 색상 창 열기", true, 9f);
         }
+        // For the other plugins: something was done that shows nowhere else.
+        public static void Note(string title, string text) { var r = Ui.Root; if (r != null && r.panel != null) Say(r, title, text, true, 2.4f); }
         static void Say(VisualElement root, string title, string text, bool on, float time)
         {
             stay = time;
@@ -65,4 +67,4 @@ namespace FM27Browser
             root.Add(box); try { Ui.ApplyFont(box); } catch { }
         }
     }
-}
+}

@@ -76,14 +76,14 @@ namespace FM27Browser
                 bool day = !inGame && Core.DeskEnabled.Value && !Home.Shown && Prep(); bool off = matchDay && !day; matchDay = day; if (want || day) Strips(true); else if (off) Strips(false);
                 if (want || match || Home.Shown || day || Look.Up(root, "GameCreationBackground") != null) loading = false;
                 if (want) FindParts();
-                string pic = string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value; Wall(Aside.Based ? null : want ? pic : !inGame && Home.Shown ? "home.jpg" : day ? pic : loading && Core.DeskEnabled.Value ? pic : null);
+                string pic = string.IsNullOrEmpty(Core.Wallpaper.Value) ? "wallpaper.jpg" : Core.Wallpaper.Value; Wall(Aside.Based ? null : want ? pic : !inGame && Home.Shown ? "home.jpg" + Taste.First : day ? pic : loading && Core.DeskEnabled.Value ? pic : null);
                 Waiting = day && apps.Count > 0 && Back() != null; bool stand = want || Waiting; career = want;
                 if (stand != Shown || (want && !parked)) Show(stand); else if (!stand && Away()) { menuBar = null; FindParts(); Show(false); }
                 if (Waiting) Clock(); else if (Shown) { Learn(); Collect(); if (built != null && blank == 0f && Stale()) { blank = now; tries = 0; } Clock(); try { Profile(); } catch (Exception e) { Core.L.LogWarning("profile: " + e.Message); stepUntil = 0; } }
             }
             if (later != null && now > laterAt) { var x = later; later = null; x(); }
             Going(now); Search.Tick(); if (!Shown) return;
-            string key = (IsDock ? "D" : "T") + Side; foreach (var a in apps) key += "|" + a.Title; key += "@" + Core.Pins.Value; key += "#"; foreach (var w in Windows.All) key += "|" + w.Ident + w.Title;
+            string key = (IsDock ? "D" : "T") + Side + (Core.Has("Song") ? "S" : ""); foreach (var a in apps) key += "|" + a.Title; key += "@" + Core.Pins.Value; key += "#"; foreach (var w in Windows.All) key += "|" + w.Ident + w.Title;
             if (key != built && start != null && pinsNow != Core.Pins.Value && built != "" && !Other(key)) { pinsNow = Core.Pins.Value; bool pad = IsDock; Build(); built = key; if (pad) Launchpad(); else OpenStart(); }
             else if (key != built && (start == null || Other(key))) { if (Other(key)) { Show(true); foreach (var w in Windows.All) Windows.Dress(w); } Build(); built = key; tries = 0; pinsNow = Core.Pins.Value; }
             else if (blank > 0f && now > blank) { blank = 0f; if (tries++ < 8 && menu == null && start == null) Build(); }
@@ -172,7 +172,7 @@ namespace FM27Browser
             var bg = Find("Background"); if (bg == null) return;
             wall = new VisualElement { name = "FM27DesktopWallpaper", pickingMode = PickingMode.Ignore }; var s = wall.style;
             s.position = Position.Absolute; Spread();
-            var t = want == "home.jpg" ? Tex(want) : Ui.WallTex();
+            var t = want.StartsWith("home.jpg") ? Taste.Front() ?? Tex("home.jpg") : Ui.WallTex();
             s.backgroundImage = new StyleBackground(t); s.backgroundSize = new StyleBackgroundSize(new BackgroundSize(BackgroundSizeType.Cover));
             s.backgroundPositionX = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center)); s.backgroundPositionY = new StyleBackgroundPosition(new BackgroundPosition(BackgroundPositionKeyword.Center));
             bg.Add(wall);
@@ -193,7 +193,7 @@ namespace FM27Browser
         {
             var found = new List<App>(); int k = 0;
             Each(menuBar, e => { if (e.name != "buttons-button-navigation-default") return; var b = e.TryCast<SIButton>(); if (b == null) return; string t = UiFind.Text(b); if (string.IsNullOrWhiteSpace(t)) t = k < apps.Count && apps[k].Screen != null && apps[k].Screen == (k < Screens.Length ? Screens[k] : "") ? apps[k].Title : k < Names.Length ? Names[k] : null; if (string.IsNullOrWhiteSpace(t) || found.Exists(x => x.Title == t)) return; string sc = k < Screens.Length ? Screens[k] : null; found.Add(new App { Title = t, Src = b, Screen = sc, Id = "s:" + (sc ?? t), Pic = k < 6 ? "app" + k + ".png" : null, First = true }); k++; });
-            if (found.Count > 0) { found.Add(new App { Title = "달력", Screen = "CalendarTool", Pic = "cal.png", Act = OpenCalendar, Id = "cal", First = true }); found.Add(new App { Title = "내 프로필", Screen = "MyCareerMyProfileCard", Pic = "me.png", Act = OpenProfile, Id = "me", First = true }); }
+            if (found.Count > 0) { found.Add(new App { Title = "달력", Screen = "CalendarTool", Pic = "cal.png", Act = OpenCalendar, Id = "cal", First = true }); found.Add(new App { Title = "내 프로필", Screen = "MyCareerMyProfileCard", Pic = "me.png", Act = OpenProfile, Id = "me", First = true }); if (Core.Has("Squad")) found.Add(new App { Title = SquadBoard.Called, Pic = "b_season.png", Act = SquadBoard.Open, Id = "squad" }); }
             if (found.Count == 0) return;
             var places = Marks.All();
             if (places.Count == 0) Each(marks, e => { if (e.name != "BookmarkButton") return; var b = e.TryCast<SIButton>(); if (b == null) return; string t = MarkName(b, UiFind.Text(b), found.FindAll(x => x.Mark).Count + 1); found.Add(new App { Title = t, Src = b, Mark = true, Id = "t:" + t, First = true }); });
@@ -236,6 +236,26 @@ namespace FM27Browser
         public static void ResetPins() { Core.Pins.Value = ""; }
         static string BarName => IsDock ? "Dock" : "작업 표시줄";
         static void Seen(VisualElement e, bool on) { var d = on ? DisplayStyle.Flex : DisplayStyle.None; if (e.style.display != d) e.style.display = d; }
+        // ---- what plays on this computer: the title, and back, pause and next. Nothing is shown while nothing plays.
+        static VisualElement songBox; static Label songText; static readonly VisualElement[] songKeys = new VisualElement[3]; static string songSaid;
+        static void MakeSong(VisualElement into, bool up, bool dock)
+        {
+            songBox = new VisualElement { name = "FMWindowsSong", pickingMode = PickingMode.Ignore }; var s = songBox.style; s.flexDirection = up ? FlexDirection.Column : FlexDirection.Row; s.alignItems = Align.Center; s.height = up ? StyleKeyword.Auto : dock ? 46 : 42; s.flexShrink = 1; s.minWidth = 0; s.display = DisplayStyle.None; Radius(songBox, dock ? 14 : 8); Pad(songBox, up ? 0 : 8, 0); if (dock) { s.backgroundImage = new StyleBackground(Tex("s_frost.png")); Ui.Border(songBox, new Color(1f, 1f, 1f, 0.42f)); s.marginRight = 8; }
+            songText = Ui.Text("", 12.5f); var t = songText.style; t.maxWidth = 210; t.flexShrink = 1; t.minWidth = 0; t.overflow = Overflow.Hidden; t.textOverflow = TextOverflow.Ellipsis; t.whiteSpace = WhiteSpace.NoWrap; t.marginRight = 6; if (dock) t.color = Color.white; if (!up) songBox.Add(songText); songSaid = null;
+            for (int i = 0; i < 3; i++) { var k = new VisualElement { pickingMode = PickingMode.Ignore }; k.style.width = 28; k.style.height = 30; k.style.flexShrink = 0; Radius(k, 7); int n = i; var ink = dock ? Color.white : Theme.C(Color.white); k.generateVisualContent = Il2CppInterop.Runtime.DelegateSupport.ConvertDelegate<Il2CppSystem.Action<MeshGenerationContext>>(new Action<MeshGenerationContext>(c => { try { DrawKey(c.painter2D, k.contentRect.center, n, ink); } catch { } })); songKeys[i] = k; songBox.Add(k); }
+            into.Add(songBox);
+        }
+        static void DrawKey(Painter2D p, Vector2 o, int kind, Color c)
+        {
+            p.fillColor = c; void Box(float x, float w) { p.BeginPath(); p.MoveTo(new Vector2(o.x + x, o.y - 6)); p.LineTo(new Vector2(o.x + x + w, o.y - 6)); p.LineTo(new Vector2(o.x + x + w, o.y + 6)); p.LineTo(new Vector2(o.x + x, o.y + 6)); p.ClosePath(); p.Fill(); } void Tri(float from, float to) { p.BeginPath(); p.MoveTo(new Vector2(o.x + from, o.y - 6)); p.LineTo(new Vector2(o.x + to, o.y)); p.LineTo(new Vector2(o.x + from, o.y + 6)); p.ClosePath(); p.Fill(); }
+            if (kind == 1) { if (Song.Playing) { Box(-5f, 3.5f); Box(1.5f, 3.5f); } else Tri(-4f, 6f); } else if (kind == 0) { Box(-6f, 2f); Tri(6f, -3f); } else { Tri(-6f, 3f); Box(4f, 2f); }
+        }
+        static void SongTick()
+        {
+            if (songBox == null || songBox.panel == null) return; Song.Want(); var see = Song.Known ? DisplayStyle.Flex : DisplayStyle.None; if (songBox.style.display != see) songBox.style.display = see; if (!Song.Known) return; string t = Song.Title + (Song.Artist == "" ? "" : ", " + Song.Artist), key = t + Song.Playing; if (songSaid != key) { songSaid = key; songText.text = t; songKeys[1].MarkDirtyRepaint(); } foreach (var k in songKeys) k.style.backgroundColor = In(k, mouse) ? Hot : Color.clear;
+        }
+        static bool SongPress(Vector2 p) { if (!In(songBox, p)) return false; if (In(songKeys[0], p)) Song.Back(); else if (In(songKeys[1], p)) Song.Toggle(); else if (In(songKeys[2], p)) Song.Next(); return true; }
+
         // The clock and the date can each be left out (settings, or a right click on the bar).
         public static void SetClock(bool time, bool date) { Core.ShowClock.Value = time; Core.ShowDate.Value = date; Clock(); }
         static void Clock()
@@ -365,6 +385,7 @@ namespace FM27Browser
                 var col = new VisualElement { pickingMode = PickingMode.Ignore }; col.style.alignItems = up ? Align.Center : Align.FlexEnd; col.style.marginRight = 0;
                 clock = Ui.Text("", up ? 12 : 13); date1 = Ui.Text("", up ? 11 : 12); date1.style.color = Dim; date1.style.marginTop = -3; col.Add(clock); col.Add(date1); clockBox.Add(col);
                 
+                if (Core.Has("Song")) MakeSong(tray, up, d); else songBox = null;
                 tray.Add(clockBox);
                 dock.Add(l); dock.Add(pill); dock.Add(tray);
                 // The Dock has no bar behind it, so the clock floats on its own piece of glass.
@@ -411,7 +432,7 @@ namespace FM27Browser
                 float width = here ? 20 : 8; float cell = i.Win != null && !IsDock && !Upright ? 150 : cellNow;
                 Mark(i.Dot, width, cell); i.Dot.style.backgroundColor = !open ? Color.clear : here ? Theme.Accent : Dim;
             }
-            { clockBox.style.backgroundColor = In(clockBox, mouse) ? Hot : Color.clear; }
+            { clockBox.style.backgroundColor = In(clockBox, mouse) ? Hot : Color.clear; } SongTick();
             bool onMenu = menu != null; for (int n = 0; n < hot.Count; n++) if (hot[n].Item1 != null) hot[n].Item1.style.backgroundColor = In(hot[n].Item1, mouse) && (!onMenu || n >= menuFrom) ? Hot : Color.clear;
             bool showTip = hover != null && start == null && (IsDock || Time.realtimeSinceStartup - hoverSince > 0.35f);
             tip.style.display = showTip ? DisplayStyle.Flex : DisplayStyle.None;
@@ -454,6 +475,8 @@ namespace FM27Browser
             if (at.y < r.center.y) s.top = Mathf.Max(8, at.y - r.y - 22); else s.bottom = Mathf.Max(8, r.yMax - at.y - 22); if (Side == 2) s.left = EdgeLeft + 8; else s.right = EdgeRight + 8;
         }
         // A right click on the bare bar.
+        // A small menu at the mouse with the given lines.
+        public static void Small(params (string Text, Action Do)[] lines) { var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; foreach (var l in lines) Row(menu, l.Text, l.Do); Beside(at); }
         static void BarMenu()
         {
             var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; for (int i = 0; i < 4; i++) { int k = i; Row(menu, (Side == i ? "●  " : "○  ") + Sides[i] + "에 두기", () => SetSide(k)); }
@@ -621,7 +644,7 @@ namespace FM27Browser
                 if (In(open, p)) { if (up) { var h = hot.FindLast(x => In(x.Item1, p)); if (h.Item1 != null) { if (open == menu && start != null && hot.IndexOf(h) >= menuFrom) { bool pins = (UiFind.Text(h.Item1) ?? "").Contains(BarName + "에") || (UiFind.Text(h.Item1) ?? "").Contains("처음 배치"); if (pins) CloseSmall(); else CloseMenus(); } else if (powerEl == null || h.Item1.Pointer != powerEl.Pointer) CloseMenus(); h.Item2(); } else if (open.name == "FMWindowsLaunchpad" && !Search.Active) CloseMenus(); } return true; }
                 if (down || rightUp) { bool onStart = In(startEl, p); CloseMenus(); if (onStart) { pressedStart = false; pressed = null; return true; } }
             }
-            bool on = IsDock ? In(pill, p) || In(clockBox, p) : In(dock, p);
+            bool on = IsDock ? In(pill, p) || In(clockBox, p) || In(songBox, p) : In(dock, p); if (on && up && SongPress(p)) { pressed = null; return true; }
             if (!on) { if (up) pressed = null; return false; }
             var it = items.Find(i => In(i.El, p));
             if (down) { pressed = it; grabbed = it != null && it.Id != null ? apps.Find(x => x.Id == it.Id) : null; pressedStart = it != null && it.El == startEl; }

@@ -79,7 +79,7 @@ namespace FM27Browser
                 else if (Theme.Gray && mark != '!') c = Theme.Ash(c);
                 i = s.AddValue(c); t = StyleValueType.Color;
             }
-            else if (v.StartsWith("img(")) { string im = v.Substring(4, v.Length - 5); i = s.AddValue((im.StartsWith("wallpaper") ? Ui.WallTex() : Ui.Tex(im)).Cast<UnityEngine.Object>()); t = StyleValueType.AssetReference; }
+            else if (v.StartsWith("img(")) { string im = v.Substring(4, v.Length - 5); i = s.AddValue((im == "front" ? Taste.Front() ?? Ui.Tex("home.jpg") : im.StartsWith("wallpaper") ? Ui.WallTex() : Ui.Tex(im)).Cast<UnityEngine.Object>()); t = StyleValueType.AssetReference; }
             else if (v.StartsWith("font(")) { i = s.AddValue(Font(v.Substring(5, v.Length - 6)).Cast<UnityEngine.Object>()); t = StyleValueType.AssetReference; }
             else if (v.EndsWith("px")) { i = s.AddValue(new Dimension(Num(v.Substring(0, v.Length - 2)), Dimension.Unit.Pixel)); t = StyleValueType.Dimension; }
             else if (v.EndsWith("%")) { i = s.AddValue(new Dimension(Num(v.Substring(0, v.Length - 1)), Dimension.Unit.Percent)); t = StyleValueType.Dimension; }

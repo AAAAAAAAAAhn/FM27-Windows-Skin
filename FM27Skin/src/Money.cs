@@ -8,7 +8,7 @@ namespace FM27Browser
     // files (FM27Native, money). Asked for the way the game does, reading only.
     public static class Money
     {
-        static readonly (string Name, string Path)[] All = { ("이적 자금", "TransferBudget"), ("남은 급여 예산 (주당)", "RemainingWageBudget"), ("현재 급여 지출 (주당)", "CurrentWageSpending"), ("구단 잔고", "OverallBalance"), ("재정 상태", "FinancialStatus.DisplayValue") };
+        static readonly (string Name, string Path)[] All = { ("이적 자금", "TransferBudget"), ("남은 급여 예산 (주당)", "RemainingWageBudget"), ("현재 급여 지출 (주당)", "CurrentWageSpending"), ("구단 잔고", "OverallBalance"), ("이달 수입", "TotalIncomeThisMonth"), ("이달 지출", "TotalExpenditureThisMonth"), ("지난달 수입", "TotalIncomeLastMonth"), ("지난달 지출", "TotalExpenditureLastMonth"), ("시즌 말 예상 잔고", "ProjectionBalance.ProjectionEndOfSeasonOne.PropertyValue"), ("재정 상태", "FinancialStatus.DisplayValue") };
         static VisualElement box, line; static string look, shown; static float next, since; static bool waiting; static readonly List<Label> says = new List<Label>(); static readonly List<Asking.Q> asked = new List<Asking.Q>();
 
         public static void Tick(VisualElement root, bool on)
@@ -39,7 +39,7 @@ namespace FM27Browser
                 var r = new VisualElement { pickingMode = PickingMode.Ignore }; r.style.flexDirection = FlexDirection.Row; r.style.alignItems = Align.Center; r.style.alignSelf = Align.Stretch; r.style.height = 28; r.style.flexShrink = 0; r.style.borderTopWidth = 1; r.style.borderTopColor = Theme.C(new Color(0.50f, 0.72f, 1f, 0.14f)); box.Add(r);
                 var n = Ui.Text(a.Name, 13); Tight(n); n.style.flexGrow = 1; n.style.color = grey; r.Add(n); Css.Apply(n); var x = Ui.Text("…", 14); Tight(x); x.style.flexShrink = 0; r.Add(x); Css.Apply(x, true); says.Add(x);
             }
-            if (text.name != "ClubInfoText") for (int i = 1; i < box.hierarchy.childCount; i++) box.hierarchy[i].style.height = 23; var up = text.hierarchy.parent; up.hierarchy.Insert(up.hierarchy.IndexOf(text) + 1, box);
+            if (text.name != "ClubInfoText") for (int i = 1; i < box.hierarchy.childCount; i++) { box.hierarchy[i].style.height = 23; if (i >= 5 && i <= 9) box.hierarchy[i].style.display = DisplayStyle.None; } var up = text.hierarchy.parent; up.hierarchy.Insert(up.hierarchy.IndexOf(text) + 1, box);
         }
         static void Tight(Label t) { var s = t.style; s.paddingTop = s.paddingBottom = s.paddingLeft = s.paddingRight = s.marginTop = s.marginBottom = s.marginLeft = s.marginRight = 0; }
     }

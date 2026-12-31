@@ -39,9 +39,15 @@ namespace FM27Browser
             var l = UQueryExtensions.Query(root, (string)null, "data_display-player-report-header-squad-number-type-standard").ToList();
             for (int i = 0; i < l.Count; i++)
             {
-                int up = 0; var p = l[i].hierarchy.parent; while (p != null && up < 8 && !p.ClassListContains("flex-no-shrink-class")) { p = p.hierarchy.parent; up++; } var row = p == null || up == 8 ? null : p.hierarchy.parent; if (row == null) continue;
+                Plain(l[i], on); int up = 0; var p = l[i].hierarchy.parent; while (p != null && up < 8 && !p.ClassListContains("flex-no-shrink-class")) { p = p.hierarchy.parent; up++; } var row = p == null || up == 8 ? null : p.hierarchy.parent; if (row == null) continue;
                 if (on) row.style.alignItems = Align.Center; else if (row.style.alignItems.keyword == StyleKeyword.Undefined) row.style.alignItems = StyleKeyword.Null;
             }
+        }
+        // In the small profile the number has no plate. The game gives it the colours of the kit in the element itself, where the sheet does not reach.
+        static void Plain(VisualElement plate, bool on)
+        {
+            if (!on || plate.ClassListContains("fmw-plain") && plate.resolvedStyle.backgroundColor.a < 0.01f) return; var p = plate; while (p != null && p.name != "PlayerReportHeaderTooltip") p = p.hierarchy.parent; if (p == null) return; var t = plate.Q("text", (string)null); if (t == null) return;
+            plate.style.backgroundColor = Color.clear; Ui.Each(plate, e => { e.style.backgroundColor = Color.clear; }); t.style.color = Theme.C(Color.white); t.style.unityTextOutlineWidth = 0f; plate.AddToClassList("fmw-plain");
         }
         // Beside the head: a cut-out is empty there, a photo is not.
         static bool Fills(Texture t)

@@ -152,6 +152,10 @@
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active *, .inputs-combobox-default-default-primary #SelectionField * { -unity-background-image-tint-color: #FFFFFF!; }
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF!; }
 .frame-enabled-content-responsibility-resolution-high.unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF!; border-color: #FFFFFF!; }
+/* the chosen card of a list of cards (offers in the transfer activity) is blue */
+.inputs-hybrid-task_switch_button-regular-active-false--type-default.unity-radio-button-group__child-active .sitext { color: #FFFFFF!; }
+.inputs-hybrid-task_switch_button-regular-active-false--type-default.unity-radio-button-group__child-active .unity-radio-button__checkmark-background { border-color: #FFFFFF!; }
+.inputs-hybrid-task_switch_button-regular-active-false--type-default.unity-radio-button-group__child-active .unity-radio-button__checkmark { background-color: #FFFFFF!; border-color: #FFFFFF!; }
 .buttons-dropdown-icon-base-responsibilities-primary #SelectionField { background-color: #BAD6F7~; }
 .injury-risk-background-colour-very-high .sitext, #BindingExpect_NewsMatchPreview_Hero #static_text, #BindingExpect_NewsMatchResult_Hero #static_text, #BindingExpect_NewsMatchResult_Large #static_text { color: #FFFFFF!; }
 .scaling-icons-condition-level-1-size-large-32px, .scaling-icons-condition-level-2-size-large-32px, .scaling-icons-condition-level-3-size-large-32px, .scaling-icons-condition-level-1-size-small-16px, .scaling-icons-condition-level-2-size-small-16px, .scaling-icons-condition-level-3-size-small-16px { -unity-background-image-tint-color: #93A5BE!; }
@@ -174,3 +178,5 @@
 #NewsItemButton .row-direction-normal > SIVisible > #icon.flex-no-shrink-class { border-width: 3px; border-color: #1F6FD0~; border-radius: 6px; }
 /* the number on the blue mark of new messages; the second is the same mark drawn by another plugin */
 #IndicatorCount, #PromiseKeeperSidebarBadgeText { color: #FFFFFF!; }
+/* The little pitch in the small profile: its lines and its empty places are drawn for a dark ground. */
+#PlayerPositionalTooltip .tactics-accent-pitch-container-positional-ability { background-color: #1B2C47!; border-radius: 6px; }

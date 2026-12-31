@@ -127,8 +127,8 @@ namespace FM27Browser
                 if (drag == 1) { var b = field.worldBound; s = Mathf.Clamp01((p.x - b.x) / b.width); v = Mathf.Clamp01(1f - (p.y - b.y) / b.height); } else { var b = strip.worldBound; h = Mathf.Clamp01((p.x - b.x) / b.width); }
                 Put(); if (up || !held) { drag = 0; Save(); } return true;
             }
-            bool here = page.worldBound.Contains(p); if (!Open && here && !Free(p)) return false; int k = -1; for (int i = 0; i < hits.Count; i++) { bool on = hits[i].El.panel != null && hits[i].El.worldBound.Contains(p); hits[i].El.style.backgroundColor = on ? hot : Color.clear; if (on) k = i; }
-            if (down && field != null) { if (field.worldBound.Contains(p)) drag = 1; else if (strip.worldBound.Contains(p)) drag = 2; if (drag > 0) { if (box != null) box.Blur(); if (up) { held = false; } return Pointer(at, false, held, up); } }
+            bool here = page.worldBound.Contains(p) && Scrolled.Seen(page, p); if (!Open && here && !Free(p)) return false; int k = -1; for (int i = 0; i < hits.Count; i++) { bool on = hits[i].El.panel != null && hits[i].El.worldBound.Contains(p); hits[i].El.style.backgroundColor = on ? hot : Color.clear; if (on) k = i; }
+            if (down && here && field != null) { if (field.worldBound.Contains(p)) drag = 1; else if (strip.worldBound.Contains(p)) drag = 2; if (drag > 0) { if (box != null) box.Blur(); if (up) { held = false; } return Pointer(at, false, held, up); } }
             if (up && k >= 0) { hits[k].Do(); return true; }
             if (!Open) return here && (down || up || held); if (down && !window.worldBound.Contains(p)) { Close(); return true; } return window != null && window.worldBound.Contains(p);
         }

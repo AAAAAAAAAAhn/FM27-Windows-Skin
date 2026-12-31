@@ -258,9 +258,12 @@
 #FMWShirtPhotoPicture { flex-grow: 1; }
 /* a photo this small has no room for a number on it: only the cards below a match keep it, in their coloured head */
 #FMWShirtNumber { display: none; }
-#PlayersList #FMWShirtFace { overflow: visible; background-color: #00000000; }
+#PlayersList #FMWShirtFace { left: 0px; right: 0px; overflow: visible; background-color: #00000000; }
+/* goals and assists stand beside the photo, not under it */
+#PlayersList #Left { translate: -3px 0px; }
+#PlayersList #Right { translate: 3px 0px; }
 #PlayersList #FMWShirtPhoto { overflow: hidden; border-radius: 5px; background-color: #0B1220; }
-#PlayersList #FMWShirtNumber { display: flex; position: absolute; left: -17px; top: -27px; bottom: auto; color: #FFFFFF!; -unity-text-align: upper-left; }
+#PlayersList #FMWShirtNumber { display: flex; position: absolute; left: 8px; top: 0px; bottom: 0px; color: #FFFFFF!; -unity-text-align: middle-left; }
 #FMWNumber { display: none; }
 .streamed-table__cell #FMWNumber, #Conditionicon #FMWNumber { display: flex; position: absolute; left: -6px; right: -13px; top: -5px; bottom: -5px; padding: 0px; margin: 0px; -unity-text-align: middle-center; overflow: visible; }
 .streamed-table__cell .scaling-icons-condition-level-1-size-small-16px, #Conditionicon.scaling-icons-condition-level-1-size-small-16px { -unity-background-image-tint-color: #FFFFFF00; }
@@ -484,3 +487,10 @@
 
 /* Numbers another plugin (Attribute Growth) puts before the arrow of an attribute: it measures on the screen, and the page is drawn at three quarters. */
 #PlayerReport.panel #FM27AttributeGrowth-Delta { translate: -14px 0px; }
+
+/* The small profile beside a name: our own figure in the place of the plate in the colours of the kit (patch.py, plain). */
+#PlayerReportHeaderTooltip .data_display-player-report-header-squad-number-type-standard { display: none; }
+#PlayerReportHeaderTooltip #FMWSquadNumber { display: flex; font-size: 21px; opacity: 0.62; margin-left: 2px; }
+/* The frame of the photo there is higher than wide, which no picture is. */
+#PlayerReportHeaderTooltip #PersonPicture { width: 108px; height: 108px; min-width: 0px; min-height: 0px; flex-shrink: 0; margin-left: 15px; margin-top: 15px; margin-bottom: 15px; margin-right: 0px; background-image: none; background-color: #FFFFFF00; overflow: hidden; }
+#PlayerReportHeaderTooltip #PersonPicture #PersonImage { width: 100%; height: 100%; left: 0px; top: 0px; margin-left: 0px; margin-top: 0px; translate: 0px 0px; scale: 1 1; }

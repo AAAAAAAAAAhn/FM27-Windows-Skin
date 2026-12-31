@@ -74,26 +74,52 @@ namespace FM27Browser
             foreach (string f in l.OrderBy(x => x, StringComparer.Ordinal)) { string m = Mark(f); all += "|" + f + m; if (fontMarks.TryGetValue(f, out string was) && was != m) { Css.Forget(f); if (c.Contains(f)) again = true; } fontMarks[f] = m; }
             if (heldFonts != all) { if (heldFonts != null) Fonts.Look(true); heldFonts = all; } if (again) { fontText = null; Theme.Redress(); }
         }
-        public static void SetWall(string file) { Core.Wallpaper.Value = file; Note = ""; Theme.Redress(); }
+        // Brightness and the part that is kept belong to the picture in use; another picture starts anew.
+        public const int LeastLight = 20; public static int Light => Mathf.Clamp(Core.WallLight.Value, LeastLight, 100); public static int WallX => Mathf.Clamp(Core.WallX.Value, 0, 100); public static int WallY => Mathf.Clamp(Core.WallY.Value, 0, 100);
+        static float redo; static void Later() { redo = Time.realtimeSinceStartup + 0.35f; }  // several presses in a row cut the picture once
+        public static void SetLight(int v) { Core.WallLight.Value = Mathf.Clamp(v, LeastLight, 100); Later(); }
+        public static void SetPlace(int x, int y) { Core.WallX.Value = Mathf.Clamp(x, 0, 100); Core.WallY.Value = Mathf.Clamp(y, 0, 100); Later(); }
+        // Which way the picture is larger than 16:9: 1 to the sides, -1 up and down, 0 it fits.
+        public static int Spare { get { if (Wall() == null) return 0; return Mathf.Abs(wallShape - 1f) < 0.01f ? 0 : wallShape > 1f ? 1 : -1; } }
+        static float wallShape = 1f;
+        public static void SetWall(string file) { if (file != Core.Wallpaper.Value) { Core.WallLight.Value = 100; Core.WallX.Value = Core.WallY.Value = 50; } Core.Wallpaper.Value = file; Note = ""; Theme.Redress(); }
         public static int Cuts { get; private set; } static Texture2D wall; static string wallOf; static readonly List<(Texture2D T, float At)> gone = new List<(Texture2D, float)>();
         // Cut to 16:9, the shape every rule of the skin expects, and never larger than a screen shows.
         public static Texture2D Wall()
         {
             string w = Core.Wallpaper.Value; if (string.IsNullOrEmpty(w) || !File.Exists(w)) return null; if (wallOf == w) return wall;
-            if (wall != null) gone.Add((wall, Time.realtimeSinceStartup + 20f)); wallOf = w; wall = Cut(w, 2560, 1440); if (wall == null) Core.L.LogWarning("wallpaper not readable: " + Path.GetFileName(w)); return wall;
+            if (wall != null) gone.Add((wall, Time.realtimeSinceStartup + 20f)); wallOf = w; wall = Cut(w, 2560, 1440, true); if (wall == null) Core.L.LogWarning("wallpaper not readable: " + Path.GetFileName(w)); return wall;
         }
-        static Texture2D Cut(string file, int w, int h)
+        static Texture2D Cut(string file, int w, int h, bool own = false)
         {
             Texture2D from = null; RenderTexture to = null; var was = RenderTexture.active;
             try
             {
                 from = new Texture2D(2, 2, TextureFormat.RGBA32, true); if (!ImageConversion.LoadImage(from, File.ReadAllBytes(file)) || from.width < 9 || from.height < 9) return null; from.filterMode = FilterMode.Trilinear;
                 float shape = from.width * 9f / (from.height * 16f); var part = shape > 1f ? new Vector2(1f / shape, 1f) : new Vector2(1f, shape); float k = Mathf.Min(1f, from.width * part.x / w); if (k < 1f) { w = Mathf.Max(16, Mathf.RoundToInt(w * k)); h = Mathf.Max(9, Mathf.RoundToInt(h * k)); }
-                to = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32); Graphics.Blit(from, to, part, (Vector2.one - part) / 2f); RenderTexture.active = to;
-                var t = new Texture2D(w, h, TextureFormat.RGB24, true); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(true, true); t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Clamp; t.hideFlags = HideFlags.HideAndDontSave; return t;
+                to = RenderTexture.GetTemporary(w, h, 0, RenderTextureFormat.ARGB32); var spare = Vector2.one - part; if (own) wallShape = shape; Graphics.Blit(from, to, part, own ? new Vector2(spare.x * WallX / 100f, spare.y * (100 - WallY) / 100f) : spare / 2f); RenderTexture.active = to;
+                var t = new Texture2D(w, h, TextureFormat.RGB24, true); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); if (own && Light < 100) Darken(t, Light); t.Apply(true, true); t.filterMode = FilterMode.Trilinear; t.wrapMode = TextureWrapMode.Clamp; t.hideFlags = HideFlags.HideAndDontSave; return t;
             }
             catch (Exception e) { Core.L.LogWarning("picture: " + e.Message); return null; }
             finally { RenderTexture.active = was; if (to != null) RenderTexture.ReleaseTemporary(to); if (from != null) UnityEngine.Object.Destroy(from); }
+        }
+        static void Darken(Texture2D t, int light) { IntPtr p = t.GetWritableImageData(0); int n = t.width * t.height * 3; unsafe { byte* b = (byte*)p; for (int i = 0; i < n; i++) b[i] = (byte)(b[i] * light / 100); } }
+        // Several pictures that take turns: each start of the game shows another one than the last, on the start screen alone or behind the whole game.
+        static string drawn = ""; public static List<string> Turns() => Core.WallTurns.Value.Split('|').Where(x => x != "" && File.Exists(x)).ToList();
+        public static string First { get { if (Core.WallTurns.Value == "") return null; var l = Turns(); return l.Count == 0 ? null : l.Contains(drawn) ? drawn : l[0]; } }  // what the start screen shows, or null for the picture of the skin
+        public static void Draw()
+        {
+            try { var l = Turns(); if (l.Count == 0) return; string last = Core.WallLast.Value; var rest = l.Count > 1 ? l.Where(x => x != last).ToList() : l; drawn = rest[new System.Random().Next(rest.Count)]; Core.WallLast.Value = drawn; if (Core.WallAll.Value) Core.Wallpaper.Value = drawn; }
+            catch (Exception e) { Core.L.LogWarning("turns: " + e.Message); }
+        }
+        public static void Turn_(string f) { var l = Turns(); if (!l.Remove(f)) l.Add(f); Core.WallTurns.Value = string.Join("|", l); Along(); }
+        public static void SetAll(bool on) { Core.WallAll.Value = on; Along(); }
+        static void Along() { string f = First; if (Core.WallAll.Value && f != null && !Turns().Contains(Core.Wallpaper.Value)) { Core.Wallpaper.Value = f; Theme.Redress(); } }
+        static Texture2D front; static string frontOf;
+        public static Texture2D Front()
+        {
+            string f = First; if (f == null) return null; if (f == Core.Wallpaper.Value) return Wall(); if (frontOf == f) return front;
+            if (front != null) gone.Add((front, Time.realtimeSinceStartup + 20f)); frontOf = f; return front = Cut(f, 2560, 1440);
         }
         // The small pictures of the settings page, one for each frame, so that a folder full of photos does not hold up the game.
         static readonly Dictionary<string, Texture2D> small = new Dictionary<string, Texture2D>(); static readonly List<(string File, VisualElement On)> asked = new List<(string, VisualElement)>();
@@ -103,16 +129,16 @@ namespace FM27Browser
         [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)] struct Ask { public int Size; public IntPtr Owner, Instance; public string Filter; public IntPtr Custom; public int MaxCustom, Index; public IntPtr File; public int MaxFile; public IntPtr FileTitle; public int MaxTitle; public string Dir, Title; public int Flags; public short Offset, Extension; public string Def; public IntPtr Data, Hook, Template, Reserved; public int Reserved2, FlagsEx; }
         [DllImport("comdlg32.dll", CharSet = CharSet.Unicode)] static extern bool GetOpenFileNameW(ref Ask a);
         [DllImport("user32.dll")] static extern IntPtr GetActiveWindow();
-        static volatile string picked; static volatile bool asking, forFont;
-        public static void Add(bool font)
+        static Action<string> then; public static void Pick(string title, Action<string> act) { if (asking) return; Add(false, title); then = act; } static volatile string picked; static volatile bool asking, forFont;
+        public static void Add(bool font, string title = null)
         {
-            if (asking) return; asking = true; forFont = font; var game = GetActiveWindow(); string dir = Environment.GetFolderPath(font ? Environment.SpecialFolder.UserProfile : Environment.SpecialFolder.MyPictures);
+            if (asking) return; then = null; asking = true; forFont = font; var game = GetActiveWindow(); string dir = Environment.GetFolderPath(font ? Environment.SpecialFolder.UserProfile : Environment.SpecialFolder.MyPictures);
             var t = new Thread(() =>
             {
                 const int max = 2048; IntPtr b = Marshal.AllocHGlobal(max * 2);
                 try
                 {
-                    Marshal.WriteInt16(b, 0); var a = new Ask { Owner = game, File = b, MaxFile = max, Dir = dir, Title = font ? "글꼴 파일 고르기" : "배경 사진 고르기", Filter = font ? "글꼴 (*.ttf, *.otf, *.ttc)\0*.ttf;*.otf;*.ttc\0\0" : "사진 (*.jpg, *.png)\0*.jpg;*.jpeg;*.png\0\0", Flags = 0x00080000 | 0x1000 | 0x800 | 0x8 | 0x4 };
+                    Marshal.WriteInt16(b, 0); var a = new Ask { Owner = game, File = b, MaxFile = max, Dir = dir, Title = title ?? (font ? "글꼴 파일 고르기" : "배경 사진 고르기"), Filter = font ? "글꼴 (*.ttf, *.otf, *.ttc)\0*.ttf;*.otf;*.ttc\0\0" : "사진 (*.jpg, *.png)\0*.jpg;*.jpeg;*.png\0\0", Flags = 0x00080000 | 0x1000 | 0x800 | 0x8 | 0x4 };
                     a.Size = Marshal.SizeOf<Ask>(); if (GetOpenFileNameW(ref a)) picked = Marshal.PtrToStringUni(b);
                 }
                 catch { } finally { Marshal.FreeHGlobal(b); asking = false; }
@@ -166,6 +192,7 @@ namespace FM27Browser
             if (!Aside.Based) { if (m > 100) { string n = Mathf.RoundToInt(260 * m / 100f) + "px", at = ".fmw-inbox #SenderArea #PersonPicture"; b.Append(at + ", " + at + " #hasImage, " + at + " #PersonRatioFitter, " + at + " #PersonImage { " + Square(n) + " }\n"); } return b.ToString(); }
             if (Wall() != null) foreach (Match r in Regex.Matches(Regex.Replace(Ui.TextFile("skin.css") + "\n" + Ui.TextFile("extra.css"), @"/\*.*?\*/", "", RegexOptions.Singleline), @"([^{}]+)\{([^{}]*)\}"))
                 if (r.Groups[2].Value.Contains("img(wallpaper")) { string to = string.Join(", ", r.Groups[1].Value.Replace(".fmw-player", "#PlayerReport.panel").Split(',').Where(x => !x.Contains("fmw-") && !x.Contains("fm27-personal")).Select(x => x.Trim())); if (to != "") b.Append(to + " { background-image: img(wallpaper.jpg); }\n"); }
+            if (First != null) b.Append("#MainMenu { background-image: img(front); }\n");
             if (m != 100)
             {
                 int n = Mathf.RoundToInt(190 * m / 100f), d = n - 190; const string p = "#PortalMessagesTool #MessagesListSwitch > #Grid "; string at = p + "#SenderArea #PersonPicture";
@@ -186,7 +213,7 @@ namespace FM27Browser
         public static void Tick(bool skin)
         {
             float now = Time.realtimeSinceStartup;
-            if (picked != null) { string f = picked; picked = null; Take(f, forFont); }
+            if (picked != null) { string f = picked; picked = null; var to = then; then = null; if (to != null) to(f); else Take(f, forFont); }
             if (seen != Fonts.Turn) { seen = Fonts.Turn; if (want != null) { var f = Fonts.All?.Find(x => x.Added && (x.Plain.Path == want || x.Bold.Path == want)); want = null; if (f != null) SetFont(f.Text); }
                 // A bold file that came later joins the font in use.
                 var c = Core.UseFont.Value ? Chosen : null; var g = c == null ? null : Fonts.All?.Find(x => x.Added && x.Plain.Path == c[1] && x.Plain.Index.ToString() == c[2]); if (g != null && g.Text != Core.FontChoice.Value) SetFont(g.Text); Turn++;
@@ -194,8 +221,9 @@ namespace FM27Browser
             if (asked.Count > 0) { var a = asked[0]; asked.RemoveAt(0); if (a.On.panel != null) { if (!small.ContainsKey(a.File)) small[a.File] = Cut(a.File, 320, 180); Small(a.File, a.On); } }
             if (gone.Count > 0 && now > gone[0].At) { if (gone[0].T != null) UnityEngine.Object.Destroy(gone[0].T); gone.RemoveAt(0); }
             if (after > 0f && now > after) { after = 0f; Ui.NoFont(); Theme.Redress(); }
+            if (redo > 0f && now > redo) { redo = 0f; wallOf = null; Cuts++; Theme.Redress(); }
             if (now < next) return; next = now + 0.2f; var d = UiFind.Main(); var root = d == null ? null : d.rootVisualElement; if (root == null) return;
-            string key = skin ? Aside.Based + "/" + Mail + "/" + Player + "/" + Clear + "/" + Theme.Seal + "/" + Core.Wallpaper.Value : "";
+            string key = skin ? Aside.Based + "/" + Mail + "/" + Player + "/" + Clear + "/" + Theme.Seal + "/" + Core.Wallpaper.Value + "/" + First : "";
             if (key == made && (sheet == null || on != null && on.Pointer == root.Pointer && Last(root))) return;
             if (sheet != null && on != null) try { on.styleSheets.Remove(sheet); } catch { }
             if (key != made || on == null || on.Pointer != root.Pointer) { sheet = null; string t = skin ? Text() : ""; if (t != "") sheet = Css.Build(t); }

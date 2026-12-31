@@ -89,7 +89,7 @@ def term(b, all):
         mark(cell, 'fwn-paid'); t.move(cell, box); t.done()
 
 
-MONEY = (('Transfer', '이적 자금', 'club.TransferBudget'), ('Left', '남은 급여 예산 (주당)', 'club.RemainingWageBudget'), ('Wages', '현재 급여 지출 (주당)', 'club.CurrentWageSpending'), ('Balance', '구단 잔고', 'club.OverallBalance'), ('Status', '재정 상태', 'club.FinancialStatus.DisplayValue'))
+MONEY = (('Transfer', '이적 자금', 'club.TransferBudget'), ('Left', '남은 급여 예산 (주당)', 'club.RemainingWageBudget'), ('Wages', '현재 급여 지출 (주당)', 'club.CurrentWageSpending'), ('Balance', '구단 잔고', 'club.OverallBalance'), ('In', '이달 수입', 'club.TotalIncomeThisMonth'), ('Out', '이달 지출', 'club.TotalExpenditureThisMonth'), ('LastIn', '지난달 수입', 'club.TotalIncomeLastMonth'), ('LastOut', '지난달 지출', 'club.TotalExpenditureLastMonth'), ('End', '시즌 말 예상 잔고', 'club.ProjectionBalance.ProjectionEndOfSeasonOne.PropertyValue'), ('Status', '재정 상태', 'club.FinancialStatus.DisplayValue'))
 def money(b, all):
     """On the page of a club, below the line about it: what it can spend, what it pays and what it has. Small windows have a page without that column: there it stands above the transfers."""
     for page in ('ClubSiteBlock', 'ClubSiteBlockMidRes'):
@@ -98,6 +98,7 @@ def money(b, all):
         box = t.box(view, 'FMWMoney', [HIDE, 'column-direction-normal', 'align-self-stretch', 'greyed-out-background-colour', 'sitiles-padding', 'report-states-card-states-save-load-generic', 'margin-bottom-12'], after)
         t.text(box, 'FMWMoneyTitle', ['heading-xsmall-14px'], form='구단 재정', path=MONEY[0][2])   # a text waits for its value, so the names go by one of the club
         for i, n, path in MONEY:
+            if small and i in ('In', 'Out', 'LastIn', 'LastOut', 'End'): continue   # there it takes the room of the transfers
             r = t.box(box, 'FMWMoney' + i, ['row-direction-normal', 'align-self-stretch', 'fwn-row']); t.text(r, 'FMWMoneyName' + i, QUIET + ['fwn-name'], form=n, path=path); w = VALUE + ['fwn-end']
             if i == 'Status': t.text(r, 'FMWMoneyValue' + i, w, path=path)
             else: t.text(r, 'FMWMoneyValue' + i, w, form='[%cash#1]', path=path, kind='cash')
@@ -145,11 +146,12 @@ SHIRTS = {'gameworld': [('PlayerCell', 'player'), ('PlayerCellInMatch', 'binding
 
 
 def shirts(b, all):
-    """The photo with the number over the shirt, in the lists and on the pitches before and during a match."""
+    """The photo with the number over the shirt, in the lists and on the pitches before and during a match. On the cards below a match the number lies in the coloured head itself:
+    other mods move the shirt about, and a number hung on it was cut off then."""
     faces = Template(all['global'], 'WhereAreTheyNowPlayerThumbnail'); words = Template(all['gameworld'], 'PlayerCell')
     for name, path in SHIRTS['gameworld' if b is all['gameworld'] else 'global']:
         t = Template(b, name); shirt = shirt_of(t); box = t.add(shirt, 'UnityEngine.UIElements.VisualElement', 'FMWShirtFace', [HIDE], None, words); t.picture(box, 'FMWShirtPhoto', path, faces)
-        t.text(box, 'FMWShirtNumber', ['body-xs-strong'], path=field(field(t.values(shirt), 'ShirtNumberBinding'), 'm_path'), like_in=words); t.done()
+        t.text(t.data('title area frame') if name == 'SquadOverviewPlayerBlock' else box, 'FMWShirtNumber', [HIDE, 'body-xs-strong'], path=field(field(t.values(shirt), 'ShirtNumberBinding'), 'm_path'), like_in=words); t.done()
 
 
 def pictured(b, all):
@@ -211,6 +213,11 @@ def beside(b, all):
     put(t.values(e), 'TextBinding', copy.deepcopy(field(t.values(rated), 'TextBinding'))); t.done()
 
 
+def plain(b, all):
+    """The shirt number without the plate in the colours of the kit, which no skin can change."""
+    t = Template(b, 'data_display-player-report-header-squad number'); t.text(t.refs[1], 'FMWSquadNumber', [HIDE] + VALUE, form='[%number#1]', path='person.SquadNumber', like_in=Template(all['gameworld'], 'PlayerReportFootednessBlock')); t.done()
+
+
 def inside(v): return b'' if v is None else v if isinstance(v, (bytes, bytearray)) else v.encode() if isinstance(v, str) else b'|'.join(inside(x[1]) if isinstance(x, tuple) else inside(x) for x in v)
 
 
@@ -242,7 +249,7 @@ def stands(b): return any(num(field(field(c, 'm_maxSize'), 'x')) == 2 for o in b
 
 
 FILE = 'ui-visualtreeassets_assets_%svisualtreeassetpreload.bundle'
-SCREENS = {'gameworld': (feet, chart, words, more, money, pitch, shirts, pictured, numbers, subjects, tired, beside), 'global': (names, state, term, shirts, pictured, beside), 'tiles': (still,)}
+SCREENS = {'gameworld': (feet, chart, words, more, money, pitch, shirts, pictured, numbers, subjects, tired, beside), 'global': (names, state, term, shirts, pictured, beside, plain), 'tiles': (still,)}
 LIGHT = {'letters': (ink,)}; WORK = {**SCREENS, **LIGHT}   # the last not with install.py dark
 def file(k): return 'ui-tileslayouts_assets_all.bundle' if k == 'tiles' else FILE % k if k in SCREENS else 'initscene-assets_assets_all.bundle'
 

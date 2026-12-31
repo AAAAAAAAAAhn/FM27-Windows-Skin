@@ -11,7 +11,7 @@ namespace FM27Browser
     // Asks the game for one value the way its own screens do. Reading only.
     public static class Asking
     {
-        public class Q { public string Path, Text; public float N = float.NaN; public bool Come; public TypedValue Raw; public Bindings.Key K; public Bindings.ValueChangedCallback On; public bool Over; }
+        public class Q { public string Path, Text; public float N = float.NaN; public bool Come; public TypedValue Raw; public Bindings.Key K, Root; public Bindings.ValueChangedCallback On; public bool Over; }
         static BindingSubsystem Net => SI.Core.GameSubsystems.Get<BindingSubsystem>();
         static Bindings.Node Node(Bindings.Key k) => Net.GetNode(ref k)?.TryCast<Bindings.Node>();
 
@@ -24,10 +24,17 @@ namespace FM27Browser
         public static Q Ask(VisualElement at, TypedValue src, string path)
         {
             var q = new Q { Path = path };
-            q.On = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, TypedValue>((_, t) => { if (q.Over) return; try { q.Come = true; q.Raw = t; q.Text = t == null || t.IsNull ? null : t.AsString(); q.N = q.Text != null && float.TryParse(q.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : float.NaN; } catch { } }));
+            q.On = Hears(q);
             q.K = BindingUtils.Request(Net, BindingUtils.GetViewKey(at), src, path, at, q.On); return q;
         }
-        public static void Drop(Q q) { if (q == null) return; q.Over = true; if (q.K.IsValid()) try { var k = q.K; if (Net.Exists(ref k)) Net.Remove(ref k); } catch { } q.K = default; q.Raw = null; }
+        // Some answers depend on something beside the one asked (the rating of a player on the team, a list of matches on how many): that is told with the question.
+        public static Q Ask(TypedValue src, string path, params (string Name, TypedValue Value)[] with)
+        {
+            var q = new Q { Path = path }; q.On = Hears(q); var b = BindingUtils.BuildRequest(Net, src); foreach (var w in with) if (w.Value != null) b = b.AddContext(Il2CppSystem.MemoryExtensions.AsSpan(w.Name), w.Value); q.Root = b.Root; q.K = b.Bind(Il2CppSystem.MemoryExtensions.AsSpan(path), Bar(), q.On); return q;
+        }
+        static Il2CppSystem.Object Bar() => Desk.Named("OverviewTitleBar") ?? Ui.Root;
+        static Bindings.ValueChangedCallback Hears(Q q) => DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, TypedValue>((_, t) => { if (q.Over) return; try { q.Come = true; q.Raw = t; q.Text = t == null || t.IsNull ? null : t.AsString(); q.N = q.Text != null && float.TryParse(q.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out float f) ? f : float.NaN; } catch { } }));
+        public static void Drop(Q q) { if (q == null) return; q.Over = true; if (q.Root.IsValid()) try { var r = q.Root; if (Net.Exists(ref r)) Net.Remove(ref r); q.K = default; } catch { } q.Root = default; if (q.K.IsValid()) try { var k = q.K; if (Net.Exists(ref k)) Net.Remove(ref k); } catch { } q.K = default; q.Raw = null; }
         public static void Drop(List<Q> l) { foreach (var q in l) Drop(q); l.Clear(); }
         public static bool All(List<Q> l) { foreach (var q in l) if (!q.Come) return false; return true; }
         public static List<TypedValue> Items(Q q)

@@ -497,3 +497,42 @@
 /* Lists: the rating beside the bars of the last five matches. */
 .streamed-table__cell .min-width-48 > .padding-left-global-padding-small { padding-left: 0px; }
 .streamed-table__cell #RatingValue { margin-left: 5px; }
+
+/* ---- The page of a member of staff, laid out as that of a player: who he is on a card at the left with a large photo, the rest beside it as wide as the screen and drawn smaller. Only with the plugin, which gives the page its class when this is switched on. ---- */
+.fmw-staff #GridSafeArea { flex-direction: row; align-items: stretch; margin-right: -30%; }
+.fmw-staff #ReportHeader { width: 16.15%; min-width: 262px; max-width: 460px; flex-shrink: 0; flex-grow: 0; margin-left: 16px; margin-top: 12px; margin-bottom: 16px; border-radius: 16px; overflow: hidden; border-width: 1px; border-color: #7DB6FF66; border-top-color: #B7D8FF; background-image: img(s_card.png); }
+.fmw-staff #ReportHeader > TemplateContainer, .fmw-staff #ReportHeader > TemplateContainer > ComponentElement, .fmw-staff #ContractSetter, .fmw-staff .entity-background-header, .fmw-staff .entity-background-header > SIGradient, .fmw-staff #PlayerReportHeaderSetter { width: 100%; height: 100%; background-image: none; background-color: #00000000; border-width: 0px; }
+.fmw-staff #report-non-player-full-header-max-type-player { flex-direction: column; align-items: stretch; width: 100%; height: 100%; }
+.fmw-staff #PersonPictureFrame { width: 100%; height: 318px; padding: 0px; margin: 0px; margin-bottom: 8px; flex-shrink: 0; align-self: stretch; }
+.fmw-staff #PersonPictureFrame > #PictureTeamRemapper { position: absolute; left: 0px; right: 0px; top: 0px; bottom: 0px; }
+.fmw-staff #PersonPictureFrame #PersonPicture { position: absolute; left: 50%; width: 336px; margin-left: -168px; top: 0px; bottom: 0px; height: auto; margin-top: 0px; margin-bottom: 0px; margin-right: 0px; padding: 0px; border-width: 0px; border-radius: 32px; }
+.fmw-staff #report-player-full-header-max-body { flex-direction: column; align-items: stretch; justify-content: flex-start; flex-grow: 1; flex-shrink: 1; width: 100%; padding-left: 16px; padding-right: 16px; padding-top: 12px; }
+.fmw-staff #report-player-full-header-max-body > VisualElement { flex-direction: column; align-items: stretch; justify-content: flex-start; flex-grow: 0; flex-shrink: 0; flex-basis: auto; width: 100%; height: auto; margin-right: 0px; margin-bottom: 14px; }
+.fmw-staff #report-player-full-header-max-body > VisualElement > * { margin-right: 0px; padding-right: 0px; flex-shrink: 0; }
+.fmw-staff #report-player-full-header-max-body .column-direction-normal { flex-shrink: 1; }
+.fmw-staff #report-player-full-header-max-body #FrameActions { width: 100%; }
+.fmw-staff #FrameActions > * { width: 100%; max-width: none; justify-content: center; }
+.fmw-staff #layout-divider-solid-vertical-5, .fmw-staff #layout-divider-solid-vertical-12, .fmw-staff #layout-divider-solid-vertical-15, .fmw-staff #layout-divider-solid-vertical-17 { display: none; }
+.fmw-staff #Nation-Caps, .fmw-staff #Contract, .fmw-staff #Reputation { margin-top: 14px; }
+.fmw-staff #Reputation #Reputation { margin-top: 0px; }
+.fmw-staff #content-container { flex-grow: 0; flex-shrink: 0; width: 77%; height: 124.4%; margin-top: 11px; padding-top: 0px; scale: 0.78 0.78; transform-origin: left top; }
+
+/* ---- The small profile that opens beside a name: a band in the colour of the club, the attributes without frames, what is known of the player on a plate of its own, and three quiet cards of one kind. */
+#PlayerReportHeaderTooltip .sigradient { border-radius: 14px; overflow: hidden; border-width: 1px; border-color: #FFFFFF1F; }
+#PlayerReportHeaderTooltip .thumbnails-alt-person-picture-player-report { border-radius: 18px; }
+#PlayerReportHeaderTooltip .fm-universe-regular-18px { font-size: 21px; -unity-font-definition: font(Pretendard-Bold.ttf); }
+/* The shirt number is a figure beside the name, with no plate behind it. The game paints plate and figure in the colours of the kit; src/Photos.cs takes them off, and until then neither is seen. */
+#PlayerReportHeaderTooltip .data_display-player-report-header-squad-number-type-standard { background-image: none; border-width: 0px; width: auto; min-width: 0px; opacity: 0; }
+#PlayerReportHeaderTooltip .data_display-player-report-header-squad-number-type-standard.fmw-plain { opacity: 0.62; }
+#PlayerReportHeaderTooltip .data_display-player-report-header-squad-number-type-standard .sitext { font-size: 21px; margin-bottom: 0px; }
+#PlayerReportHeaderTooltip .layout-layout-divider-solid-vertical { background-color: #FFFFFF2E; }
+#PlayerAttributesBlock .frames-player-attributes-full-block-size-min-player-attributes-property-3-compact { background-color: #FFFFFF00; border-width: 0px; padding-left: 2px; padding-right: 0px; padding-top: 2px; }
+#PlayerAttributesBlock .condensed-xs-regular { color: #8CCBFF; font-size: 13px; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#PlayerAttributesBlock #layout-divider-solid-vertical-1 { display: none; }
+#PlayerAttributesBlock #RightBlock { background-color: #FFFFFF0D; border-radius: 12px; padding: 12px; margin-left: 16px; width: 166px; }
+#PlayerAttributesBlock #RightBlock .body-sm-strong { color: #8CCBFF; font-size: 12px; margin-bottom: 2px; }
+#PlayerAttributesBlock #InfoHeader { display: none; }
+#CoachScoutReportBlock .block-border-only, #PlayerHappiness .layout-block-base-container, #PlayerPositionalTooltip .layout-block-base-container { background-image: none; background-color: #FFFFFF0D; border-width: 0px; border-radius: 12px; }
+#CoachScoutReportBlock .thematic-md, #PlayerHappiness .thematic-md, #PlayerPositionalTooltip #title-text { color: #8CCBFF; font-size: 13px; -unity-font-definition: font(Pretendard-Bold.ttf); }
+#PlayerAttributesBlock #SetPieces { margin-top: 7px; }
+#CoachScoutReportBlock #ScoutTitle, #CoachScoutReportBlock #CoachTitle { margin-top: -6px; }

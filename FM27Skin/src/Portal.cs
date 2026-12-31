@@ -82,9 +82,9 @@ namespace FM27Browser
         static void See(VisualElement e, bool on) { var want = on ? DisplayStyle.Flex : DisplayStyle.None; if (e.style.display.keyword != StyleKeyword.Undefined || e.style.display.value != want) e.style.display = want; }
         static void Place()
         {
-            float W = area.width, H = area.height, a = Mathf.Round(W * 0.36f), b = Mathf.Round((W - a - Gap * 2f) / 2f), low = 158f, top = Mathf.Round(H * 0.605f), third = Mathf.Floor((H - low - Gap * 3f) / 3f), x1 = a + Gap, x2 = x1 + b + Gap;
+            float W = area.width, H = area.height, a = Mathf.Round(W * 0.36f), b = Mathf.Round((W - a - Gap * 2f) / 2f), low = 158f, top = Mathf.Round(H * 0.605f), foot = tiles.Count == 5 && H > 700f ? Today.Bottom : 0f, third = Mathf.Floor((H - low - foot - Gap * 3f) / 3f), x1 = a + Gap, x2 = x1 + b + Gap;
             var big = new[] { new Rect(0, 0, a, top), new Rect(0, top + Gap, a, H - top - Gap), new Rect(x1, 0, b, H - low - Gap) };
-            var small = new[] { new Rect(x2, 0, b, third), new Rect(x2, third + Gap, b, third), new Rect(x1, H - low, b, low), new Rect(x2, H - low, b, low), new Rect(x2, (third + Gap) * 2f, b, third) };
+            var small = new[] { new Rect(x2, 0, b, third), new Rect(x2, third + Gap, b, third), new Rect(x1, H - low, b, low), new Rect(x2, H - low - foot, b, low), new Rect(x2, (third + Gap) * 2f, b, third) };
             // On a small screen the game makes three tiles, without the budgets.
             if (tiles.Count == 3) { third = Mathf.Floor((H - Gap * 2f) / 3f); big[2].height = H; small = new[] { new Rect(x2, 0, b, third), new Rect(x2, third + Gap, b, third), new Rect(x2, (third + Gap) * 2f, b, third) }; }
             At(wide, area.x, area.y, W, H); foreach (var t in tiles) if (t.E != null) { var r = small[t.Slot]; At(t.E, area.x + r.x, area.y + r.y, r.width, r.height); }

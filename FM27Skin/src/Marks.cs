@@ -55,6 +55,8 @@ namespace FM27Browser
             var x = e.PropertyValue; if (x != null && x.PanelUID == uid && x.OpenEvent != null && !into.Exists(y => y.Uid == uid)) { string t = x.TranslationString; if (!string.IsNullOrWhiteSpace(t)) into.Add(new Place { Title = t.Trim(), Uid = uid, Event = x.OpenEvent, Sub = true }); }
             var c = e.ChildList; if (c != null) foreach (var k in c) Under(k, uid, into);
         }
+        // Opens a page of the game's menus by its number, which is the same in every language.
+        public static bool Page(uint uid) { var r = new List<Place>(); var m = Module(); var map = m?.m_mainNavigationMap; if (map == null || map.m_map == null) return false; foreach (var t in map.m_map) { var l = t?.PanelSubTabsList; if (l != null && l.SubMenus != null) foreach (var e in l.SubMenus) Under(e, uid, r); } if (r.Count == 0) return false; m.SendPanelOpenEvent(r[0].Event); return true; }
         // Development only: opens an entry of the game's menus by its title, "main title > entry" or the entry alone.
         public static string OpenSub(string title)
         {
