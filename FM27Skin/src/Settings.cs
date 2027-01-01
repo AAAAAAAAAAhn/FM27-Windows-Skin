@@ -116,22 +116,22 @@ namespace FM27Browser
             try { Ui.ApplyFont(body); } catch { }
         }
         // ---- what is added to the game's screens, by where it is seen
-        static readonly (string Name, string[] Keys)[] Groups = { ("홈과 진행", new[] { "Today", "Opponent", "Flow" }), ("시즌 리포트", new[] { "Squad", "Minutes", "Loans", "Results", "Past", "Career" }), ("목록과 선수", new[] { "Ends", "New", "Scouted", "Compare", "Pyramid", "OwnPhoto" }), ("구단과 스태프", new[] { "ClubFaces", "ClubCups", "Staff" }), ("경기", new[] { "GoalFace", "LiveMan", "Pens", "Sheet" }), ("그 밖에", new[] { "Song", "Rest" }) };
+        static readonly (string Name, string[] Keys)[] Groups = { ("일반", new[] { "Today", "Opponent", "Flow", "Song", "Rest" }), ("경기 도중", new[] { "GoalFace", "LiveMan", "Pens" }), ("경기 후", new[] { "Sheet", "SheetBest", "SheetGoals", "SheetStats" }), ("선수·목록", new[] { "Ends", "New", "Scouted", "Compare", "Pyramid", "OwnPhoto" }), ("시즌 리포트", new[] { "Squad", "Minutes", "Loans", "Results", "Past", "Career" }), ("구단·스태프", new[] { "ClubFaces", "ClubCups", "Staff" }) }; static int tab;
         static void Extra(VisualElement chips)
         {
-            chips.style.flexWrap = Wrap.Wrap; chips.style.flexShrink = 0; chips.style.marginBottom = 8; var told = new HashSet<string>(); bool first = true;
+            chips.style.flexWrap = Wrap.Wrap; chips.style.flexShrink = 0; chips.style.marginBottom = 8; var told = new HashSet<string>(); int nth = 0;
             void Part(string name, IEnumerable<(string Key, string Name, string Note)> all)
             {
-                var l = new List<(string Key, string Name, string Note)>(all); if (l.Count == 0) return; int on = 0; foreach (var x in l) if (Core.Has(x.Key)) on++; Head(name, first ? 2 : 16); first = false; var head = page.hierarchy[page.hierarchy.childCount - 1]; Button(chips, name + "  " + on + "/" + l.Count, () => roll.To(head)).style.marginBottom = 8;
+                var l = new List<(string Key, string Name, string Note)>(all); if (l.Count == 0) return; int on = 0, me = nth++; foreach (var x in l) { told.Add(x.Key); if (Core.Has(x.Key)) on++; } var t = Button(chips, name + "  " + on + "/" + l.Count, () => { if (tab == me) return; tab = me; filled = -1; Fill(); }); t.style.marginBottom = 8; if (tab != me) return; Ui.Border(t, Theme.Accent); t.style.borderBottomWidth = 3;
                 foreach (var x in l)
                 {
-                    string key = x.Key; told.Add(key); bool idle = name == "시즌 리포트" && key != "Squad" && !Core.Has("Squad"); var r = Card(name == "시즌 리포트" ? x.Name.Replace("시즌 리포트: ", "") : x.Name, idle ? x.Note + " 시즌 리포트 창을 켜야 나옵니다." : x.Note, Features.Switch(Core.Has(key)), () => { Core.Flip(key); Fill(); }); if (idle) r.style.opacity = 0.5f; if (key != "New" || !Core.Has(key)) continue;
+                    string key = x.Key; bool idle = name == "시즌 리포트" && key != "Squad" && !Core.Has("Squad"), part = key.StartsWith("Sheet") && key != "Sheet" && !Core.Has("Sheet"); var r = Card(x.Name.Replace("시즌 리포트: ", "").Replace("결과 한 장: ", ""), idle ? x.Note + " 시즌 리포트 창을 켜야 나옵니다." : part ? x.Note + " 결과를 한 장으로 보기를 켜야 나옵니다." : x.Note, Features.Switch(Core.Has(key)), () => { Core.Flip(key); Fill(); }); if (idle || part) r.style.opacity = 0.5f; if (key != "New" || !Core.Has(key)) continue;
                     var kinds = Box(true); kinds.style.flexShrink = 0; foreach (var k in new[] { ("3", "3개월"), ("6", "6개월"), ("12", "1년") }) { string v = k.Item1; var b = Button(kinds, k.Item2, () => { Core.NewFor.Value = v; Fill(); }); if (Core.NewFor.Value == v) { Ui.Border(b, Theme.Accent); b.style.borderBottomWidth = 3; } } kinds.hierarchy[kinds.hierarchy.childCount - 1].style.marginRight = 0;
                     Card("새로 온 선수로 볼 기간", "구단에 들어온 날부터 셉니다.", kinds, null);
                 }
             }
             foreach (var g in Groups) Part(g.Name, g.Keys.Select(k => Core.Extras.FirstOrDefault(x => x.Key == k)).Where(x => x.Key != null)); Part("새 기능", Core.Extras.Where(x => !told.Contains(x.Key)).ToList());
-            Head("모두 되돌리기", 16); Card("추가 기능을 처음 상태로", Core.Usual ? "지금 처음 상태입니다." : "켜고 끈 것을 모두 처음 상태로 돌립니다. 스태프 화면만 꺼지고 나머지는 켜집니다.", null, Core.Usual ? null : () => { Core.ToUsual(); Fill(); });
+            if (tab != 0) return; Head("모두 되돌리기", 16); Card("추가 기능을 처음 상태로", Core.Usual ? "지금 처음 상태입니다." : "켜고 끈 것을 모두 처음 상태로 돌립니다. 스태프 화면만 꺼지고 나머지는 켜집니다.", null, Core.Usual ? null : () => { Core.ToUsual(); Fill(); });
         }
         // ---- the font, the wallpaper and the picture above the messages
         static int fontPage = -1, wallPage = -1; static string fontWas, wallWas; const int FontsAt = 15, WallsAt = 8;

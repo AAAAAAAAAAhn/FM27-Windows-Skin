@@ -387,6 +387,13 @@
 /* before a match: room between the instant result, the settings and the button that goes on */
 #TeamSelectionTitleBar #InstantResultEnabled { margin-right: 10px; }
 #TeamSelectionTitleBar #ShowFMMenuDropdownSwitch { margin-right: 10px; }
+/* The small pitch of a formation: three in the middle stand 51 apart, and rating, role and name of the game are wider than that and lie over each other. */
+FMPitchIndicator #RatingAndPositionBlock #Rating { width: 19px; min-width: 0px; max-width: 19px; }
+FMPitchIndicator #RatingAndPositionBlock #Rating > #text { width: 19px; min-width: 0px; margin-left: 0px; margin-right: 0px; padding-left: 0px; padding-right: 0px; }
+FMPitchIndicator #RatingAndPositionBlock #PositionContainer { width: 29px; min-width: 0px; max-width: 29px; }
+FMPitchIndicator #RatingAndPositionBlock #PositionContainer > SIText { width: 27px; min-width: 0px; margin-left: 0px; margin-right: 0px; padding-left: 0px; padding-right: 0px; }
+FMPitchIndicator #RatingAndPositionBlock #RatingBG { width: 49px; min-width: 0px; max-width: 49px; }
+FMPitchIndicator #Player > #Name { font-size: 10px; }
 /* a wide screen makes the game unfold the bench beside the team; the switch in the first card does that job */
 #OverviewPrototype #Squad_Expanded { justify-content: center; }
 #OverviewPrototype #Squad_Expanded #ExpandableContainer { width: 100%; max-width: 1400px; justify-content: center; align-self: center; margin-left: auto; margin-right: auto; }

@@ -80,16 +80,19 @@ namespace FM27Browser
         }
         static void Bind(Sign s)
         {
-            var ways = Ways(s); if (ways.Count == 0) return; string who = ways[s.Way % ways.Count]; s.Since = Time.realtimeSinceStartup;
+            var ways = Ways(s); if (ways.Count == 0) return; string who = ways[s.Way % ways.Count]; int round = s.Way / ways.Count; s.Since = Time.realtimeSinceStartup;
             s.Call = DelegateSupport.ConvertDelegate<Bindings.ValueChangedCallback>(new Action<Bindings.Key, SI.Core.TypedValue>((_, t) => { try { s.Value = t != null && !t.IsNull && float.TryParse(t.AsString(), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float f) ? f : float.NaN; } catch { s.Value = float.NaN; } }));
-            var path = BindingPath.Create(who + (s.Kind == 0 ? ".Condition" : s.Kind == 3 ? (s.Way / ways.Count % 2 == 1 ? ".Person.Fatigue" : ".Fatigue") : ".Sharpness")); if (s.Row) s.Player = Index(s.Icon); s.Key = BindingUtils.BindWithinScopeIfValid(s.From ?? s.Icon, ref path, s.From ?? s.Icon, s.Call); s.Bound = s.Key.IsValid();
+            var path = BindingPath.Create(s.Kind == 3 && s.Way == 0 && who == Own ? Own : who + (s.Kind == 0 ? ".Condition" : s.Kind == 3 ? (round % 2 == 1 ? ".Person.Fatigue" : ".Fatigue") : ".Sharpness")); if (s.Row) s.Player = Index(s.Icon); s.Key = BindingUtils.BindWithinScopeIfValid(s.From ?? s.Icon, ref path, s.From ?? s.Icon, s.Call); s.Bound = s.Key.IsValid();
         }
         // The cell of the fatigue sign does not name the player; another cell of the same row does.
+        // In a table the cell has the figure itself, under the name every cell uses; that comes first.
+        const string Own = "binding";
         static List<string> Ways(Sign s)
         {
-            s.From = null; var ways = Who(s.Icon); if (ways.Count > 0 || s.Cell == null) return ways; var row = Line(s.Cell); if (row == null) return ways;
-            foreach (var o in signs.Values) if (o.Kind < 2 && o.Cell != null && o.Icon.panel != null) { var other = Line(o.Cell); if (other == null || other.Pointer != row.Pointer) continue; ways = Who(o.Icon); if (ways.Count > 0) { s.From = o.Icon; return ways; } }
-            foreach (string n in new[] { "PlayerValid", "Shirt", "primary-text" }) { var e = row.Q(n, (string)null); if (e == null) continue; ways = Who(e); if (ways.Count > 0) { s.From = e; return ways; } } return ways;
+            if (s.Kind == 3 && s.Cell != null && s.Way == 0) { s.From = null; return new List<string> { Own }; }
+            s.From = null; bool inRow = s.Cell != null; var ways = Who(s.Icon, inRow); if (ways.Count > 0 || s.Cell == null) return ways; var row = Line(s.Cell); if (row == null) return ways;
+            foreach (var o in signs.Values) if (o.Kind < 2 && o.Cell != null && o.Icon.panel != null) { var other = Line(o.Cell); if (other == null || other.Pointer != row.Pointer) continue; ways = Who(o.Icon, true); if (ways.Count > 0) { s.From = o.Icon; return ways; } }
+            foreach (string n in new[] { "PlayerValid", "Shirt", "primary-text" }) { var e = row.Q(n, (string)null); if (e == null) continue; ways = Who(e, true); if (ways.Count > 0) { s.From = e; return ways; } } return ways;
         }
         static VisualElement Line(VisualElement cell) { var u = cell; for (int i = 0; i < 6 && u != null && !u.ClassListContains("streamed-table__row"); i++) u = u.hierarchy.parent; return u; }
         // Which player a row of a list shows: the names in it. In the tactics the name has no name of its own.
@@ -102,10 +105,11 @@ namespace FM27Browser
         public static float Tired(float raw) => Mathf.Clamp((raw + 500f) / 15f, 0f, 100f);
         public static Color Shade(int top, int step) { Tune(); float r = Mathf.Clamp01((step - 1f) / (top - 1f)) * (Ramp.Length - 1); int a = Mathf.Min((int)r, Ramp.Length - 2); return Color.Lerp(Ramp[a], Ramp[a + 1], r - a); }
         // Names, as seen from an element, under which the game keeps its player: during a match the player of the match, then the person.
-        public static List<string> Who(VisualElement e)
+        // In a row of a table nothing above the row is asked: a player found there is one of the page, the same for every row.
+        public static List<string> Who(VisualElement e, bool inRow = false)
         {
             var match = new List<string>(); var person = new List<string>(); int up = 0;
-            for (var q = Net.GetNode(ref Unsafe(BindingUtils.GetViewKey(e)))?.TryCast<Bindings.Node>(); q != null && up < 40 && person.Count == 0; q = q.Parent, up++) for (var c = q.FirstChild; c != null; c = c.NextSibling) { string t = Kind(c); if (t == "MatchPlayerReference" && !match.Contains(c.Name)) match.Add(c.Name); else if (t == "PersonReference" && c.Name != "Human" && c.Name != "human" && !c.Name.StartsWith("_remap") && !c.Name.EndsWith("Manager") && !person.Contains(c.Name)) { if (c.Name == "binding" || c.Name == "Person" || c.Name == "Player") person.Insert(0, c.Name); else person.Add(c.Name); } }
+            for (var q = Net.GetNode(ref Unsafe(BindingUtils.GetViewKey(e)))?.TryCast<Bindings.Node>(); q != null && up < 40 && person.Count == 0 && !(inRow && q.Name == "Items"); q = q.Parent, up++) for (var c = q.FirstChild; c != null; c = c.NextSibling) { string t = Kind(c); if (t == "MatchPlayerReference" && !match.Contains(c.Name)) match.Add(c.Name); else if (t == "PersonReference" && c.Name != "Human" && c.Name != "human" && !c.Name.StartsWith("_remap") && !c.Name.EndsWith("Manager") && !person.Contains(c.Name)) { if (c.Name == "binding" || c.Name == "Person" || c.Name == "Player") person.Insert(0, c.Name); else person.Add(c.Name); } }
             match.AddRange(person); return match;
         }
         // Match day: the number of the player a card of the row stands for. It changes when the game uses the card for another player.

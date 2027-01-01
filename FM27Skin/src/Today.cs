@@ -88,21 +88,23 @@ namespace FM27Browser
             if (who != null && who.Come) { long n = float.IsNaN(who.N) ? 0 : (long)who.N; Asking.Drop(who); who = null; if (n != rival) { rival = n; string[] ps = { "MainTeam.NextMatchOpponent.Manager.Name", "MainTeam.NextFixture.KickoffTime", "MainTeam.NextFixture.Weather.WeatherDescriptionString" }; for (int i = 0; i < 3; i++) { Asking.Drop(more[i]); more[i] = Asking.Ask(card, club, ps[i]); } for (int i = 0; i < 2; i++) { string at = "MainTeam.NextMatchOpponent." + (i == 0 ? "TopGoalscorerPlayer" : "HighestAverageRatingPlayer"); face[i].Clear(); face[i].From(card, club, at + ".Player"); Asking.Drop(value[i]); value[i] = Asking.Ask(card, club, at + ".StatValue"); worth[i].text = ""; } } }
             if (boss != null && more[0] != null && more[0].Come && more[1].Come && more[2].Come)
             {
-                string b = Finder.Plain(more[0].Text ?? "").Trim(); boss.text = b == "" ? "" : "감독 " + b; hour = (more[1].Text ?? "").Trim(); sky = (more[2].Text ?? "").Trim(); kick.text = ""; for (int i = 0; i < 3; i++) { Asking.Drop(more[i]); more[i] = null; }
+                string b = Finder.Plain(more[0].Text ?? "").Trim(); lead = b; boss.text = ""; hour = (more[1].Text ?? "").Trim(); sky = (more[2].Text ?? "").Trim(); kick.text = ""; for (int i = 0; i < 3; i++) { Asking.Drop(more[i]); more[i] = null; }
             }
             if (side != null && hour != null) Room();
             for (int i = 0; i < 2; i++) { face[i].Tick(); if (value[i] != null && value[i].Come) { worth[i].text = float.IsNaN(value[i].N) ? "" : i == 0 ? value[i].N.ToString("0") + "골" : "평점 " + value[i].N.ToString("0.00"); Asking.Drop(value[i]); value[i] = null; } }
         }
-        // The kick-off and the weather stand where the game's own line leaves room: both, the kick-off alone, or neither.
-        static string hour, sky;
-        static void Room()
+        // The kick-off with the weather, and the manager below, stand where the game's own line leaves room: all, a shorter form, or nothing.
+        static string hour, sky, lead;
+        static void Room() { Place(kick, (hour + "  " + sky).Trim(), hour); string b = lead ?? "", last = b.Substring(b.LastIndexOf(' ') + 1); Place(boss, b == "" ? "" : "감독 " + b, "감독 " + last, last); }
+        static void Place(Label into, params string[] says)
         {
-            var at = side.hierarchy.parent; var k = kick.worldBound; if (at == null || k.width < 10f) return; float taken = 0f; void In(VisualElement e) { if (e.Pointer == side.Pointer || e.resolvedStyle.display == DisplayStyle.None) return; var t = e.TryCast<TextElement>(); if (t != null && !string.IsNullOrEmpty(t.text)) { var r = t.worldBound; if (r.yMin < k.yMax - 4f && r.yMax > k.yMin + 4f) taken = Mathf.Max(taken, Mathf.Min(r.xMax, r.xMin + t.MeasureTextSize(t.text, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x)); } for (int i = 0; i < e.hierarchy.childCount; i++) In(e.hierarchy[i]); }
-            In(at); float free = side.worldBound.xMax - taken - 10f; string pick = ""; foreach (string s in new[] { (hour + "  " + sky).Trim(), hour }) if (kick.MeasureTextSize(s, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x <= free) { pick = s; break; } if (kick.text != pick) kick.text = pick;
+            var at = side.hierarchy.parent; var k = into.worldBound; if (at == null || k.width < 10f) return; float taken = 0f; float Wide(TextElement t, string x) => t.MeasureTextSize(x, 0f, VisualElement.MeasureMode.Undefined, 0f, VisualElement.MeasureMode.Undefined).x;
+            void In(VisualElement e) { if (e.Pointer == side.Pointer || e.resolvedStyle.display == DisplayStyle.None) return; var t = e.TryCast<TextElement>(); if (t != null && !string.IsNullOrEmpty(t.text)) { var r = t.worldBound; if (r.yMin < k.yMax - 4f && r.yMax > k.yMin + 4f) taken = Mathf.Max(taken, Mathf.Min(r.xMax, r.xMin + Wide(t, t.text))); } for (int i = 0; i < e.hierarchy.childCount; i++) In(e.hierarchy[i]); }
+            In(at); float free = side.worldBound.xMax - taken - 10f; string pick = ""; foreach (string s in says) if (Wide(into, s) <= free) { pick = s; break; } if (into.text != pick) into.text = pick;
         }
         static void Bare()
         {
-            if (watch == null) return; for (int i = 0; i < 2; i++) { face[i]?.Clear(); Asking.Drop(value[i]); value[i] = null; } Asking.Drop(who); who = null; try { shape.style.display = StyleKeyword.Null; foot.style.width = StyleKeyword.Null; foot.hierarchy[0].style.marginRight = StyleKeyword.Null; foot.hierarchy[0].style.flexGrow = StyleKeyword.Null; foot.hierarchy[0].style.flexShrink = StyleKeyword.Null; foot.hierarchy[0].style.minWidth = StyleKeyword.Null; } catch { } watch.RemoveFromHierarchy(); form?.RemoveFromHierarchy(); side?.RemoveFromHierarchy(); side = null; boss = kick = null; for (int i = 0; i < 3; i++) { Asking.Drop(more[i]); more[i] = null; } hour = sky = null; watch = shape = foot = tile = null; form = null;
+            if (watch == null) return; for (int i = 0; i < 2; i++) { face[i]?.Clear(); Asking.Drop(value[i]); value[i] = null; } Asking.Drop(who); who = null; try { shape.style.display = StyleKeyword.Null; foot.style.width = StyleKeyword.Null; foot.hierarchy[0].style.marginRight = StyleKeyword.Null; foot.hierarchy[0].style.flexGrow = StyleKeyword.Null; foot.hierarchy[0].style.flexShrink = StyleKeyword.Null; foot.hierarchy[0].style.minWidth = StyleKeyword.Null; } catch { } watch.RemoveFromHierarchy(); form?.RemoveFromHierarchy(); side?.RemoveFromHierarchy(); side = null; boss = kick = null; for (int i = 0; i < 3; i++) { Asking.Drop(more[i]); more[i] = null; } hour = sky = lead = null; watch = shape = foot = tile = null; form = null;
         }
         static void Undo() { Shut(); Bare(); page = null; }
         static void Tight(Label t) { var s = t.style; s.paddingTop = s.paddingBottom = s.paddingLeft = s.paddingRight = s.marginTop = s.marginBottom = s.marginLeft = s.marginRight = 0; }

@@ -32,7 +32,7 @@ namespace FM27Browser
         {
             var w = p.Q("PortalAdaptiveContent", (string)null); var g = w?.hierarchy.parent; if (g == null || !(w.layout.width > 200f)) return false; var m = Child(g, "Messages"); if (m == null || !(m.layout.width > 100f)) return false; if (w.Q("LHS", (string)null) == null || w.Q("LeagueTable", (string)null) == null) return false;
             page = p; size = Size(p, g); grid = g; wide = w; mail = m; look = Theme.Seal; wideWas = w.layout; mailWas = m.layout; tiles.Clear(); int slot = 0; float r = w.layout.xMax;
-            foreach (var e in Kids(g)) if (e.Pointer != w.Pointer && e.Pointer != m.Pointer && e.layout.width > 40f) tiles.Add(new Tile { E = e, Was = e.layout }); tiles.Sort((a, b) => a.Was.y.CompareTo(b.Was.y)); foreach (var t in tiles) { t.Slot = slot++; r = Mathf.Max(r, t.Was.xMax); }
+            foreach (var e in Kids(g)) if (e.Pointer != w.Pointer && e.Pointer != m.Pointer && e.layout.width > 40f && !(e.name ?? "").StartsWith("FMWindows")) tiles.Add(new Tile { E = e, Was = e.layout }); tiles.Sort((a, b) => a.Was.y.CompareTo(b.Was.y)); foreach (var t in tiles) { t.Slot = slot++; r = Mathf.Max(r, t.Was.xMax); }
             if (tiles.Count != 5 && tiles.Count != 3) { page = null; return false; }  // another arrangement (a cup of nations, no club): the game's own page stays
             area = Rect.MinMaxRect(m.layout.xMin, m.layout.yMin, r, m.layout.yMax);
             // With a few pixels less the game makes its cards a good deal smaller and leaves the rest empty; the three columns take the whole height.
@@ -131,6 +131,24 @@ namespace FM27Browser
         }
         // For testing without a mouse.
         public static string Try(string a) { if (a == "") { string w = "page=" + (page != null) + " chosen=" + string.Join(",", Chosen) + " new=" + Core.HomeNew.Value + "\n"; foreach (var t in tiles) w += t.Slot + " " + (t.E == null ? "-" : t.E.name) + " was " + t.Was.ToString() + "\n"; return w + Squad.Dump(); } if (a.StartsWith("at ")) { var q = a.Split(' '); Hit(page.panel.Pick(RuntimePanelUtils.ScreenToPanel(page.panel, new Vector2(float.Parse(q[1]) * Screen.width, float.Parse(q[2]) * Screen.height)))); return "open=" + open; } if (a == "new" || a == "old") Core.HomeNew.Value = a == "new"; else Core.HomePage.Value = a; return "set"; }
+    }
+
+    // The home page of the resource skin: its rules know how wide the large part is, not how wide the messages beside it were, and with the side bar gone some windows
+    // (1280 x 720, 1920 x 800) get a division the rules do not fit: the left stays empty. Here the place is known, so it is given.
+    public static class Wide
+    {
+        static VisualElement block, inner, body; static float next, put = -1f;
+        public static void Tick(VisualElement root, bool on)
+        {
+            float now = Time.realtimeSinceStartup; if (on && now < next) return; next = now + 0.2f; if (!on) { if (block != null) Back(); return; }
+            var p = Look.Up(root, "PortalScreen"); if (p == null) { if (block != null) Back(); return; } var w = p.Q("PortalAdaptiveContent", (string)null); var g = w?.hierarchy.parent; if (g == null) return;
+            VisualElement mail = null; for (int i = 0; i < g.hierarchy.childCount; i++) if (g.hierarchy[i].name == "Messages") mail = g.hierarchy[i];
+            var b = w.Q((string)null, "grid-element--Block"); var t = b == null || b.hierarchy.childCount == 0 ? null : b.hierarchy[0]; var c = t == null || t.hierarchy.childCount == 0 ? null : t.hierarchy[0];
+            if (mail == null || c == null || mail.layout.width < 100f || w.Q("block-figma-base-template", "border-color-layout-modules-block-border-colour") != null) { if (block != null) Back(); return; }  // in one column the rules are right
+            if (block != null && (block.Pointer != b.Pointer || body.Pointer != c.Pointer)) Back(); float left = mail.layout.x - w.layout.x; if (left > -50f || block != null && Mathf.Abs(left - put) < 0.5f) return;
+            block = b; inner = t; body = c; put = left; b.style.left = left; t.style.width = new Length(100f, LengthUnit.Percent); c.style.marginLeft = 0; c.style.maxWidth = StyleKeyword.None;
+        }
+        static void Back() { try { block.style.left = StyleKeyword.Null; inner.style.width = StyleKeyword.Null; body.style.marginLeft = StyleKeyword.Null; body.style.maxWidth = StyleKeyword.Null; } catch { } block = inner = body = null; put = -1f; }
     }
 
     // Who of the own team leads in what this season.

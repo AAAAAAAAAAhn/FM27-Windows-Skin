@@ -37,8 +37,16 @@ namespace FM27Browser
             if (now < next) return false; next = now + 0.25f; var root = Root; if (root == null) return false; bool on = false; string look = Look;
             for (int i = 0; i < root.styleSheets.count; i++) { var s = root.styleSheets[i]; if (Sign(s, 0) != Main) continue; on = true; string t = Sign(s, 1) ?? ""; foreach (var k in Looks) if (t == "fm-windows-" + k.ToLowerInvariant()) look = k; }
             if (on) known = true; else if (!known && (now > 40f || root.Q("MainMenu", (string)null) != null)) known = true; if (known && Core.Stood.Value != on) Core.Stood.Value = on;
-            bool changed = on != Based || on && look != Look; if (on != Based) since = now; Based = on; Look = look; if (changed) Core.L.LogInfo(on ? "Resource skin " + look + ": the screens are left to it" : "No resource skin");
+            bool changed = on != Based || on && look != Look; if (on != Based) since = now; Based = on; Look = look; if (changed) Core.L.LogInfo(on ? "Resource skin " + look + ": the screens are left to it" : "No resource skin"); if (changed) stir = now + 0.9f; Stir(root, now);
             Cover(root); return changed;
+        }
+        // The game empties its store of styles when it takes another skin, and what the plugins give back in that moment keeps its old place. A rule without any effect,
+        // there for a moment, makes the game work out every element again.
+        static float stir; static StyleSheet spoon; static VisualElement stirred;
+        static void Stir(VisualElement root, float now)
+        {
+            if (stirred != null) { try { stirred.styleSheets.Remove(spoon); } catch { } stirred = null; return; }
+            if (stir == 0f || now < stir) return; stir = 0f; if (spoon == null) spoon = Css.Build("* { flex-grow: 0; }", ""); root.styleSheets.Add(spoon); stirred = root;
         }
         // Another font was chosen.
         public static void Fresh() { if (lettersOn != null) try { lettersOn.styleSheets.Remove(letters); } catch { } lettersOn = null; letters = null; }
