@@ -94,27 +94,35 @@ namespace FM27Browser
             {
                 var v = t.Q("View", (string)null); if (v == null) continue; float y = v.worldBound.yMax - t.worldBound.yMin + 10f, room = t.worldBound.height - y; if (room > most) { most = room; to = t; top = y; }
             }
-            bool can = to != null && most > 190f && to.layout.width > 240f && sides[0].Has && sides[1].Has; if (!can) { Veil(web, false); return; }
+            bool can = to != null && (most > 190f && to.layout.width > 240f || most > 150f && to.layout.width > 480f) && sides[0].Has && sides[1].Has; if (!can) { Veil(web, false); return; }
             if (web != null && (home == null || home.Pointer != to.Pointer || web.panel == null)) { web.RemoveFromHierarchy(); web = null; } if (web == null) Spin(to); Veil(web, true);
             float w = to.layout.width, h = Mathf.Min(most, 420f); var s = web.style; if (Mathf.Abs(web.layout.width - w) > 0.5f || Mathf.Abs(web.layout.height - h) > 0.5f || Mathf.Abs(web.layout.y - top) > 0.5f) { s.left = 0; s.top = top; s.width = w; s.height = h; web.MarkDirtyRepaint(); }
-            float r = Reach(w, h); for (int i = 0; i < 8; i++)
+            float r = Reach(w, h); bool low = Low(h); if (low != flat) Shape(low); for (int i = 0; i < 8; i++)
             {
-                float t = Turn(i); var q = Corner(i, r + 22f, w, h); q.x += Mathf.Cos(t) * 20f; var l = says[i]; l.style.left = Mathf.Clamp(q.x - 45f, 0f, w - 90f); l.style.top = q.y - 17f;
-                string Num(int k) { int n = Mathf.RoundToInt(sides[k].N[i]); return "<color=#" + ColorUtility.ToHtmlStringRGB(Shade(Mathf.Clamp(n, 1, 20))) + ">" + n + "</color>"; } Put(l, names[i] + "\n" + Num(0) + "  :  " + Num(1));
+                float t = Turn(i); var q = Corner(i, r + 22f, w, h); q.x += Mathf.Cos(t) * 20f; var l = says[i]; if (low) { q = Corner(i, r + 11f, w, h); q.x += Way(i) * 76f; } float half = low ? 75f : 45f; l.style.left = Mathf.Clamp(q.x - half, 0f, w - half * 2f); l.style.top = q.y - (low ? 9f : 17f);
+                string Num(int k) { int n = Mathf.RoundToInt(sides[k].N[i]); return "<color=#" + ColorUtility.ToHtmlStringRGB(Shade(Mathf.Clamp(n, 1, 20))) + ">" + n + "</color>"; } Put(l, names[i] + (low ? "  " : "\n") + Num(0) + "  :  " + Num(1));
             }
             for (int i = 0; i < 2; i++) Put(key[i], sides[i].Name);
         }
+        // Two goalkeepers leave only a low, wide room (no table of set pieces): there each corner has one line and the names stand in the corner at the left.
+        static bool Low(float h) => h <= 190f; static bool flat; static int Way(int i) => i == 0 || i == 4 ? 0 : i < 4 ? 1 : -1; static VisualElement keys;
+        static void Shape(bool low)
+        {
+            flat = low; for (int i = 0; i < 8; i++) { var s = says[i].style; s.width = low ? 150 : 90; s.height = low ? 18 : 34; s.whiteSpace = low ? WhiteSpace.NoWrap : WhiteSpace.Normal; s.unityTextAlign = !low || Way(i) == 0 ? TextAnchor.MiddleCenter : Way(i) > 0 ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight; }
+            var k = keys.style; k.height = low ? 34 : 20; k.flexWrap = low ? Wrap.Wrap : Wrap.NoWrap; k.justifyContent = low ? Justify.FlexStart : Justify.Center; for (int i = 0; i < 2; i++) { lines[i].style.width = low ? Length.Percent(100) : StyleKeyword.Auto; lines[i].style.marginLeft = !low && i == 1 ? 18 : 0; }
+        }
+        static readonly VisualElement[] lines = new VisualElement[2];
         const float Key = 26f;
-        static float Reach(float w, float h) => Mathf.Max(30f, Mathf.Min(w * 0.30f, (h - Key) * 0.5f - 42f));
+        static float Reach(float w, float h) => Low(h) ? h * 0.5f - 22f : Mathf.Max(30f, Mathf.Min(w * 0.30f, (h - Key) * 0.5f - 42f));
         static float Turn(int i) => -Mathf.PI / 2f + i * Mathf.PI / 4f;
-        static Vector2 Corner(int i, float r, float w, float h) => new Vector2(w / 2f + r * Mathf.Cos(Turn(i)), Key + (h - Key) / 2f + r * Mathf.Sin(Turn(i)));
+        static Vector2 Corner(int i, float r, float w, float h) => new Vector2(w / 2f + r * Mathf.Cos(Turn(i)), (Low(h) ? h / 2f : Key + (h - Key) / 2f) + r * Mathf.Sin(Turn(i)));
         static void Spin(VisualElement to)
         {
             home = to; var d = web = Piece("FMWindowsVersusWeb"); d.style.position = Position.Absolute; to.hierarchy.Add(d);
             d.generateVisualContent = DelegateSupport.ConvertDelegate<Il2CppSystem.Action<MeshGenerationContext>>(new Action<MeshGenerationContext>(m => { try { Weave(m, d.layout.width, d.layout.height); } catch { } }));
             for (int i = 0; i < 8; i++) { var t = says[i] = Word(d, 12, true); t.enableRichText = true; var s = t.style; s.position = Position.Absolute; s.width = 90; s.height = 34; s.unityTextAlign = TextAnchor.MiddleCenter; s.whiteSpace = WhiteSpace.Normal; }
-            var k = Piece(null); var q = k.style; q.position = Position.Absolute; q.left = q.right = 0; q.top = 0; q.height = 20; q.flexDirection = FlexDirection.Row; q.alignItems = Align.Center; q.justifyContent = Justify.Center; d.Add(k);
-            for (int i = 0; i < 2; i++) { var c = Piece(null); c.style.width = 14; c.style.height = 3; Ui.Radius(c, 1.5f); c.style.backgroundColor = Of(i); c.style.marginLeft = i == 1 ? 18 : 0; c.style.marginRight = 6; k.Add(c); key[i] = Word(k, 12, false); }
+            var k = keys = Piece(null); flat = false; var q = k.style; q.position = Position.Absolute; q.left = q.right = 0; q.top = 0; q.height = 20; q.flexDirection = FlexDirection.Row; q.alignItems = Align.Center; q.justifyContent = Justify.Center; d.Add(k);
+            for (int i = 0; i < 2; i++) { var o = lines[i] = Piece(null); o.style.flexDirection = FlexDirection.Row; o.style.alignItems = Align.Center; o.style.marginLeft = i == 1 ? 18 : 0; k.Add(o); var c = Piece(null); c.style.width = 14; c.style.height = 3; Ui.Radius(c, 1.5f); c.style.backgroundColor = Of(i); c.style.marginRight = 6; o.Add(c); key[i] = Word(o, 12, false); }
         }
         static void Weave(MeshGenerationContext m, float w, float h)
         {

@@ -12,7 +12,7 @@ namespace FM27Browser
         {
             int n = 0; for (int i = 0; i < e.hierarchy.childCount; i++)
             {
-                var c = e.hierarchy[i]; string s = c.TryCast<Label>()?.text; if (s != null && s.StartsWith("Unknown Template")) { var q = s.Split((char)39); if (q.Length > 1 && pieces.TryGetValue(q[1], out string id)) { var a = Load(id); if (a != null) { c.RemoveFromHierarchy(); e.Add(c = a.Instantiate()); n++; i--; if (deep > 0) n += Pieces(c, deep - 1); continue; } } }
+                var c = e.hierarchy[i]; string s = c.TryCast<Label>()?.text; if (s != null && s.StartsWith("Unknown Template")) { var q = s.Split((char)39); if (q.Length > 1 && pieces.TryGetValue(q[1], out string id)) { var a = Load(id); if (a != null) { c.RemoveFromHierarchy(); e.Add(c = a.Instantiate()); n++; i--; if (deep > 0) n += Pieces(c, deep - 1); continue; } } else { c.style.display = DisplayStyle.None; continue; } }
                 n += Pieces(c, deep);
             }
             return n;

@@ -69,6 +69,11 @@
 
 .tactics-pitch-role-abbreviation, .position--filled .body-xs-strong { color: #FFFFFF!; }
 #buttons-segmented-button-row-active-regular .sitext { color: #FFFFFF!; }
+/* this name stays on the button when another one is chosen */
+#buttons-segmented-button-row-active-regular.buttons-segmented-button-row-inactive-regular-placement-leading .sitext, #buttons-segmented-button-row-active-regular.buttons-segmented-button-row-inactive-regular-placement-middle .sitext, #buttons-segmented-button-row-active-regular.buttons-segmented-button-row-inactive-regular-placement-center .sitext, #buttons-segmented-button-row-active-regular.buttons-segmented-button-row-inactive-regular-placement-trailing .sitext { color: #10294D~; }
+/* the blue ground belongs to the frame round the button */
+.buttons-button-primary-tactics .sitext { color: #FFFFFF!; }
+.buttons-button-primary-tactics * { -unity-background-image-tint-color: #FFFFFF!; }
 /* the wages on a contract, and the marks from A to G on a filled circle */
 .badge-string-thematic-default-size-large-status-strong-neutral .sitext, .scaling-icons-grades-a-size-medium-filled-true .sitext { color: #FFFFFF!; }
 .badge-string-thematic-default-size-large-status-strong-neutral #CoinsIcon { -unity-background-image-tint-color: #FFFFFF!; --unity-image-tint-color: #FFFFFF!; }

@@ -72,7 +72,7 @@ namespace FM27Browser
         // As high as the names beside it, a square, on the colour of the club.
         static void Fit()
         {
-            if (strap) { if (!Bar(out var r)) return; var w = who.Frame.style; var o = sign.worldBound; if (Mathf.Abs(w.width.value.value - r.height) > 0.5f || Mathf.Abs(w.left.value.value - (r.xMax - o.xMin - 0.5f)) > 0.5f || Mathf.Abs(w.top.value.value - (r.yMin - o.yMin)) > 0.5f) { w.width = w.height = r.height; w.left = r.xMax - o.xMin - 0.5f; w.top = r.yMin - o.yMin; sign.style.left = -r.height / 2f; } return; }
+            if (strap) { if (!Bar(out var r)) return; float tuck = kind == "USC" ? 2f : 0.5f;  /* the picture of that strap fades out at its end */ var w = who.Frame.style; var o = sign.worldBound; if (Mathf.Abs(w.width.value.value - r.height) > 0.5f || Mathf.Abs(w.left.value.value - (r.xMax - o.xMin - tuck)) > 0.5f || Mathf.Abs(w.top.value.value - (r.yMin - o.yMin)) > 0.5f) { w.width = w.height = r.height; w.left = r.xMax - o.xMin - tuck; w.top = r.yMin - o.yMin; sign.style.left = -r.height / 2f; } return; }
             var n = beside.resolvedStyle; var f = who.Frame; float h = beside.layout.height; if (h > 10f && Mathf.Abs(f.style.width.value.value - h) > 0.5f) f.style.width = h; if (f.resolvedStyle.marginLeft != n.marginLeft) f.style.marginLeft = n.marginLeft; if (f.resolvedStyle.marginTop != n.marginTop) f.style.marginTop = n.marginTop;
             var c = Ground(row.hierarchy[0], 3); if (c.a > 0.5f && f.resolvedStyle.backgroundColor != c) f.style.backgroundColor = c;
         }

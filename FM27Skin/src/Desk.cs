@@ -476,7 +476,7 @@ namespace FM27Browser
         }
         // A right click on the bare bar.
         // A small menu at the mouse with the given lines.
-        public static void Small(params (string Text, Action Do)[] lines) { var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; foreach (var l in lines) Row(menu, l.Text, l.Do); Beside(at); }
+        public static void Small(params (string Text, Action Do)[] lines) { var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; foreach (var l in lines) Row(menu, l.Text, l.Do); Slide(menu, false); var r = root.worldBound; menu.style.left = Mathf.Clamp(at.x - r.x + 4, 8, Mathf.Max(8, r.width - 218)); menu.style.top = Mathf.Clamp(at.y - r.y + 4, 8, Mathf.Max(8, r.height - 40 * lines.Length - 20)); }  // at the pointer: it belongs to what was clicked, not to the bar
         static void BarMenu()
         {
             var at = mouse; CloseMenus(); menuFrom = 0; menu = Sheet("FM27DesktopMenu"); menu.style.width = 210; for (int i = 0; i < 4; i++) { int k = i; Row(menu, (Side == i ? "●  " : "○  ") + Sides[i] + "에 두기", () => SetSide(k)); }
